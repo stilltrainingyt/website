@@ -1,4 +1,6 @@
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 
 // Tests build the site from content folders of their own (CONTENT_ROOT, see
@@ -21,12 +23,49 @@ const reviewPagesIntegration = {
   },
 };
 
+// Pagefind reads the finished pages and writes the search index (step 11; the plan's build, step
+// 5). It runs here, as the build ends, rather than as a command of its own, so that one
+// `astro build` always writes the index beside the pages it describes — the site's own build and
+// every design-sample site the tests build into a folder of theirs.
+//
+// Only an episode's or an article's own page is indexed, the pages the search box offers.
+// With nothing published the index is written empty: the search page then loads it and finds
+// nothing, rather than the build failing.
+const INDEXED = '{episodes,writing}/*/index.html';
+// What the index leaves out of a page it reads: the other edition, so no page is indexed twice,
+// and the design's controls, which are not words anyone searches for — the player box with its
+// caption and timecode, the fallback inside its template, the tap hint, the buttons and small
+// buttons, and the chips, whose labels run into the text beside them. What is left is the
+// page's own words: its title, eyebrow, notes, chapters, transcript and article text.
+const NOT_INDEXED = ["[data-edition='pocket']", '.player', '[data-fallback]', '[data-taphint]', '.btn', '.mini', '.chip'];
+const searchIndexIntegration = {
+  name: 'search-index',
+  hooks: {
+    'astro:build:done': async ({ dir, logger }) => {
+      const pagefind = await import('pagefind');
+      const site = fileURLToPath(dir);
+      const refuse = (what, errors) => { if (errors.length > 0) throw new Error(`the search index ${what}: ${errors.join('; ')}`); };
+      const { index, errors } = await pagefind.createIndex({ excludeSelectors: NOT_INDEXED });
+      refuse('could not be started', errors);
+      try {
+        const added = await index.addDirectory({ path: site, glob: INDEXED });
+        refuse('could not read the pages', added.errors);
+        const written = await index.writeFiles({ outputPath: path.join(site, 'pagefind') });
+        refuse('could not be written', written.errors);
+        logger.info(`search index: ${added.page_count} page(s)`);
+      } finally {
+        await pagefind.close();
+      }
+    },
+  },
+};
+
 // Static files only: no adapter, nothing runs on a server.
 export default defineConfig({
   site: 'https://stilltraining.in',
   output: 'static',
   ...(contentRoot ? { cacheDir: `./${contentRoot}/.astro/` } : {}),
-  ...(reviewPages.length > 0 ? { integrations: [reviewPagesIntegration] } : {}),
+  integrations: [searchIndexIntegration, ...(reviewPages.length > 0 ? [reviewPagesIntegration] : [])],
   // The design's markup, CSS and scripts go out as written: whitespace between tags kept (it
   // spaces inline elements), stylesheets not minified, and every file served as its own file
   // rather than folded into the page as a data: address.

@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineCollection } from 'astro:content';
 import { file, glob, type Loader, type LoaderContext } from 'astro/loaders';
-import { ROOT, SLATE, AboutWords, Article, Episodes, Home, MissingWords, Project, ProjectsWords, SubscribeWords, Transcript, Upcoming, Video, Writing, addressOf, parseVtt } from './components/content';
+import { ROOT, SLATE, AboutWords, Article, Episodes, Home, MissingWords, Project, ProjectsWords, SearchWords, SubscribeWords, Transcript, Upcoming, Video, Writing, addressOf, parseVtt } from './components/content';
 
 // Astro's loaders log some faults and carry on without the file: one they cannot read or
 // parse, an entry with no id. While a loader loads, each fault it logs stops the build instead.
@@ -134,4 +134,5 @@ export const collections = {
   about: defineCollection({ loader: words('about', "the about page's words"), schema: AboutWords }),
   subscribe: defineCollection({ loader: words('subscribe', "the subscribe page's words"), schema: SubscribeWords }),
   missing: defineCollection({ loader: words('missing', "the torn-out page's words"), schema: MissingWords }),
+  search: defineCollection({ loader: words('search', "the search page's words"), schema: SearchWords }),
 };

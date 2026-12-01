@@ -1,0 +1,31 @@
+# The search page's words, and the words of the search box that stands on it and on the two
+# archives. One file for both, because the same box shows on three pages (step 11).
+search:
+  # The box you approved in step 7: a form that sends its words to the search page.
+  box:
+    label: Search the videos and articles
+    placeholder: tokenizers, backprop, SliceGPT
+    button: Search
+  # The search page itself.
+  page:
+    eyebrow: Search
+    title: Find it in the journal
+    lede: Every episode and article, searched inside your browser. Nothing you type leaves this page.
+    # Before any words are given, and while the index arrives.
+    waiting: Type a word or two and press Search.
+    working: Looking through the journal…
+    # The line over the results. {words} is what was searched for; {count} the number found.
+    some: "{count} entries for “{words}”"
+    one: "One entry for “{words}”"
+    none: "Nothing for “{words}”"
+    # When nothing matched, and when the index cannot be reached.
+    empty: Nothing matched. Try fewer words, or another spelling.
+    broken: The search index did not load. Reload the page and try again.
+    # What each kind of entry is called, and the words on its way in.
+    kinds:
+      episode:
+        label: Episode
+        go: Watch it
+      article:
+        label: Article
+        go: Read it

@@ -17,6 +17,7 @@ import desktopJs from '../scripts/desktop.js?url';
 import pocketJs from '../scripts/pocket.js?url';
 import routerJs from '../scripts/router.js?url';
 import archiveJs from '../scripts/archive.js?url';
+import searchJs from '../scripts/search.js?url';
 import playerJs from '../scripts/player.js?url';
 import Frame from '../components/Frame.astro';
 import Tabs from '../components/Tabs.astro';
@@ -26,9 +27,15 @@ import { DESKTOP_FROM, routeOf, type PageName } from '../components/nav';
 import { site } from '../components/content';
 import { checkContent } from '../components/checks';
 
-interface Props { page: PageName }
-const { page } = Astro.props;
+// indexTitle is the title a page is found under when it is searched for (step 11). A page given
+// one is the kind the search box offers, an episode or an article, and Pagefind indexes it;
+// every other page leaves it out and is not indexed, because Pagefind reads only the pages
+// carrying data-pagefind-body. The pocket half of each page is left out of the index by
+// --exclude-selectors in the build (package.json), so no page is indexed twice.
+interface Props { page: PageName; indexTitle?: string }
+const { page, indexTitle } = Astro.props;
 const current = routeOf(page);
+const indexed = indexTitle ? { 'data-pagefind-body': true, 'data-pagefind-meta': `title:${indexTitle}` } : {};
 
 // No page is built until the content files agree with one another.
 await checkContent();
@@ -37,6 +44,7 @@ await checkContent();
 const TITLES: Record<PageName, string> = {
   home: '', episodes: 'Episodes', episode: 'Episode', writing: 'Writing', article: 'Writing',
   projects: 'Projects', about: 'About', subscribe: 'Subscribe', missing: 'Page not found',
+  search: 'Search',
 };
 const title = TITLES[page] ? `${TITLES[page]} · ${site.name}` : site.name;
 ---
@@ -64,7 +72,7 @@ const title = TITLES[page] ? `${TITLES[page]} · ${site.name}` : site.name;
 <main class="shell">
 <PageStrip current={current} />
 <div class="pages">
-<div class="page" data-page={page}><slot /></div>
+<div class="page" data-page={page} {...indexed}><slot /></div>
 </div>
 </main>
 <script is:inline set:html={editionJs}></script>
@@ -72,6 +80,7 @@ const title = TITLES[page] ? `${TITLES[page]} · ${site.name}` : site.name;
 <script is:inline src={pocketJs}></script>
 <script is:inline src={routerJs}></script>
 <script is:inline src={archiveJs}></script>
+<script is:inline src={searchJs}></script>
 <script is:inline src={playerJs}></script>
 </body>
 </html>

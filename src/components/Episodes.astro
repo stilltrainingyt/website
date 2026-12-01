@@ -11,15 +11,20 @@
 // queue (desktop.js, pocket.js); src/scripts/archive.js filters and sorts the archive.
 import Highlights from './Highlights.astro';
 import SortControl from './SortControl.astro';
+import SearchBox from './SearchBox.astro';
 import { chipClass } from './home';
 import { counting, unbroken, type EpisodesContent } from './episodes';
 import { taxonomy } from './content';
+import { searchWords } from './search';
 
 interface Props { edition: 'desktop' | 'pocket'; episodes: EpisodesContent }
 const { edition, episodes } = Astro.props;
 const { copy, stations, published, board, picks, archive, open, shelves, topics, sorts } = episodes;
 const desktop = edition === 'desktop';
 const tracks = taxonomy.tracks;
+// The search box you approved in step 7, under the archive's sort: it leaves this shelf and
+// searches every episode and article (src/data/search.yaml).
+const box = (await searchWords()).box;
 ---
 {desktop ? (
 <Fragment>
@@ -111,6 +116,7 @@ const tracks = taxonomy.tracks;
   </div>
   <div class="cats" role="group" aria-label="Filter by topic"><button class="mini" type="button" data-topic="all" aria-pressed="true">All</button>{topics.map((t) => <button class="mini" type="button" data-topic={t.id} aria-pressed="false">{t.label}</button>)}</div>
   <SortControl edition="desktop" id="sort-episodes" label={copy.archive.sort.label} options={sorts} current="newest" />
+  <SearchBox edition="desktop" action="/search/" label={box.label} placeholder={box.placeholder} button={box.button} />
   <div class="alist" data-items>{archive.map((card) => (
     <a class="aitem" href={card.href} data-route={card.route} data-shelf={card.shelf} data-topic={card.topic} data-topic-at={card.topicAt} data-published={card.published}>
       <div class="row">{card.chips.map((chip) => <span class={chipClass(chip.look)}>{chip.text}</span>)}</div>
@@ -127,6 +133,7 @@ const tracks = taxonomy.tracks;
   </div>
   <div class="cats" role="group" aria-label="Filter by topic"><button class="mini" type="button" data-topic="all" aria-pressed="true">All</button>{topics.map((t) => <button class="mini" type="button" data-topic={t.id} aria-pressed="false">{t.label}</button>)}</div>
   <SortControl edition="pocket" id="sort-episodes" label={copy.archive.sort.label} options={sorts} current="newest" />
+  <SearchBox edition="pocket" action="/search/" label={box.label} placeholder={box.placeholder} button={box.button} />
   <div class="alist" data-items>{archive.map((card) => (
     <a class="aitem" href={card.href} data-route={card.route} data-shelf={card.shelf} data-topic={card.topic} data-topic-at={card.topicAt} data-published={card.published}>
       <div class="row">{card.chips.map((chip) => <span class={chipClass(chip.look)}>{chip.text}</span>)}</div>

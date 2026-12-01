@@ -14,4 +14,4 @@ export async function getStaticPaths() {
 const { video } = Astro.props;
 const episode = await episodeContent(video);
 ---
-<Journal page="episode"><Episode edition="desktop" episode={episode} /><Episode edition="pocket" episode={episode} /></Journal>
+<Journal page="episode" indexTitle={video.data.title}><Episode edition="desktop" episode={episode} /><Episode edition="pocket" episode={episode} /></Journal>
