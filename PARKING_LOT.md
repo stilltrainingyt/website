@@ -38,6 +38,13 @@ Ideas outside the agreed scope. Nothing here is built unless you pick it.
 - A "calm paper" switch (parked in step 7, your decision): one control in the design's style, perhaps a `.mini` toggle, that lets a visitor turn the scroll and page-turn motion off, with full motion staying the default. The design's scripts would read the visitor's choice where they now treat `reduce` as false, a change to the reference code that needs your OK.
 - The writing page keeps the design's note, "Articles live in a public repository. Anyone can suggest a fix." It is true only if the repository holding the articles is public, and the article page no longer has "Suggest an edit on GitHub" (the licence line replaced it). Make the repository public, or reword the note in `src/data/writing.yaml`.
 - An article written as Markdown has no way to ask for the design's pull quote, step cards or plain list except by writing their HTML. A short guide in `templates/article.md`, or Markdown shortcuts for the three, would make them easier to write.
+- A search box reachable from every page, not only the two archives and the search page: the frame, the dock or the page strip would each need a place for it, which changes the design's navigation.
+- Filters on the search page, episodes only or articles only, which Pagefind indexes for already (`data-pagefind-filter`). The archives' own track and topic rows would be the pattern.
+- Searching as the visitor types, with Pagefind's `debouncedSearch`, instead of pressing Search. It would want a spinner or a settled state the design has no part for.
+- Indexing the projects and about pages too, so a search finds a project by name. The box's approved label, "Search the videos and articles", would have to be reworded.
+- Pagefind writes six files the site never asks for: its own ready-made search widgets (`pagefind-ui`, `pagefind-modular-ui`, `pagefind-component-ui`, `pagefind-highlight`). Nothing requests them, so they cost a visitor nothing, but the build could delete them.
+- The matched words in a result are not marked. Pagefind returns them wrapped in `<mark>`, which the design has no colour for; a colour from `tokens.css` and one new rule would show them.
+- `astro` 7.4.2 has a moderate advisory (GHSA-mh32-jxcr-mh9f, XSS through dynamic tag names; the site writes no dynamic tag names). `npm audit` says 7.4.13 fixes it, outside the pinned version. It belongs in the monthly dependency pull request.
 
 ## Found in the design files
 

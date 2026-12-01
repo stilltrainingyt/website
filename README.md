@@ -28,8 +28,11 @@ Every video, transcript, article, project and planned episode is a text file. Bl
 - `src/data/about.yaml`: the about page's intro, reader's card and five rules
 - `src/data/subscribe.yaml`: the subscribe page's words (the coupon, the slip over the four links, the elsewhere rows)
 - `src/data/missing.yaml`: the torn-out page's words
+- `src/data/search.yaml`: the search page's words, and the search box's, which stands on the search page and on both archives
 
 The home page's track cards list each track's latest episodes, newest first, then its planned ones as plain text, four at most. Its cabinet shows the four newest articles and the first six projects by `order`; an article or project may carry `cabinet:` tags and a summary to show there instead of its own.
+
+Search runs inside the visitor's browser: [Pagefind](https://pagefind.app) reads the finished pages as each build ends and writes an index beside them, and `/search/` reads that index. Only an episode's or an article's own page is indexed, each video's transcript with it; nothing a visitor searches for leaves their machine. With nothing published the index is written empty and a search finds nothing. `astro dev` writes no index, so search works against a build.
 
 The file name is the page address and never changes after publishing. The build checks every file's fields and the links between files (a video and its transcript, a video and its linked article, from both ends); any problem stops the build and says which file and why.
 
@@ -52,7 +55,7 @@ npm run test:site-speed           # build the site and hold it to the speed budg
 npm run test:pieces               # draw the step 7 pieces on the review site, into test-results/pieces/
 ```
 
-The site's own content folders hold no episodes, articles or projects yet, so its home page has empty card lists and folders. To compare a filled page with the design, `tests/fixtures/` holds the design's own sample titles, articles and projects as content files; the `fixture-sites` project builds a site from them into `test-results/fixture-sites/`, and the `fixtures` project compares its screens with the design's baselines. The live site never reads them. Leaves the design does not draw (the episode page's notes, the episodes page's picks and archive) are compared with screens you approved, committed in `tests/visual/approved/`.
+The site's own content folders hold no episodes, articles or projects yet, so its home page has empty card lists and folders. To compare a filled page with the design, `tests/fixtures/` holds the design's own sample titles, articles and projects as content files; the `fixture-sites` project builds a site from them into `test-results/fixture-sites/`, and the `fixtures` project compares its screens with the design's baselines. The live site never reads them. Leaves the design does not draw (the episode page's notes, the episodes page's picks and archive, the search page) are compared with screens you approved, committed in `tests/visual/approved/`.
 
 Chrome on Windows sometimes draws a few screens slightly differently for a whole run, so run `npm run baselines` two or three times: each run adds the renderings it sees, and the collection starts over when `design-reference/` changes.
 
