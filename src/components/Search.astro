@@ -1,0 +1,36 @@
+---
+// The search page in one edition (step 11): a new piece, composed from the design's own parts —
+// a gridded leaf holding the eyebrow, heading and lede the other pages use, the search box you
+// approved in step 7, a .small status line, and the archive's own result list (.alist of
+// .aitem) with the writing shelf's empty line under it. No class, colour, font or spacing that
+// is not already in the design.
+//
+// The page arrives with its list empty: Pagefind's index is read in the visitor's browser, so
+// src/scripts/search.js fills the list from the words in the address (?q=). Every word a
+// visitor reads comes from src/data/search.yaml, carried to the script in data-labels.
+// data-state says where the page is, for anything reading it: waiting for words, working
+// through the index, done, or broken because the index could not be reached.
+import SearchBox from './SearchBox.astro';
+import { searchWords, searchLabels } from './search';
+
+interface Props { edition: 'desktop' | 'pocket' }
+const { edition } = Astro.props;
+const desktop = edition === 'desktop';
+const { box, page: copy } = await searchWords();
+const Wrap = desktop ? 'div' : Fragment;
+const wrap = desktop ? { class: 'stage', 'data-edition': 'desktop' } : {};
+const mark = desktop ? {} : { 'data-edition': 'pocket' };
+---
+<Wrap {...wrap}>
+<section class="leaf gridded" id="search-leaf" data-leaf {...mark}>
+<div class="stack" data-search data-state="waiting" data-labels={JSON.stringify(searchLabels(copy))}>
+  <p class="eyebrow">{copy.eyebrow}</p>
+  <h2>{copy.title}</h2>
+  <p class="lede">{copy.lede}</p>
+  <SearchBox edition={edition} action="/search/" label={box.label} placeholder={box.placeholder} button={box.button} />
+  <p class="small" role="status" data-said>{copy.waiting}</p>
+  <div class="alist" data-items></div>
+  <p class="empty hand" data-empty hidden>{copy.empty}</p>
+</div>
+</section>
+</Wrap>

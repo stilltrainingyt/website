@@ -1,0 +1,8 @@
+---
+// The search page (step 11): both editions of the new piece, its words from
+// src/data/search.yaml. The results themselves are read from Pagefind's index in the visitor's
+// browser, so nothing a visitor searches for leaves their machine.
+import Journal from '../layouts/Journal.astro';
+import Search from '../components/Search.astro';
+---
+<Journal page="search"><Search edition="desktop" /><Search edition="pocket" /></Journal>

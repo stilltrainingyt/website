@@ -375,6 +375,32 @@ export const SubscribeWords = z.strictObject({
   elsewhere: z.strictObject({ eyebrow: text, title: text, youtube: text, github: text, linkedin: text }),
 });
 
+// The search page's words and the search box's, src/data/search.yaml, under its one key,
+// search:. The box stands on the search page and on the two archives, so its words are here
+// rather than in each page's own file (step 11). A line that counts says {count} and {words};
+// the lines for one and for none say {words} alone.
+const saysWords = (schema: z.ZodType<string>) => schema.refine((value) => value.includes('{words}'), 'says {words} where the searched words go');
+const saysCount = (schema: z.ZodType<string>) => schema.refine((value) => value.includes('{count}'), 'says {count} where the number found goes');
+export const SearchWords = z.strictObject({
+  box: z.strictObject({ label: text, placeholder: text, button: text }),
+  page: z.strictObject({
+    eyebrow: text,
+    title: text,
+    lede: text,
+    waiting: text,
+    working: text,
+    some: saysCount(saysWords(text)),
+    one: saysWords(text),
+    none: saysWords(text),
+    empty: text,
+    broken: text,
+    kinds: z.strictObject({
+      episode: z.strictObject({ label: text, go: text }),
+      article: z.strictObject({ label: text, go: text }),
+    }),
+  }),
+});
+
 // The torn-out page's words, src/data/missing.yaml, under its one key, missing:.
 export const MissingWords = z.strictObject({ eyebrow: text, title: text, lede: text, back: text });
 

@@ -123,6 +123,7 @@ const SAMPLE: Files = {
   'data/about.yaml': DATA('about.yaml'),
   'data/subscribe.yaml': DATA('subscribe.yaml'),
   'data/missing.yaml': DATA('missing.yaml'),
+  'data/search.yaml': DATA('search.yaml'),
   'content/videos/gradient-descent-by-hand.md': VIDEO,
   'content/transcripts/gradient-descent-by-hand.vtt': VTT,
   'content/videos/reinforcement-learning-unit-1.md': COURSE_VIDEO,
@@ -355,6 +356,23 @@ test.describe('content files', () => {
       const home = fs.readFileSync(testInfo.outputPath('dist', 'index.html'), 'utf8');
       const drawer = home.slice(home.indexOf('id="drawer-projects"'));
       expect([...drawer.slice(0, drawer.indexOf('</section>')).matchAll(/class="sheet"><h3>([^<]+)<\/h3>/g)].map((m) => m[1])).toEqual(['B', 'C']);
+    });
+  });
+
+  // Step 11: the search page's words, shared with the box that stands on the two archives.
+  test.describe('the search page', () => {
+    const SEARCH = SAMPLE['data/search.yaml'];
+
+    test('its words file stops the build when a field is missing or a line loses its {count} or {words}', async ({}, testInfo) => {
+      test.setTimeout(240_000);
+      await stops(testInfo, changed({ 'data/search.yaml': edit(SEARCH, /^ {4}empty: .*\n/m, '') }), /empty\W+Required/);
+      await stops(testInfo, changed({ 'data/search.yaml': edit(SEARCH, /^ {4}some: .*\n/m, '    some: Some entries for “{words}”\n') }),
+        'says {count} where the number found goes');
+      await stops(testInfo, changed({ 'data/search.yaml': edit(SEARCH, /^ {4}none: .*\n/m, '    none: Nothing found.\n') }),
+        'says {words} where the searched words go');
+      await stops(testInfo, changed({ 'data/search.yaml': `${SEARCH}home:\n  title: Elsewhere\n` }),
+        `${root(testInfo)}/data/search.yaml holds the search page's words under one key, search:, and nothing else`);
+      await stops(testInfo, changed({ 'data/search.yaml': null }), `${root(testInfo)}/data/search.yaml`);
     });
   });
 

@@ -14,14 +14,20 @@
 // track row and the order, and keeps the two filters together.
 import Highlights from './Highlights.astro';
 import SortControl from './SortControl.astro';
+import SearchBox from './SearchBox.astro';
 import { chipClass } from './home';
 import type { WritingContent } from './writing';
+import { searchWords } from './search';
 
 interface Props { edition: 'desktop' | 'pocket'; writing: WritingContent }
 const { edition, writing } = Astro.props;
 const { copy, picks, shelf, shelves, topics, sorts } = writing;
 const desktop = edition === 'desktop';
 const filled = shelf.length > 0;
+// The search box you approved in step 7, under the shelf's sort: it leaves this shelf and
+// searches every episode and article (src/data/search.yaml). It shows where the sort shows, so
+// an empty shelf stays the design's leaf with its empty line, as you approved in step 9.
+const box = (await searchWords()).box;
 const Wrap = desktop ? 'div' : Fragment;
 const wrap = desktop ? { class: 'stage', 'data-edition': 'desktop' } : {};
 const mark = desktop ? {} : { 'data-edition': 'pocket' };
@@ -40,7 +46,10 @@ const mark = desktop ? {} : { 'data-edition': 'pocket' };
     : <div class="filters" role="group" aria-label="Filter by track"><button class="mini" type="button" data-shelf="all" aria-pressed="true">All</button>{shelves.map((s) => <button class="mini" type="button" data-shelf={s.id} aria-pressed="false">{s.label}</button>)}</div>}
   </Fragment>}
   <div class="cats" role="group" aria-label="Filter by subject"><button class="mini" type="button" data-cat-filter="all" aria-pressed="true">All</button>{topics.map((t) => <button class="mini" type="button" data-cat-filter={t.id} aria-pressed="false">{t.label}</button>)}</div>
-  {filled && <SortControl edition={edition} id="sort-writing" label={copy.sort.label} options={sorts} current="newest" />}
+  {filled && <Fragment>
+  <SortControl edition={edition} id="sort-writing" label={copy.sort.label} options={sorts} current="newest" />
+  <SearchBox edition={edition} action="/search/" label={box.label} placeholder={box.placeholder} button={box.button} />
+  </Fragment>}
   <div class="alist" id="alist" data-items>{shelf.map((card) => (
     <a class="aitem" href={card.href} data-route={card.route} data-cat={card.topic} data-shelf={card.shelf} data-topic-at={card.topicAt} data-published={card.published}>
       <div class="row">{card.chips.map((chip) => <span class={chipClass(chip.look)}>{chip.text}</span>)}</div>

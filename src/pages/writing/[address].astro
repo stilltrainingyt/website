@@ -14,4 +14,4 @@ export async function getStaticPaths() {
 const { article } = Astro.props;
 const content = await articleContent(article);
 ---
-<Journal page="article"><Article edition="desktop" article={content} /><Article edition="pocket" article={content} /></Journal>
+<Journal page="article" indexTitle={article.data.title}><Article edition="desktop" article={content} /><Article edition="pocket" article={content} /></Journal>

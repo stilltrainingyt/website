@@ -17,7 +17,9 @@ import type { FixtureSite } from '../fixtures/sites';
 // afresh into test-results/approval/ for you to look at; only your approval copies them over.
 
 // A leaf's screens are named by its id, or by `name` where one page draws the same leaf twice.
-interface Leaf { site: FixtureSite; page: PageName; address: string; leaf: string; name?: string }
+// `ready` waits for a page that fills itself in the browser, such as the search page, to have
+// filled, so the leaf is measured and drawn at its final height.
+interface Leaf { site: FixtureSite; page: PageName | 'search'; address: string; leaf: string; name?: string; ready?: (page: Page) => Promise<void> }
 
 // The design's episode page with the sample video it was drawn from: its player leaf. The
 // design's article page with the sample article it was drawn from (step 9), compared with the
@@ -26,6 +28,13 @@ const DESIGN_LEAVES: Leaf[] = [
   { site: 'episode', page: 'episode', address: '/episodes/gradient-descent-by-hand/', leaf: 'episode-player' },
   { site: 'article', page: 'article', address: '/writing/gradient-descent-by-hand/', leaf: 'article-body' },
 ];
+// The search page has read the index and filled its list, or is waiting for words.
+const atState = (state: string) => async (page: Page) => {
+  await expect(page.locator('[data-search]')).toHaveAttribute('data-state', state);
+};
+const searchDone = atState('done');
+const searchWaiting = atState('waiting');
+
 // The episode page's notes, with the transcript; the episodes page's picks and full archive,
 // filled with the step 7 sample videos (step 8). The writing page's shelf, filled with the
 // step 7 sample articles, and as the site launches, empty (step 9). At 390 and 1440 px.
@@ -37,7 +46,12 @@ const NEW_LEAVES: Leaf[] = [
   { site: 'launch', page: 'writing', address: '/writing/', leaf: 'writing-index', name: 'writing-empty' },
   // Step 10: the projects page with no project files, as the site launches.
   { site: 'launch', page: 'projects', address: '/projects/', leaf: 'projects-index', name: 'projects-empty' },
+  // Step 11: the search page with what a search found, and as it arrives with no words given.
+  // Each waits for the page to have read the index (data-state) before it is measured.
+  { site: 'article', page: 'search', address: '/search/?q=gradient', leaf: 'search-leaf', name: 'search-found', ready: searchDone },
+  { site: 'launch', page: 'search', address: '/search/', leaf: 'search-leaf', name: 'search-waiting', ready: searchWaiting },
 ];
+
 const NEW_VIEWS = VIEWS.filter((v) => v.width === 390 || v.width === 1440);
 
 const APPROVED = path.resolve('tests', 'visual', 'approved', process.platform);
@@ -51,8 +65,8 @@ const ABOVE = 40, BELOW = 140;
 // One load of a page, one stable screenshot per screen of the leaf, each handed over while the
 // page is still showing that screen. Stops are measured from the page's layout, which the
 // desktop deck's tilts do not move.
-async function leafCapture(page: Page, url: string, leaf: string, onShot?: (i: number, shot: Buffer) => Promise<void>): Promise<Buffer[]> {
-  await open(page, url);
+async function leafCapture(page: Page, url: string, leaf: string, onShot?: (i: number, shot: Buffer) => Promise<void>, ready?: (page: Page) => Promise<void>): Promise<Buffer[]> {
+  await open(page, url, ready);
   const box = page.locator(`#${leaf}`);
   await expect(box, `${url} has one #${leaf}`).toHaveCount(1);
   const stops = await box.evaluate((el, [above, below]) => {
@@ -88,9 +102,9 @@ async function clipOf(page: Page, leaf: string) {
 }
 
 // Every distinct rendering of each screen over three loads, added to those already in `dir`.
-async function makeScreens(page: Page, url: string, leaf: string, file: (i: number) => string, testInfo: TestInfo, label: (i: number) => string) {
+async function makeScreens(page: Page, url: string, leaf: string, file: (i: number) => string, testInfo: TestInfo, label: (i: number) => string, ready?: (page: Page) => Promise<void>) {
   const loads: Buffer[][] = [];
-  for (let l = 0; l < LOADS; l++) loads.push(await leafCapture(page, url, leaf));
+  for (let l = 0; l < LOADS; l++) loads.push(await leafCapture(page, url, leaf, undefined, ready));
   expect(new Set(loads.map((l) => l.length)).size, 'Every load has the same number of screens').toBe(1);
   for (let i = 0; i < loads[0].length; i++) {
     const primary = file(i);
@@ -138,7 +152,7 @@ for (const view of VIEWS) {
           const url = `${fixtureOrigin(l.site)}${l.address}`;
           const name = (i: number) => screenName(view, paper, l.name ?? l.leaf, i);
           if (testInfo.config.updateSnapshots === 'all') {
-            await makeScreens(page, url, l.leaf, (i) => path.join(CANDIDATES, name(i)), testInfo, name);
+            await makeScreens(page, url, l.leaf, (i) => path.join(CANDIDATES, name(i)), testInfo, name, l.ready);
             return;
           }
           const count = fs.existsSync(path.dirname(path.join(APPROVED, name(0))))
@@ -149,7 +163,7 @@ for (const view of VIEWS) {
             const actual = testInfo.outputPath(name(i).replaceAll('/', '-'));
             fs.writeFileSync(actual, shot);
             expect.soft(false, `${name(i)} matches no approved rendering; this run drew ${actual}`).toBe(true);
-          });
+          }, l.ready);
           expect(shots.length, `${l.leaf} has as many screens as you approved`).toBe(count);
         });
       }

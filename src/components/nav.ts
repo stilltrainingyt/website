@@ -1,18 +1,22 @@
-// The design's nine pages, and what the shell needs to know about each.
+// The design's nine pages and the search page, and what the shell needs to know about each.
+// Search is the site's own page (step 11): the design has none, so it lights up no entry, as a
+// missing page does.
 
 export type PageName =
   | 'home' | 'episodes' | 'episode' | 'writing' | 'article'
-  | 'projects' | 'about' | 'subscribe' | 'missing';
+  | 'projects' | 'about' | 'subscribe' | 'missing' | 'search';
 
 // The six entries of the margin tabs, page strip and thumb dock, in the design's order.
 export type Route = 'home' | 'episodes' | 'writing' | 'projects' | 'about' | 'subscribe';
 
 // The entry a page lights up, as the design's router decides it (its GROUP): an episode is
-// under Episodes, an article under Writing, and a missing page under none.
+// under Episodes, an article under Writing, and a missing page under none. The search page is
+// under none either: the design's router leaves every entry unlit for a page its GROUP does
+// not name and no entry carries, so router.js needs nothing added for it.
 export function routeOf(page: PageName): Route | '' {
   if (page === 'episode') return 'episodes';
   if (page === 'article') return 'writing';
-  if (page === 'missing') return '';
+  if (page === 'missing' || page === 'search') return '';
   return page;
 }
 

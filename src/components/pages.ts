@@ -4,7 +4,7 @@
 import { getCollection, getEntry } from 'astro:content';
 import { ROOT, site } from './content';
 
-async function wordsFor<T>(found: Promise<{ data: T } | undefined>, file: string, key: string): Promise<T> {
+export async function wordsFor<T>(found: Promise<{ data: T } | undefined>, file: string, key: string): Promise<T> {
   const entry = await found;
   if (!entry) throw new Error(`${ROOT}/data/${file} has no ${key}: key`);
   return entry.data;
