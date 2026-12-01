@@ -242,11 +242,14 @@ export async function standIn(context: BrowserContext, address: string, contents
 // fonts arrived: the desktop deck's text then lands a fraction of a pixel apart
 // from one load to the next. The page stays invisible until it has settled, so
 // every layer is first drawn with its final fonts in its final place.
-export async function open(page: Page, url: string): Promise<void> {
+export async function open(page: Page, url: string, ready?: (page: Page) => Promise<void>): Promise<void> {
   await page.addInitScript(() => {
     document.documentElement.style.visibility = 'hidden';
   });
   await page.goto(url);
+  // A page that fills itself in the visitor's browser, as the search page does from the search
+  // index, is given its chance before the scroll effects run, so every leaf is its final height.
+  if (ready) await ready(page);
   await settle(page);
 }
 
