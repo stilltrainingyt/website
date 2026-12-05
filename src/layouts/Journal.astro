@@ -25,36 +25,47 @@ import Dock from '../components/Dock.astro';
 import PageStrip from '../components/PageStrip.astro';
 import { DESKTOP_FROM, routeOf, type PageName } from '../components/nav';
 import { site } from '../components/content';
+import { PLACED, naming } from '../components/findable';
+import { written, type Record_ } from '../components/schema';
 import { checkContent } from '../components/checks';
 
-// indexTitle is the title a page is found under when it is searched for (step 11). A page given
-// one is the kind the search box offers, an episode or an article, and Pagefind indexes it;
-// every other page leaves it out and is not indexed, because Pagefind reads only the pages
-// carrying data-pagefind-body. The pocket half of each page is left out of the index by
-// --exclude-selectors in the build (package.json), so no page is indexed twice.
-interface Props { page: PageName; indexTitle?: string }
-const { page, indexTitle } = Astro.props;
+// item is an episode's or an article's own page: the title and summary its content file writes,
+// and the structured data saying in machine words what the page says in its own (step 12). It is
+// also the title the page is found under when it is searched for (step 11), and a page given one
+// is the kind the search box offers, so Pagefind indexes it; every other page leaves it out and
+// is not indexed, because Pagefind reads only the pages carrying data-pagefind-body. The pocket
+// half of each page is left out of the index by excludeSelectors in the build (astro.config.mjs),
+// so no page is indexed twice. schema is a record for a page that is not an item's: the about
+// page's Person. An item's record is its own; a test's review page shows a piece of an article or
+// an episode page and names itself by that item, with no record, since it is not its page.
+interface Props { page: PageName; item?: { title: string; summary: string; schema?: Record_ }; schema?: Record_ }
+const { page, item, schema } = Astro.props;
 const current = routeOf(page);
-const indexed = indexTitle ? { 'data-pagefind-body': true, 'data-pagefind-meta': `title:${indexTitle}` } : {};
+const indexed = item ? { 'data-pagefind-body': true, 'data-pagefind-meta': `title:${item.title}` } : {};
 
 // No page is built until the content files agree with one another.
 await checkContent();
 
-// Until each page's own step names it for search (ASSUMPTIONS.md, step 3).
-const TITLES: Record<PageName, string> = {
-  home: '', episodes: 'Episodes', episode: 'Episode', writing: 'Writing', article: 'Writing',
-  projects: 'Projects', about: 'About', subscribe: 'Subscribe', missing: 'Page not found',
-  search: 'Search',
-};
-const title = TITLES[page] ? `${TITLES[page]} · ${site.name}` : site.name;
+// How the page tells search engines and AI search what it is (step 12): the words people look
+// for, then the site's name, and under it the page's own lede or the item's summary. The
+// torn-out page is served for addresses the site does not have, so it stands at none of its own:
+// it carries no canonical link and asks not to be indexed, and the sitemap leaves it out.
+const { title, description } = await naming(page, item);
+const address = item ? Astro.url.pathname : PLACED[page];
+const canonical = address && new URL(address, Astro.site).href;
+const record = item?.schema ?? schema;
 ---
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex">
+{!canonical && <meta name="robots" content="noindex" />}
 <title>{title}</title>
+<meta name="description" content={description}>
+{canonical && <link rel="canonical" href={canonical} />}
+<link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml">
+{record && <script type="application/ld+json" is:inline set:html={written(record)}></script>}
 <style is:inline set:html={wrapperCss}></style>
 <link rel="stylesheet" href={tokensCss}>
 <link rel="stylesheet" href={desktopCss} media={DESKTOP_FROM}>

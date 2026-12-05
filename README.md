@@ -29,10 +29,13 @@ Every video, transcript, article, project and planned episode is a text file. Bl
 - `src/data/subscribe.yaml`: the subscribe page's words (the coupon, the slip over the four links, the elsewhere rows)
 - `src/data/missing.yaml`: the torn-out page's words
 - `src/data/search.yaml`: the search page's words, and the search box's, which stands on the search page and on both archives
+- `src/data/findable.yaml`: how each page is named for search — the words it is looked for by, joined to the site's name
 
 The home page's track cards list each track's latest episodes, newest first, then its planned ones as plain text, four at most. Its cabinet shows the four newest articles and the first six projects by `order`; an article or project may carry `cabinet:` tags and a summary to show there instead of its own.
 
 Search runs inside the visitor's browser: [Pagefind](https://pagefind.app) reads the finished pages as each build ends and writes an index beside them, and `/search/` reads that index. Only an episode's or an article's own page is indexed, each video's transcript with it; nothing a visitor searches for leaves their machine. With nothing published the index is written empty and a search finds nothing. `astro dev` writes no index, so search works against a build.
+
+Three files are written for machines rather than people. `/robots.txt` lets every crawler read the site and says where the sitemap is; `/sitemap-index.xml` lists every address the site stands at; and `/rss.xml` carries every published episode and article, newest first. Each page names itself for search by the words it is looked for by and the site's name, describes itself with its own lede or summary, and links its own address. An episode's page, an article's and the about page also carry one JSON-LD record of what they are — a video with its full transcript, an article with its dates and licence, and the person behind both — built only from what the page itself shows.
 
 The file name is the page address and never changes after publishing. The build checks every file's fields and the links between files (a video and its transcript, a video and its linked article, from both ends); any problem stops the build and says which file and why.
 
