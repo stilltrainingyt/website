@@ -5,11 +5,13 @@ import { getEntry } from 'astro:content';
 import Journal from '/src/layouts/Journal.astro';
 import LicenceLine from '/src/components/LicenceLine.astro';
 import * as words from './words';
+// The page shows a piece of this article's page, so it is named by that article; it carries no
+// structured data of its own, because it is a review page rather than the article's (step 12).
 
 const article = (await getEntry('articles', 'gradient-descent-by-hand'))!;
 const editions = ['desktop', 'pocket'] as const;
 ---
-<Journal page="article">
+<Journal page="article" item={{ title: article.data.title, summary: article.data.summary }}>
 {editions.map((edition) => (
   <div class="stage" data-edition={edition}>
   <section class="leaf " id="article-body" data-leaf>
