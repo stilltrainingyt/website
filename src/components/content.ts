@@ -23,6 +23,15 @@ const TIME = /^(?:\d+:)?[0-5]?\d:[0-5]\d$/;
 
 export const seconds = (time: string): number => time.split(':').reduce((sum, part) => sum * 60 + Number(part), 0);
 
+// The same length as schema.org writes one, for a video's structured data (step 12): "13:45" is
+// PT13M45S, "1:02:03" is PT1H2M3S.
+export function isoDuration(time: string): string {
+  const total = seconds(time);
+  const parts: [number, string][] = [[Math.floor(total / 3600), 'H'], [Math.floor(total / 60) % 60, 'M'], [total % 60, 'S']];
+  const said = parts.filter(([n]) => n > 0).map(([n, unit]) => `${n}${unit}`).join('');
+  return `PT${said || '0S'}`;
+}
+
 // The file name of a video, article, project or transcript is its page address.
 export function addressOf(name: string, extension: string, file: string): string {
   const id = name.slice(0, -extension.length);
@@ -403,6 +412,18 @@ export const SearchWords = z.strictObject({
 
 // The torn-out page's words, src/data/missing.yaml, under its one key, missing:.
 export const MissingWords = z.strictObject({ eyebrow: text, title: text, lede: text, back: text });
+
+// How the site is named for search, src/data/findable.yaml, under its one key, findable: (step
+// 12). Two patterns join a page's own words to the site's name, and each page that is not an
+// episode's or an article's gives the words it is looked for by. A page's description is not
+// here: it is the page's own lede, or an item's summary.
+export const FindableWords = z.strictObject({
+  home: says('name', 'tagline'),
+  page: says('title', 'name'),
+  titles: z.strictObject({
+    episodes: text, writing: text, projects: text, about: text, subscribe: text, search: text, missing: text,
+  }),
+});
 
 // A transcript, src/content/transcripts/<address>.vtt: the caption file YouTube Studio gives.
 const Cue = z.strictObject({ start: z.number().min(0), end: z.number().min(0), text: z.string() });

@@ -1,6 +1,8 @@
 ---
-// The about page: both editions of the design's about page (About.astro).
+// The about page: both editions of the design's about page (About.astro). It carries the plan's
+// Person record, the one page whose subject is the person it names (step 12).
 import Journal from '../layouts/Journal.astro';
 import About from '../components/About.astro';
+import { personRecord } from '../components/schema';
 ---
-<Journal page="about"><About edition="desktop" /><About edition="pocket" /></Journal>
+<Journal page="about" schema={personRecord(Astro.site!)}><About edition="desktop" /><About edition="pocket" /></Journal>

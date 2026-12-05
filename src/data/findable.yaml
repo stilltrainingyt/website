@@ -1,0 +1,22 @@
+# How the site is named for search and AI search (step 12). A page's title leads with the words
+# people look for and ends with the site's name, as the plan has it: "Gradient Descent, Explained
+# by Hand · Still Training". {name} and {tagline} are site.json's.
+#
+# What a page is about is not written here. Its description is the page's own lede, and an
+# episode's or an article's is its summary, so what a search result says always matches what the
+# visitor reads on the page — which is what Google asks of structured data and titles alike.
+findable:
+  # The home page: the site's name, then what it is.
+  home: "{name} · {tagline}"
+  # Every other page: its own words, then the site's name.
+  page: "{title} · {name}"
+  # Each page's own words for a search result, as its tab and its eyebrow already say them. An
+  # episode's and an article's page are named by the title in their content file instead.
+  titles:
+    episodes: Episodes
+    writing: Writing
+    projects: Projects
+    about: About
+    subscribe: Subscribe
+    search: Search
+    missing: Page not found

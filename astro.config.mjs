@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
 
 // Tests build the site from content folders of their own (CONTENT_ROOT, see
 // src/components/content.ts). Each keeps its own content cache, inside it, so no entry from a
@@ -60,12 +61,19 @@ const searchIndexIntegration = {
   },
 };
 
+// /sitemap-index.xml lists every page for search engines (step 12; the plan names that address).
+// Two addresses are left out: the torn-out page, which is served for addresses the site does not
+// have rather than standing at one of its own, and a test's review pages, which only a design
+// sample ever builds.
+const NOT_LISTED = [/\/404\/?$/, /\/pieces\//];
+const listedPages = (page) => !NOT_LISTED.some((address) => address.test(page));
+
 // Static files only: no adapter, nothing runs on a server.
 export default defineConfig({
   site: 'https://stilltraining.in',
   output: 'static',
   ...(contentRoot ? { cacheDir: `./${contentRoot}/.astro/` } : {}),
-  integrations: [searchIndexIntegration, ...(reviewPages.length > 0 ? [reviewPagesIntegration] : [])],
+  integrations: [sitemap({ filter: listedPages }), searchIndexIntegration, ...(reviewPages.length > 0 ? [reviewPagesIntegration] : [])],
   // The design's markup, CSS and scripts go out as written: whitespace between tags kept (it
   // spaces inline elements), stylesheets not minified, and every file served as its own file
   // rather than folded into the page as a data: address.
