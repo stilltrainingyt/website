@@ -1,10 +1,13 @@
 ---
 // Each article's own address, /writing/<address>/, named by its file in src/content/articles/:
-// both editions of the design's article page (Article.astro).
+// both editions of the design's article page (Article.astro). The page is named for search by
+// the article's own title and summary, and carries its dates and licence as structured data
+// (step 12).
 import { getCollection } from 'astro:content';
 import Journal from '../../layouts/Journal.astro';
 import Article from '../../components/Article.astro';
 import { articleContent } from '../../components/writing';
+import { articleRecord } from '../../components/schema';
 
 export async function getStaticPaths() {
   const articles = await getCollection('articles');
@@ -13,5 +16,10 @@ export async function getStaticPaths() {
 
 const { article } = Astro.props;
 const content = await articleContent(article);
+const item = {
+  title: article.data.title,
+  summary: article.data.summary,
+  schema: articleRecord(article.data, `/writing/${article.id}/`, content.licence.url, Astro.site!),
+};
 ---
-<Journal page="article" indexTitle={article.data.title}><Article edition="desktop" article={content} /><Article edition="pocket" article={content} /></Journal>
+<Journal page="article" item={item}><Article edition="desktop" article={content} /><Article edition="pocket" article={content} /></Journal>

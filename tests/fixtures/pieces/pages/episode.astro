@@ -10,13 +10,15 @@ import TapHint from '/src/components/TapHint.astro';
 import Transcript from '/src/components/Transcript.astro';
 import { passages } from '/src/components/pieces';
 import * as words from './words';
+// The page shows a piece of this episode's page, so it is named by that episode; it carries no
+// structured data of its own, because it is a review page rather than the episode's (step 12).
 
 const video = (await getEntry('videos', 'gradient-descent-by-hand'))!;
 const captions = (await getEntry('transcripts', 'gradient-descent-by-hand'))!;
 const youtube = words.watchOnYouTube(video.data.youtubeId);
 const editions = ['desktop', 'pocket'] as const;
 ---
-<Journal page="episode">
+<Journal page="episode" item={{ title: video.data.title, summary: video.data.summary }}>
 {editions.map((edition) => (
   <Fragment>
   <div class="stage" data-edition={edition}>

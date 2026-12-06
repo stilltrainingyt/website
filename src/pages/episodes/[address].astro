@@ -1,10 +1,13 @@
 ---
 // Each video's own address, /episodes/<address>/, named by its file in src/content/videos/:
-// both editions of the design's episode page (Episode.astro).
+// both editions of the design's episode page (Episode.astro). The page is named for search by
+// the video's own title and summary, and carries its words as structured data, transcript and
+// all (step 12).
 import { getCollection } from 'astro:content';
 import Journal from '../../layouts/Journal.astro';
 import Episode from '../../components/Episode.astro';
 import { episodeContent } from '../../components/episode';
+import { videoRecord } from '../../components/schema';
 
 export async function getStaticPaths() {
   const videos = await getCollection('videos');
@@ -13,5 +16,12 @@ export async function getStaticPaths() {
 
 const { video } = Astro.props;
 const episode = await episodeContent(video);
+// The transcript as the page shows it: every passage's words, in the order they are spoken.
+const transcript = episode.passages.map((passage) => passage.text).join('\n\n');
+const item = {
+  title: video.data.title,
+  summary: video.data.summary,
+  schema: videoRecord(video.data, transcript, `/episodes/${video.id}/`, Astro.site!),
+};
 ---
-<Journal page="episode" indexTitle={video.data.title}><Episode edition="desktop" episode={episode} /><Episode edition="pocket" episode={episode} /></Journal>
+<Journal page="episode" item={item}><Episode edition="desktop" episode={episode} /><Episode edition="pocket" episode={episode} /></Journal>

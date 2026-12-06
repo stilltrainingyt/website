@@ -124,6 +124,7 @@ const SAMPLE: Files = {
   'data/subscribe.yaml': DATA('subscribe.yaml'),
   'data/missing.yaml': DATA('missing.yaml'),
   'data/search.yaml': DATA('search.yaml'),
+  'data/findable.yaml': DATA('findable.yaml'),
   'content/videos/gradient-descent-by-hand.md': VIDEO,
   'content/transcripts/gradient-descent-by-hand.vtt': VTT,
   'content/videos/reinforcement-learning-unit-1.md': COURSE_VIDEO,
@@ -373,6 +374,24 @@ test.describe('content files', () => {
       await stops(testInfo, changed({ 'data/search.yaml': `${SEARCH}home:\n  title: Elsewhere\n` }),
         `${root(testInfo)}/data/search.yaml holds the search page's words under one key, search:, and nothing else`);
       await stops(testInfo, changed({ 'data/search.yaml': null }), `${root(testInfo)}/data/search.yaml`);
+    });
+  });
+
+  // Step 12: how the site is named for search.
+  test.describe('naming for search', () => {
+    const FINDABLE = SAMPLE['data/findable.yaml'];
+
+    test('its file stops the build when a page loses its words or a pattern loses what it fills in', async ({}, testInfo) => {
+      test.setTimeout(240_000);
+      await stops(testInfo, changed({ 'data/findable.yaml': edit(FINDABLE, /^ {4}about: .*\n/m, '') }), /about\W+Required/);
+      await stops(testInfo, changed({ 'data/findable.yaml': edit(FINDABLE, /^ {2}page: .*\n/m, '  page: "{title}"\n') }),
+        'says {title} and {name} where they go');
+      await stops(testInfo, changed({ 'data/findable.yaml': edit(FINDABLE, /^ {2}home: .*\n/m, '  home: "{name}"\n') }),
+        'says {name} and {tagline} where they go');
+      await stops(testInfo, changed({ 'data/findable.yaml': `${FINDABLE}    episode: Episode\n` }), /Unrecognized key/);
+      await stops(testInfo, changed({ 'data/findable.yaml': `${FINDABLE}home:\n  title: Elsewhere\n` }),
+        `${root(testInfo)}/data/findable.yaml holds how the site is named for search under one key, findable:, and nothing else`);
+      await stops(testInfo, changed({ 'data/findable.yaml': null }), `${root(testInfo)}/data/findable.yaml`);
     });
   });
 

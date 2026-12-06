@@ -45,6 +45,12 @@ Ideas outside the agreed scope. Nothing here is built unless you pick it.
 - Pagefind writes six files the site never asks for: its own ready-made search widgets (`pagefind-ui`, `pagefind-modular-ui`, `pagefind-component-ui`, `pagefind-highlight`). Nothing requests them, so they cost a visitor nothing, but the build could delete them.
 - The matched words in a result are not marked. Pagefind returns them wrapped in `<mark>`, which the design has no colour for; a colour from `tokens.css` and one new rule would show them.
 - `astro` 7.4.2 has a moderate advisory (GHSA-mh32-jxcr-mh9f, XSS through dynamic tag names; the site writes no dynamic tag names). `npm audit` says 7.4.13 fixes it, outside the pinned version. It belongs in the monthly dependency pull request.
+- Open Graph and Twitter card markup, so a link to a page shows a picture and its summary when it is shared. The plan lists what each page gives search engines and names neither, so step 12 added neither; a card would also need a picture per page, which nothing writes yet.
+- A `WebSite` record on the home page with a `SearchAction` pointing at `/search/?q=`, which can put a search box under the site in Google's results. Google honours it only for some sites and the plan does not ask for it.
+- Chapters as schema.org `Clip` parts of a video's record, once a chapter has an address that starts the video there (`/episodes/<address>/?t=130`, read by `player.js`). Today a chapter is a button that jumps the player, so there is no address to give.
+- Dates in the sitemap (`lastmod`), once content files carry a changed-on date. The published and updated dates say when the writing changed, not when the page did.
+- `npm audit` reports a moderate advisory against the pinned `astro` 7.4.2 (XSS through dynamic tag names, which this site never writes; the fix is 7.4.13, outside the pin). A dependency pull request can lift astro, pagefind and the two new integrations together, and run the whole suite against them.
+- `npx tsc --noEmit` reports 30 errors on `main`, all one shape: `wordsFor` in `src/components/pages.ts` is typed as taking a `Promise<{ data } | undefined>`, which an `astro:content` entry does not quite satisfy. The suite is the project's gate and does not run it, but tightening that one signature would make a typecheck worth adding to the step-done list.
 
 ## Found in the design files
 

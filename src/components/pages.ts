@@ -19,6 +19,13 @@ const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eig
   'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty'];
 export const inWords = (count: number): string => WORDS[count] ?? String(count);
 
+// The projects page's line under its title: one wording for several projects, one for a single
+// project and one for none. The page shows it, and it is also what the page says it is about in
+// a search result (findable.ts).
+export const projectsLede = (lede: { some: string; one: string; none: string }, count: number): string => (
+  count === 0 ? lede.none : count === 1 ? lede.one : lede.some.replaceAll('{count}', inWords(count))
+);
+
 // The projects page: every project file in its group, the groups in the order of their first
 // project (by order:), each group's projects by order:. Every second group draws its files in
 // the design's alternate colour.
@@ -31,8 +38,7 @@ export async function projectsContent() {
     if (group) group.files.push(project.data);
     else groups.push({ name: project.data.group, files: [project.data] });
   }
-  const count = projects.length;
-  const lede = count === 0 ? copy.lede.none : count === 1 ? copy.lede.one : copy.lede.some.replaceAll('{count}', inWords(count));
+  const lede = projectsLede(copy.lede, projects.length);
   return {
     copy,
     lede,
