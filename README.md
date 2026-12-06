@@ -10,6 +10,21 @@ Source code for [stilltraining.in](https://stilltraining.in), the personal brand
 
 A static [Astro](https://astro.build) site, served by Cloudflare. No server or database of its own.
 
+## Where the site lives
+
+The site is read at **[stilltraining.in](https://stilltraining.in)**. The domain is registered at GoDaddy; its nameservers point at Cloudflare (`jerome.ns.cloudflare.com`, `tegan.ns.cloudflare.com`), so Cloudflare answers every DNS question for it and the zone is a full one, not a partial. GoDaddy is only the registrar now, and the place the domain is renewed.
+
+A push to `main` is a deploy: Cloudflare builds the repository, runs `npm run build` and serves `dist/` as static files from the Worker named `stilltraining`. A pull request gets a preview build of its own, which is what the preview link on each pull request is. Nothing runs on a server: `wrangler.jsonc` carries no Worker script, only the folder to serve and the addresses to serve it at.
+
+Four things are settings of the Cloudflare zone rather than files in this repository, and are written down here because nothing in the repository can hold them:
+
+- **The two addresses** `stilltraining.in` and `www.stilltraining.in` are custom domains on the Worker. They are also named in `wrangler.jsonc`, which is what keeps them: a deploy reconciles the Worker's addresses against that file.
+- **`www` must redirect to the plain domain** with a 301, as a redirect rule on the zone (*Rules* → *Redirect Rules*). The plain domain is the one every page's canonical link, the sitemap and the feed name, so `www` is a way in rather than a second address for the same page.
+- **Every address must be read over HTTPS**: *Always Use HTTPS* (*SSL/TLS* → *Edge Certificates*) sends a plain `http://` request to `https://` instead of answering it.
+- **Bot Preference Sync** is on for the zone. It would serve a generated `robots.txt` for a site that has none; this site serves its own, and the live file is byte for byte the one the build writes.
+
+The site's own `/robots.txt`, `/sitemap-index.xml`, `/rss.xml` and every canonical link name `https://stilltraining.in`, whatever address served them, because `site:` in `astro.config.mjs` is read at build time. A preview build therefore points at the live site rather than at itself, which is what keeps previews out of search.
+
 ## Content
 
 Every video, transcript, article, project and planned episode is a text file. Blank copies to start from are in `templates/`.
