@@ -51,6 +51,11 @@ Ideas outside the agreed scope. Nothing here is built unless you pick it.
 - Dates in the sitemap (`lastmod`), once content files carry a changed-on date. The published and updated dates say when the writing changed, not when the page did.
 - `npm audit` reports a moderate advisory against the pinned `astro` 7.4.2 (XSS through dynamic tag names, which this site never writes; the fix is 7.4.13, outside the pin). A dependency pull request can lift astro, pagefind and the two new integrations together, and run the whole suite against them.
 - `npx tsc --noEmit` reports 30 errors on `main`, all one shape: `wordsFor` in `src/components/pages.ts` is typed as taking a `Promise<{ data } | undefined>`, which an `astro:content` entry does not quite satisfy. The suite is the project's gate and does not run it, but tightening that one signature would make a typecheck worth adding to the step-done list.
+- A `Strict-Transport-Security` header, so a browser stops trying `http://` for this site at all. It wants a deliberate age, a decision about whether it covers subdomains, and no way back inside that age, so it is worth doing slowly and on its own.
+- Telling Google and Bing the site exists, and watching what they make of it: Search Console and Bing Webmaster Tools, each verified by a DNS record on the zone, with `/sitemap-index.xml` submitted. Worth doing once something is published, since today the sitemap holds seven pages and no episode or article.
+- A check that fetches the live site after a deploy — the seven pages, the three files for machines, the `www` redirect and `http://` being sent on. Everything in the suite today reads `dist/` or a local preview, so nothing would catch the live domain regressing; it needs somewhere to run that is not this laptop.
+- `public/_redirects` is read by Workers' static assets, so if an address ever moves, old addresses can be kept alive from the repository rather than the dashboard. Nothing has moved yet, and a file name is a page address that never changes after publishing.
+- Cloudflare's *Bot Preference Sync* is on for the zone. It is doing nothing while the site serves its own `robots.txt`, but it is a setting that can write one, so it is worth a look if the live file ever stops matching the build's.
 
 ## Found in the design files
 
