@@ -79,15 +79,25 @@ const Taxonomy = z.strictObject({
 });
 export const taxonomy = parsed(Taxonomy, readJson('taxonomy.json'), `${ROOT}/data/taxonomy.json`);
 
-// The site's name, its author, its tagline, and the addresses it links to.
+// The site's name, its author, its tagline, the addresses it links to, and what the page-turn
+// loader says while a slow turn fetches the next page (step 16).
 const web = z.url({ protocol: /^https$/ });
 const Site = z.strictObject({
   name: text,
   author: text,
   tagline: text,
+  turning: text,
   links: z.strictObject({ youtube: web, linkedin: web, github: web, githubPersonal: web }),
 });
 export const site = parsed(Site, readJson('site.json'), `${ROOT}/data/site.json`);
+
+// Addresses of episodes and articles you have taken down (step 16), src/data/removed.json. Each
+// draws the crossed-out page instead of the torn-out one. No file means nothing is removed.
+const Removed = z.strictObject({
+  removed: z.array(z.string().regex(/^\/(episodes|writing)\/[a-z0-9-]+\/$/, 'an address such as /episodes/a-title/')),
+});
+export const removed = fs.existsSync(path.join(ROOT, 'data', 'removed.json'))
+  ? parsed(Removed, readJson('removed.json'), `${ROOT}/data/removed.json`).removed : [];
 
 // Fields every file shares. A field left blank (`mode:`) reads as not given.
 const blank = <T extends z.ZodType>(schema: T) => schema.nullish().transform((value) => value ?? undefined);
@@ -413,7 +423,12 @@ export const SearchWords = z.strictObject({
 });
 
 // The torn-out page's words, src/data/missing.yaml, under its one key, missing:.
-export const MissingWords = z.strictObject({ eyebrow: text, title: text, lede: text, back: text });
+const Trouble = z.strictObject({ eyebrow: text, title: text, lede: text });
+export const MissingWords = z.strictObject({
+  eyebrow: text, title: text, lede: text, back: text,
+  // The same page for other kinds of trouble (step 16), and the button that retries.
+  again: text, offline: Trouble, server: Trouble, removed: Trouble,
+});
 
 // How the site is named for search, src/data/findable.yaml, under its one key, findable: (step
 // 12). Two patterns join a page's own words to the site's name, and each page that is not an

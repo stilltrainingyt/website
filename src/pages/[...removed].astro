@@ -1,0 +1,14 @@
+---
+// Each address in src/data/removed.json, an episode or an article you have taken down (step 16):
+// the torn-out page telling that the entry was crossed out, rather than that it never existed.
+// A static site cannot answer such an address with 410 Gone, so it answers it with this page;
+// like the torn-out page, it asks not to be indexed and the sitemap leaves it out.
+import Journal from '../layouts/Journal.astro';
+import Missing from '../components/Missing.astro';
+import { removed } from '../components/content';
+
+export function getStaticPaths() {
+  return removed.map((address) => ({ params: { removed: address.slice(1, -1) } }));
+}
+---
+<Journal page="missing" trouble="removed"><Missing edition="desktop" kind="removed" /><Missing edition="pocket" kind="removed" /></Journal>

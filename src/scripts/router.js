@@ -41,20 +41,46 @@
   // above play the leaving and arriving turns, then updates the address bar. The page that left
   // goes once it has turned out, and any video player with it. Pages turned in announce
   // themselves ("st:placed") so the editions' scripts can find their parts, and every turn
-  // announces itself once ("st:turned") for the comments and the visit count. Any failure
-  // loads the address normally instead.
-  var shownAt=location.pathname, turns=0;
+  // announces itself once ("st:turned") for the comments and the visit count.
+  // Step 16 (your decision): a turn still waiting after 0.3 s shows the loader (#turning) until
+  // it ends. A turn that cannot reach the site, or that the site answers with a server error,
+  // turns to the torn-out page telling so, from the page's own template (#trouble-offline,
+  // #trouble-server), at the address it was going to, so "Try again" ([data-retry]) or Back
+  // tries that address once more. Any other failure loads the address normally instead.
+  var shownAt=location.pathname, turns=0, slow=0, turning=document.getElementById("turning");
   if("scrollRestoration" in history)history.scrollRestoration="manual";
   function addressOf(route){return route==="home"?"/":"/"+route+"/";}
   function go(route,then){turn(addressOf(route),then,true);}
+  function waiting(on){clearTimeout(slow); if(!turning)return; if(on)slow=setTimeout(function(){turning.hidden=false;},300); else turning.hidden=true;}
+  function trouble(kind,address,push){
+    var tpl=document.getElementById("trouble-"+kind);
+    if(!tpl){if(push)location.assign(address); else location.reload(); return;}
+    // No page of the site is shown now, so a turn to any address, the one that left included, fetches it.
+    if(push)history.pushState(null,"",address);
+    shownAt=null;
+    if(current===kind)return;
+    var left=pages[current], leftName=current, page=document.createElement("div");
+    page.className="page"; page.setAttribute("data-page",kind); page.hidden=true;
+    page.appendChild(tpl.content.cloneNode(true));
+    left.after(page); pages[kind]=page;
+    window.dispatchEvent(new CustomEvent("st:placed",{detail:page}));
+    show(kind,null);
+    document.title=tpl.getAttribute("data-title");
+    setTimeout(function(){left.remove(); if(pages[leftName]===left)delete pages[leftName];},620);
+  }
   function turn(address,then,push){
     var n=++turns;
-    if(address===shownAt){show(current,then);return;}
-    fetch(address).then(function(r){
+    if(address===shownAt){waiting(false); show(current,then);return;}
+    waiting(true);
+    fetch(address).catch(function(){
+      var e=new Error("unreachable"); e.trouble="offline"; throw e;
+    }).then(function(r){
+      if(r.status>=500){var e=new Error("status "+r.status); e.trouble="server"; throw e;}
       if(!r.ok&&r.status!==404)throw new Error("status "+r.status);
       return r.text().then(function(html){return {html:html,address:new URL(r.url).pathname};});
     }).then(function(got){
       if(n!==turns)return;
+      waiting(false);
       var doc=new DOMParser().parseFromString(got.html,"text/html"), found=doc.querySelector("[data-page]");
       var name=found&&found.getAttribute("data-page"), left=pages[current], leftName=current;
       if(!name||name===current)throw new Error("no other page at "+address);
@@ -67,11 +93,17 @@
       shownAt=got.address;
       setTimeout(function(){left.remove(); if(pages[leftName]===left)delete pages[leftName];},620);
       window.dispatchEvent(new CustomEvent("st:turned",{detail:{page:name,address:got.address}}));
-    }).catch(function(){
+    }).catch(function(e){
       if(n!==turns)return;
+      waiting(false);
+      if(e&&e.trouble){trouble(e.trouble,address,push);return;}
       if(push)location.assign(address); else location.reload();
     });
   }
+  document.addEventListener("click",function(e){
+    var t=e.target.closest("[data-retry]"); if(!t)return;
+    e.preventDefault(); turn(location.pathname,null,false);
+  });
   /* ---- end of the addresses ---- */
   window.stGo=function(r){go(r);};
   document.addEventListener("click",function(e){

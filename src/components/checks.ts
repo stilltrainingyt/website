@@ -4,7 +4,7 @@
 // leaves the board once its video is published. Each page's layout waits for these checks, so
 // any problem stops the build, with every problem listed at once.
 import { getCollection } from 'astro:content';
-import { ROOT } from './content';
+import { ROOT, removed } from './content';
 
 async function check(): Promise<void> {
   const [videos, transcripts, articles, upcoming] = await Promise.all([
@@ -54,6 +54,12 @@ async function check(): Promise<void> {
     if (slates.has(entry.id)) {
       problems.push(`${ROOT}/data/upcoming.yaml still plans ${entry.id}, which ${videoFile(slates.get(entry.id)!)} published: remove its entry`);
     }
+  }
+
+  // An address you have taken down (step 16) is not also one the site still publishes.
+  const live = new Set([...videos.map((v) => `/episodes/${v.id}/`), ...articles.map((a) => `/writing/${a.id}/`)]);
+  for (const address of removed) {
+    if (live.has(address)) problems.push(`${ROOT}/data/removed.json lists ${address}, which is still published: remove its file or its entry`);
   }
 
   if (problems.length) throw new Error(`The content files disagree:\n  ${problems.join('\n  ')}`);

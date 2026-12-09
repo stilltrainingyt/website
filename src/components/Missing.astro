@@ -1,11 +1,19 @@
 ---
 // The torn-out page in one edition: design-reference/'s missing page as written, its words from
 // src/data/missing.yaml. Its button turns back to the cover.
+// The same leaf tells of other trouble (your decision, step 16), each in its own words: a page
+// turn that could not reach the site (offline) or that the site failed to send (server), and an
+// episode or article you have taken down (removed). The first two add a ghost button that tries
+// the same address again (router.js, data-retry).
 import { missingWords } from './pages';
 
-interface Props { edition: 'desktop' | 'pocket' }
-const desktop = Astro.props.edition === 'desktop';
+export type Trouble = 'missing' | 'offline' | 'server' | 'removed';
+interface Props { edition: 'desktop' | 'pocket'; kind?: Trouble }
+const { edition, kind = 'missing' } = Astro.props;
+const desktop = edition === 'desktop';
 const copy = await missingWords();
+const words = kind === 'missing' ? copy : copy[kind];
+const retries = kind === 'offline' || kind === 'server';
 const Wrap = desktop ? 'div' : Fragment;
 const wrap = desktop ? { class: 'stage', 'data-edition': 'desktop' } : {};
 const mark = desktop ? {} : { 'data-edition': 'pocket' };
@@ -13,10 +21,10 @@ const mark = desktop ? {} : { 'data-edition': 'pocket' };
 <Wrap {...wrap}>
 <section class="leaf gridded torn" id="missing-leaf" data-leaf {...mark}>
 <div class="stack">
-  <p class="eyebrow">{copy.eyebrow}</p>
-  <h2>{copy.title}</h2>
-  <p class="lede">{copy.lede}</p>
-  <div class="row"><a class="btn" href="/" data-route="home"><span class="lbl">{copy.back}</span><span class="arrow">&#8594;</span></a></div>
+  <p class="eyebrow">{words.eyebrow}</p>
+  <h2>{words.title}</h2>
+  <p class="lede">{words.lede}</p>
+  <div class="row"><a class="btn" href="/" data-route="home"><span class="lbl">{copy.back}</span><span class="arrow">&#8594;</span></a>{retries && <a class="btn ghost" href="" data-retry><span class="lbl">{copy.again}</span><span class="arrow">&#8635;</span></a>}</div>
 </div>
 </section>
 </Wrap>

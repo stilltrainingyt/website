@@ -16,11 +16,12 @@ The site is read at **[stilltraining.in](https://stilltraining.in)**. The domain
 
 A push to `main` is a deploy: Cloudflare builds the repository, runs `npm run build` and serves `dist/` as static files from the Worker named `stilltraining`. A pull request gets a preview build of its own, which is what the preview link on each pull request is. Nothing runs on a server: `wrangler.jsonc` carries no Worker script, only the folder to serve and the addresses to serve it at.
 
-Four things are settings of the Cloudflare zone rather than files in this repository, and are written down here because nothing in the repository can hold them:
+Five things are settings of the Cloudflare zone rather than files in this repository, and are written down here because nothing in the repository can hold them:
 
 - **The two addresses** `stilltraining.in` and `www.stilltraining.in` are custom domains on the Worker. They are also named in `wrangler.jsonc`, which is what keeps them: a deploy reconciles the Worker's addresses against that file.
 - **`www` must redirect to the plain domain** with a 301, as a redirect rule on the zone (*Rules* → *Redirect Rules*). The plain domain is the one every page's canonical link, the sitemap and the feed name, so `www` is a way in rather than a second address for the same page.
 - **Every address must be read over HTTPS**: *Always Use HTTPS* (*SSL/TLS* → *Edge Certificates*) sends a plain `http://` request to `https://` instead of answering it.
+- **The server-error page** (not set up yet): the build writes `/500.html`, the torn-out page telling of trouble on the site's side with a *Try again* button. For Cloudflare to show it in place of its own page when it answers a 5xx, give `https://stilltraining.in/500.html` as the zone's custom error page for 5xx errors (*Custom Error Pages*, or *Error Pages* under *Rules*, depending on the dashboard), if the zone's plan offers it. A failed page turn inside the site does not need this: the router shows the same page from a copy every page carries.
 - **Bot Preference Sync** is on for the zone. It would serve a generated `robots.txt` for a site that has none; this site serves its own, and the live file is byte for byte the one the build writes.
 
 The site's own `/robots.txt`, `/sitemap-index.xml`, `/rss.xml` and every canonical link name `https://stilltraining.in`, whatever address served them, because `site:` in `astro.config.mjs` is read at build time. A preview build therefore points at the live site rather than at itself, which is what keeps previews out of search.
@@ -35,14 +36,15 @@ Every video, transcript, article, project and planned episode is a text file. Bl
 - `src/content/projects/<address>.md`: a project
 - `src/data/upcoming.yaml`: the production board, one entry per planned episode under its slate number
 - `src/data/taxonomy.json`: the tracks, modes and topics, in the order the pages show them
-- `src/data/site.json`: the site's name, tagline and links
+- `src/data/site.json`: the site's name, tagline and links, and what the page-turn loader says
 - `src/data/home.yaml`: the home page's words (cover, premise, track cards, playground, cabinet), with a `desktop:` and a `pocket:` version where the two editions word a line differently
 - `src/data/episodes.yaml`: the episodes page's and every video page's words (stations, board, picks, archive, player, notes), in the same form
 - `src/data/writing.yaml`: the writing page's and every article page's words (the shelf, the article's eyebrow and dates, the licence line)
 - `src/data/projects.yaml`: the projects page's words (its lede for several files, one and none, the group heading, the empty line)
 - `src/data/about.yaml`: the about page's intro, reader's card and five rules
 - `src/data/subscribe.yaml`: the subscribe page's words (the coupon, the slip over the four links, the elsewhere rows)
-- `src/data/missing.yaml`: the torn-out page's words
+- `src/data/missing.yaml`: the torn-out page's words, and the same page's for no connection, a server error, and an entry taken down
+- `src/data/removed.json`: addresses of episodes and articles you have taken down, each answered with the crossed-out page rather than the torn-out one. Remove the content file and add its address here, as `/episodes/its-name/` or `/writing/its-name/`
 - `src/data/search.yaml`: the search page's words, and the search box's, which stands on the search page and on both archives
 - `src/data/findable.yaml`: how each page is named for search — the words it is looked for by, joined to the site's name
 

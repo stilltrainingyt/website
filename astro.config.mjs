@@ -67,11 +67,15 @@ const searchIndexIntegration = {
 };
 
 // /sitemap-index.xml lists every page for search engines (step 12; the plan names that address).
-// Two addresses are left out: the torn-out page, which is served for addresses the site does not
+// These addresses are left out: the torn-out page, which is served for addresses the site does not
 // have rather than standing at one of its own, and a test's review pages, which only a design
 // sample ever builds.
-const NOT_LISTED = [/\/404\/?$/, /\/pieces\//];
-const listedPages = (page) => !NOT_LISTED.some((address) => address.test(page));
+// Step 16: the page for a server error (/500.html) and each address you have taken down
+// (src/data/removed.json, of the site's own data folder or a test's) stand at no address either.
+const removedFile = path.join(contentRoot ?? 'src', 'data', 'removed.json');
+const REMOVED = fs.existsSync(removedFile) ? JSON.parse(fs.readFileSync(removedFile, 'utf8')).removed : [];
+const NOT_LISTED = [/\/404\/?$/, /\/500\/?$/, /\/pieces\//];
+const listedPages = (page) => !NOT_LISTED.some((address) => address.test(page)) && !REMOVED.some((address) => page.endsWith(address));
 
 // Static files only: no adapter, nothing runs on a server.
 export default defineConfig({

@@ -281,38 +281,90 @@ for (const view of VIEWS) {
       expect((await journal(page)).filter((e) => e.page === 'writing')).toEqual([]);
     });
 
-    for (const [failure, answer] of [
-      ['no connection', 'abort'],
-      ['an error status', 500],
-      ['a file with no page in it', 'Not found'],
+    // Step 16 (your decision): a turn that cannot reach the site, or that the site answers with
+    // a server error, turns to the torn-out page telling so, without loading anything, at the
+    // address it was going to; Try again turns to that address once it can.
+    for (const [failure, answer, kind, words] of [
+      ['no connection', 'abort', 'offline', 'This page did not come through'],
+      ['a server error', 503, 'server', 'The binding came loose'],
     ] as const) {
-      test(`${failure} loads the address normally instead`, async ({ context, page, target }) => {
+      test(`${failure} turns to the page telling so, and Try again turns to the page`, async ({ context, page, target }) => {
+        const errors = watchErrors(page);
         await failFetch(context, '/writing/', answer);
         await page.goto(urlFor(target, view, 'episodes'));
         await mark(page);
-        const loaded = page.waitForEvent('load');
+        const steps = await page.evaluate(() => history.length);
         await page.click(entry(view, 'writing'));
-        await loaded;
-        expect(await marked(page), 'the page loaded again').toBe(false);
-        expect(await state(page)).toMatchObject({ address: '/writing/', pages: ['writing'], shown: ['writing'], lit: ['writing'] });
+        await page.waitForFunction((k) => {
+          const pages = document.querySelectorAll<HTMLElement>('[data-page]');
+          return pages.length === 1 && pages[0].dataset.page === k && !document.querySelector('.page.arriving, .page.leaving');
+        }, kind);
+        expect(await marked(page), 'nothing loaded again').toBe(true);
+        expect(await state(page)).toMatchObject({ address: '/writing/', pages: [kind], shown: [kind], lit: [], history: steps + 1 });
+        await expect(page.locator(`[data-page="${kind}"] h2`)).toHaveText(words);
+        expect(await page.title()).toBe(kind === 'offline' ? 'No connection · StillTraining' : 'Something broke on our side · StillTraining');
+        // One edition's leaf, as every placed page has.
+        await expect(page.locator('#missing-leaf')).toHaveCount(1);
+        await context.unroute(`${SITE_ORIGIN}/writing/`);
+        await page.locator('[data-retry]').click();
+        await turned(page, '/writing/');
+        expect(await marked(page), 'nothing loaded again').toBe(true);
+        expect(await state(page)).toMatchObject({ address: '/writing/', pages: ['writing'], shown: ['writing'], lit: ['writing'], history: steps + 1 });
+        expect(errors.filter((e) => !/Failed to load resource|ERR_FAILED|status of 503/.test(e))).toEqual([]);
       });
     }
 
-    test('Back that cannot fetch its page loads it normally', async ({ context, page, target }) => {
+    test('a file with no page in it loads the address normally instead', async ({ context, page, target }) => {
+      await failFetch(context, '/writing/', 'Not found');
+      await page.goto(urlFor(target, view, 'episodes'));
+      await mark(page);
+      const loaded = page.waitForEvent('load');
+      await page.click(entry(view, 'writing'));
+      await loaded;
+      expect(await marked(page), 'the page loaded again').toBe(false);
+      expect(await state(page)).toMatchObject({ address: '/writing/', pages: ['writing'], shown: ['writing'], lit: ['writing'] });
+    });
+
+    test('Back that cannot reach the site turns to the page telling so, and Forward still turns', async ({ context, page, target }) => {
       await page.goto(urlFor(target, view, 'episodes'));
       await page.click(entry(view, 'writing'));
       await turned(page, '/writing/');
       await failFetch(context, '/episodes/', 'abort');
       await mark(page);
-      const loaded = page.waitForEvent('load');
       await page.goBack();
-      await loaded;
-      expect(await marked(page), 'the page loaded again').toBe(false);
-      expect(await state(page)).toMatchObject({ address: '/episodes/', pages: ['episodes'], shown: ['episodes'] });
-      // The step ahead belonged to the page before it loaded again, so Forward loads it.
+      await page.waitForFunction(() => document.querySelectorAll('[data-page]').length === 1 && (document.querySelector('[data-page]') as HTMLElement).dataset.page === 'offline' && !document.querySelector('.page.arriving, .page.leaving'));
+      expect(await marked(page), 'nothing loaded again').toBe(true);
+      expect(await state(page)).toMatchObject({ address: '/episodes/', pages: ['offline'], shown: ['offline'] });
       await page.goForward();
       await turned(page, '/writing/');
       expect(await state(page)).toMatchObject({ address: '/writing/', pages: ['writing'], shown: ['writing'] });
+    });
+
+    test('a slow turn shows Echo lapping in the loader until the page arrives; a quick one never shows it', async ({ context, page, target }) => {
+      await page.goto(urlFor(target, view, 'episodes'));
+      const loader = page.locator('#turning');
+      await expect(loader).toBeHidden();
+      // A quick turn: the loader never shows.
+      await page.evaluate(() => {
+        (window as unknown as { shown: boolean }).shown = false;
+        new MutationObserver(() => { if (!document.getElementById('turning')!.hidden) (window as unknown as { shown: boolean }).shown = true; })
+          .observe(document.getElementById('turning')!, { attributes: true });
+      });
+      await page.click(entry(view, 'writing'));
+      await turned(page, '/writing/');
+      expect(await page.evaluate(() => (window as unknown as { shown: boolean }).shown), 'the loader showed on a quick turn').toBe(false);
+      // A slow one: the page takes 1.2 s to come.
+      await context.route(`${SITE_ORIGIN}/about/`, async (route) => {
+        if (route.request().resourceType() !== 'fetch') return route.fallback();
+        await new Promise((done) => setTimeout(done, 1200));
+        await route.fallback();
+      });
+      await page.click(entry(view, 'about'));
+      await expect(loader).toBeVisible({ timeout: 1000 });
+      await expect(loader).toContainText('Turning the page');
+      expect(await loader.locator('.echobtn').evaluate((e) => [getComputedStyle(e).animationName, getComputedStyle(e).animationIterationCount])).toEqual(['lap', 'infinite']);
+      await turned(page, '/about/');
+      await expect(loader).toBeHidden();
     });
 
     test('after a turn, the page that left is gone with its video player, and the turn is announced once', async ({ page, target }) => {

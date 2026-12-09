@@ -33,6 +33,14 @@ const atState = (state: string) => async (page: Page) => {
   await expect(page.locator('[data-search]')).toHaveAttribute('data-state', state);
 };
 const searchDone = atState('done');
+// Turn to the writing page with its fetch cut off, and wait for the page telling so to settle.
+async function offline(page: Page): Promise<void> {
+  await page.route('**/writing/', (route) => (route.request().resourceType() === 'fetch' ? route.abort() : route.fallback()));
+  await page.evaluate(() => (window as unknown as { stGo: (r: string) => void }).stGo('writing'));
+  await page.waitForFunction(() => document.querySelectorAll('[data-page]').length === 1
+    && (document.querySelector('[data-page]') as HTMLElement).dataset.page === 'offline' && !document.querySelector('.page.arriving, .page.leaving'));
+  await page.unroute('**/writing/');
+}
 const searchWaiting = atState('waiting');
 
 // The episode page's notes, with the transcript; the episodes page's picks and full archive,
@@ -54,6 +62,12 @@ const NEW_LEAVES: Leaf[] = [
   // the cover's buttons (pocket), as you approved its mock-up. The home sample site has no
   // videos, so its cover is still compared with the design's own.
   { site: 'pieces', page: 'home', address: '/', leaf: 'cover', name: 'cover-latest' },
+  // Step 16: the torn-out page telling of other trouble, as you approved its mock-ups: the page
+  // for a server error, an address taken down (the home samples' removed.json), and a turn that
+  // could not reach the site (from the about page, the writing page's fetch cut off).
+  { site: 'launch', page: 'missing', address: '/500.html', leaf: 'missing-leaf', name: 'trouble-server' },
+  { site: 'home', page: 'missing', address: '/episodes/an-old-one/', leaf: 'missing-leaf', name: 'trouble-removed' },
+  { site: 'launch', page: 'missing', address: '/about/', leaf: 'missing-leaf', name: 'trouble-offline', ready: offline },
 ];
 
 const NEW_VIEWS = VIEWS.filter((v) => v.width === 390 || v.width === 1440);
