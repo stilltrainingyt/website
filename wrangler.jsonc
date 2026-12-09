@@ -6,6 +6,25 @@
   // branch's preview at <branch>-stilltraining.stilltraining-ai.workers.dev.
   "workers_dev": true,
   "preview_urls": true,
+  // The two addresses the site is read at (step 13). Both were first added in
+  // Cloudflare's dashboard, where they work but are written nowhere: a deploy
+  // reconciles a Worker's addresses against this file, so settings that named
+  // none would say the site has none. They are named here so the live domain
+  // cannot be dropped by a deploy, and so this file says where the site is.
+  //
+  // Each needs the zone stilltraining.in in the same Cloudflare account. It is
+  // one since the domain's nameservers moved from GoDaddy, which is also why
+  // these lines could not have been written before that: a deploy would have
+  // stopped at a zone it could not find.
+  //
+  // www answers as well, and a redirect rule on the zone sends it to the plain
+  // domain with a 301. That rule is a setting of the zone, not anything this
+  // repo can hold, so README.md records it; a Worker script could redirect
+  // instead, which is why it does not — these settings carry no script.
+  "routes": [
+    { "pattern": "stilltraining.in", "custom_domain": true },
+    { "pattern": "www.stilltraining.in", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./dist",
     // Unknown addresses get dist/404.html with a 404 status.
