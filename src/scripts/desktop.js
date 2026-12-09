@@ -42,21 +42,19 @@ if(window.matchMedia("(min-width:900px)").matches){
   rings();
 
   /* ---- jump links and index tabs ---- */
-  var ids=["cover","premise","tracks","byhand","log","files","tearoff","colophon"];
   document.addEventListener("click",function(e){
     var t=e.target.closest("[data-go]"); if(!t)return;
     var el=document.getElementById(t.getAttribute("data-go")); if(!el)return;
     e.preventDefault();
     el.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
   });
-  var tabs=Array.prototype.slice.call(document.querySelectorAll(".tab"));
 
   /* ---- 3D: leaves lift as they reach reading height, cards and Echo follow the pointer ---- */
   var leaves=Array.prototype.slice.call(document.querySelectorAll("[data-leaf]"));
   var queued=false;
   function frame(){
     queued=false;
-    var mid=window.innerHeight/2, near=1e9, cur=0;
+    var mid=window.innerHeight/2;
     for(var i=0;i<leaves.length;i++){
       var el=leaves[i], r=el.getBoundingClientRect();
       var d=(r.top+r.height/2-mid)/window.innerHeight;
@@ -64,8 +62,6 @@ if(window.matchMedia("(min-width:900px)").matches){
       var c=Math.max(-1,Math.min(1,d));
       el.style.setProperty("--lx",(c*7.5).toFixed(2)+"deg");
       el.style.setProperty("--lz",(-Math.abs(c)*64).toFixed(1)+"px");
-      var ad=Math.abs(r.top-mid*0.55);
-      if(ad<near){near=ad;cur=i;}
     }
   }
   function onScroll(){ if(!queued){queued=true;requestAnimationFrame(frame);} }
@@ -224,7 +220,8 @@ if(window.matchMedia("(min-width:900px)").matches){
         var f=card.classList.toggle("flipped");
         if(f){front.setAttribute("inert","");back.removeAttribute("inert");}
         else{back.setAttribute("inert","");front.removeAttribute("inert");}
-        var t=(f?back:front).querySelector("[data-flip]"); if(t)t.focus({preventScroll:true});
+        var face=f?back:front, t=face.querySelector("[data-flip]");
+        if(t)face.addEventListener("transitionend",function shown(ev){if(ev.target!==face||ev.propertyName!=="visibility")return; face.removeEventListener("transitionend",shown); if(card.classList.contains("flipped")===f)t.focus({preventScroll:true});});
       });
     });
   });

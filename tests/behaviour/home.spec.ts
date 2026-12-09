@@ -108,12 +108,14 @@ async function cardsTurn(page: Page, view: View): Promise<void> {
     await expect(card).toHaveClass(/\bflipped\b/);
     expect(await card.locator('.front').getAttribute('inert')).toBe('');
     expect(await card.locator('.back').getAttribute('inert')).toBe(null);
-    // The design's script then focuses the other face's button, but that face only shows at the
-    // half-turn (0.36 s), so focus goes nowhere, on the design files too (PARKING_LOT.md).
+    // The other face's button takes the focus once that face shows, at the half-turn (your
+    // decision, step 14; the design's script focused it while the face was still hidden).
+    await expect(card.locator('.back [data-flip]')).toBeFocused();
     await press(page, card.locator('.back [data-flip]'));
     await expect(card).not.toHaveClass(/\bflipped\b/);
     expect(await card.locator('.front').getAttribute('inert')).toBe(null);
     expect(await card.locator('.back').getAttribute('inert')).toBe('');
+    await expect(card.locator('.front [data-flip]')).toBeFocused();
   }
   if (editionOf(view) === 'pocket') {
     // The dots under the rail follow the card in the middle of it as the rail scrolls.

@@ -49,6 +49,11 @@ export function portedCss(edition: Edition): string {
 export const CSS_CHANGES: { edition: Edition; from: string; to: string; why: string }[] = [
   { edition: 'pocket', from: '.under input{', to: '.under input,.field input{', why: 'your decision, step 7: pocket\'s search field drawn as its slip field' },
   { edition: 'pocket', from: '.under input:focus-visible{', to: '.under input:focus-visible,.field input:focus-visible{', why: 'your decision, step 7: and focused as it' },
+  // Speed (CLAUDE.md, allowed change 4, step 14): a rule no page draws. No element in the design
+  // files, the site or any design-sample site has a .corner inside a .card, so the browser parses
+  // and matches it for nothing. 169 bytes of the desktop stylesheet; the saving at 4x CPU
+  // slowdown is below what the speed test can tell apart from run to run.
+  { edition: 'desktop', from: '.card .corner{position:absolute; right:0; bottom:0; width:34px; height:34px;\n  background:var(--well); border-left:3px solid var(--ink); border-top:3px solid var(--ink)}\n', to: '', why: 'allowed change 4, step 14: a rule nothing draws' },
 ];
 
 // Speed (CLAUDE.md, allowed change 4, step 5). The scroll effects write these values on every
@@ -192,6 +197,11 @@ const putC = (edition: Edition) => '  /* speed (allowed change 4): a leaf\'s --c
   + '    for(var k=0;k<parts.length;k++)parts[k].style.setProperty("--c",v);\n'
   + '  }\n';
 const SPEED_WHY = 'allowed change 4: each leaf\'s --c goes onto the parts that read it, so a scroll restyles only them';
+
+// Step 14: the line the turned card's focus follows on pocket, and the lines that move it.
+const FOCUS_AT_HALF_TURN = (indent: string) => `${indent}var face=f?back:front, t=face.querySelector("[data-flip]");\n`
+  + `${indent}if(t)face.addEventListener("transitionend",function shown(ev){if(ev.target!==face||ev.propertyName!=="visibility")return; face.removeEventListener("transitionend",shown); if(card.classList.contains("flipped")===f)t.focus({preventScroll:true});});\n`;
+const POCKET_FLIP = '      if(f){front.setAttribute("inert","");back.removeAttribute("inert");} else {back.setAttribute("inert","");front.removeAttribute("inert");}\n';
 
 // Every changed line. `times` is how often `from` occurs in the script.
 export const SCRIPT_CHANGES: Change[] = [
@@ -346,6 +356,31 @@ export const SCRIPT_CHANGES: Change[] = [
   // design page in data-route and its address in href, and turns to that address; every other
   // link turns to its design page as before.
   { script: 'router', from: ROUTER_CLICK, to: '    e.preventDefault(); var a=t.getAttribute("href");\n    if(a&&a.charAt(0)==="/")turn(a,t.getAttribute("data-then"),true); else go(t.getAttribute("data-route"),t.getAttribute("data-then"));\n', times: 1, why: 'items turn to their own addresses (your decision, step 8), so a video\'s page opens with the click that can start it' },
+  // Speed (CLAUDE.md, allowed change 4, step 14): values worked out and never read. The desktop's
+  // first list of entry ids is set again, unchanged, before the number keys read it; its list of
+  // index tabs is never read; and its scroll frame finds the leaf nearest reading height on every
+  // frame and never uses it. Pocket's scroll run likewise looks up the dock entry for each leaf
+  // from data-go attributes the dock does not have, on every frame. Nothing is drawn differently.
+  // The saving at 4x CPU slowdown is a few comparisons per leaf per frame: below what the speed
+  // test can tell apart from run to run (see ASSUMPTIONS.md, step 14).
+  ...[
+    ['  /* ---- jump links and index tabs ---- */\n  var ids=["cover","premise","tracks","byhand","log","files","tearoff","colophon"];\n', '  /* ---- jump links and index tabs ---- */\n'],
+    ['  var tabs=Array.prototype.slice.call(document.querySelectorAll(".tab"));\n', ''],
+    ['    var mid=window.innerHeight/2, near=1e9, cur=0;\n', '    var mid=window.innerHeight/2;\n'],
+    ['      var ad=Math.abs(r.top-mid*0.55);\n      if(ad<near){near=ad;cur=i;}\n', ''],
+  ].map(([from, to]): Change => ({ script: 'desktop', from, to, times: 1, why: 'allowed change 4, step 14: a value nothing reads' })),
+  ...[
+    ['  var dockBtns=all(".dock button"), dockIds=dockBtns.map(function(b){return b.getAttribute("data-go");});\n', ''],
+    ['    var cur=dockIds[0];\n', ''],
+    ['      if(r.top<vh*0.45&&dockIds.indexOf(el.id)>=0)cur=el.id;\n', ''],
+  ].map(([from, to]): Change => ({ script: 'pocket', from, to, times: 1, why: 'allowed change 4, step 14: a value nothing reads' })),
+  // Step 14 (your decision): a turned card hands the keyboard to the button on its other face
+  // once that face shows, at the half-turn (the face's visibility transition ends), rather than
+  // at the press, when that face is still hidden and the focus lands nowhere. The desktop moved
+  // the focus at the press; pocket moved none. A card turned back before the half-turn keeps the
+  // focus where it is.
+  { script: 'desktop', from: '        var t=(f?back:front).querySelector("[data-flip]"); if(t)t.focus({preventScroll:true});\n', to: FOCUS_AT_HALF_TURN('        '), times: 1, why: 'your decision, step 14: the turned card\'s button takes the focus once its face shows' },
+  { script: 'pocket', from: POCKET_FLIP, to: POCKET_FLIP + FOCUS_AT_HALF_TURN('      '), times: 1, why: 'your decision, step 14: the turned card\'s button takes the focus once its face shows' },
 ];
 
 export function changedScripts(script: Script): string {

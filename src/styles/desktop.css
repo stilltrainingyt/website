@@ -205,8 +205,6 @@ p{margin:0; max-width:64ch}
 .card ul{margin:0; padding-left:20px; color:var(--ink-2); font-size:15.5px; line-height:1.55}
 .card li{margin-bottom:5px}
 .card:hover{box-shadow:18px 18px 0 var(--cast-hard)}
-.card .corner{position:absolute; right:0; bottom:0; width:34px; height:34px;
-  background:var(--well); border-left:3px solid var(--ink); border-top:3px solid var(--ink)}
 .pair{display:grid; gap:clamp(20px,3vw,32px); grid-template-columns:1fr}
 @media (min-width:820px){.pair{grid-template-columns:1.15fr .85fr}}
 .pair.flip{grid-template-columns:1fr}

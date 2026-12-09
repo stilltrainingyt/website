@@ -39,6 +39,7 @@ const INDEXED = '{episodes,writing}/*/index.html';
 // buttons, and the chips, whose labels run into the text beside them. What is left is the
 // page's own words: its title, eyebrow, notes, chapters, transcript and article text.
 const NOT_INDEXED = ["[data-edition='pocket']", '.player', '[data-fallback]', '[data-taphint]', '.btn', '.mini', '.chip'];
+const WIDGETS = ['pagefind-ui.js', 'pagefind-ui.css', 'pagefind-modular-ui.js', 'pagefind-modular-ui.css', 'pagefind-component-ui.js', 'pagefind-component-ui.css', 'pagefind-highlight.js'];
 const searchIndexIntegration = {
   name: 'search-index',
   hooks: {
@@ -53,6 +54,10 @@ const searchIndexIntegration = {
         refuse('could not read the pages', added.errors);
         const written = await index.writeFiles({ outputPath: path.join(site, 'pagefind') });
         refuse('could not be written', written.errors);
+        // Pagefind also writes its own ready-made search widgets. The site draws its search with
+        // the design's pieces (search.js), so nothing asks for them: they are deleted, and only
+        // the index, its loader and its worker are deployed (step 14).
+        for (const unused of WIDGETS) fs.rmSync(path.join(site, 'pagefind', unused), { force: true });
         logger.info(`search index: ${added.page_count} page(s)`);
       } finally {
         await pagefind.close();
