@@ -514,6 +514,31 @@ test.describe('content files', () => {
       ]);
       expect(await page.locator('#files .f-meta').allTextContents()).toEqual(['4 inside', '6 inside']);
       expect(await page.locator('#drawer-projects .mini').textContent()).toBe('All 7 projects →');
+
+      // Under Echo (step 15): the newest published episode of any track (the sample course video,
+      // newer than the two foundations videos added here), as an archive's card
+      // that turns to its page.
+      const latest = page.locator('#cover .echowrap .aitem');
+      await expect(latest).toHaveCount(1);
+      expect(await page.locator('#cover .echowrap .eyebrow').textContent()).toBe('Latest episode');
+      expect(await latest.evaluate((a) => [a.getAttribute('href'), a.getAttribute('data-route'), a.querySelector('h3')!.textContent, a.querySelector('.go')!.textContent])).toEqual([
+        '/episodes/reinforcement-learning-unit-1/', 'episode', 'Reinforcement learning, unit 1', 'Watch it →',
+      ]);
+    });
+
+    test('while no episode is published, the cover has no latest episode and no planned one', async ({ page }, testInfo) => {
+      const files = changed({ 'data/upcoming.yaml': `${UPCOMING}ST-004:
+  title: Attention as a lookup table
+  track: foundations
+  stage: planned
+` });
+      for (const file of Object.keys(files)) if (/^content\/(videos|transcripts)\//.test(file)) delete files[file];
+      delete files['content/articles/gradient-descent-worked.md']; // it names a video
+      const built = await build(testInfo, files);
+      expect(built.ok, built.output.slice(-3000)).toBe(true);
+      const html = fs.readFileSync(testInfo.outputPath('dist', 'index.html'), 'utf8');
+      expect(html).not.toContain('Latest episode');
+      expect(html).not.toContain('class="aitem"');
     });
   });
 });

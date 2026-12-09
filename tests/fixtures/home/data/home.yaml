@@ -16,6 +16,10 @@ home:
     episodes: See the episodes        # desktop only
     byHand: Try one idea by hand      # pocket only
     echo: tap Echo for one more
+    # Under Echo once an episode is published (step 15): its eyebrow, and the card's last words.
+    latest:
+      label: Latest episode
+      watch: Watch it
 
   premise:
     eyebrow:

@@ -3,6 +3,7 @@
 // (HomeDesktop.astro, HomePocket.astro) draw from this.
 import { getCollection, getEntry } from 'astro:content';
 import { ROOT, taxonomy, type LOOKS } from './content';
+import { videoCard, type Card } from './pieces';
 
 type Look = (typeof LOOKS)[number];
 export type Chip = { text: string; look: Look };
@@ -71,7 +72,12 @@ export async function homeContent() {
       ],
     }));
 
-  return { copy, cards, articles: articleSheets, projects: projectSheets, projectCount: projects.length };
+  // Under Echo (your decision, step 15): the newest published episode, as the archives draw a
+  // card, or nothing while none is published. Planned episodes never show here.
+  const newest = [...videos].sort((a, b) => newestFirst(a.data.published, b.data.published) || a.id.localeCompare(b.id))[0];
+  const latest: Card[] = newest ? [videoCard(newest, copy.cover.latest.watch)] : [];
+
+  return { copy, cards, latest, articles: articleSheets, projects: projectSheets, projectCount: projects.length };
 }
 
 export type HomeContent = Awaited<ReturnType<typeof homeContent>>;
