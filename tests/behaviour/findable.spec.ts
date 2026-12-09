@@ -54,7 +54,14 @@ function addressesIn(site: FixtureSite | 'site'): string[] {
     .map((entry) => `${path.relative(dir, entry.parentPath).split(path.sep).filter(Boolean).join('/')}/`)
     .map((address) => (address === '/' ? '/' : `/${address}`))
     .filter((address) => !address.startsWith('/pieces/'))
+    // An entry you have taken down (step 16) is built as the crossed-out page, which stands at
+    // no address of its own and asks not to be indexed.
+    .filter((address) => !takenDown(dir, address))
     .sort();
+}
+
+function takenDown(dir: string, address: string): boolean {
+  return fs.readFileSync(path.join(dir, address, 'index.html'), 'utf8').includes('<meta name="robots" content="noindex">');
 }
 
 test.describe('the files for machines', () => {
@@ -80,7 +87,8 @@ test.describe('the files for machines', () => {
   test('the sitemap lists every published episode and article, and never the torn-out page', () => {
     const listed = [...read('article', 'sitemap-0.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
     const published = (under: string) => fs.readdirSync(path.join(fixtureDist('article'), under), { withFileTypes: true })
-      .filter((entry) => entry.isDirectory()).map((entry) => `/${under}/${entry.name}/`);
+      .filter((entry) => entry.isDirectory()).map((entry) => `/${under}/${entry.name}/`)
+      .filter((address) => !takenDown(fixtureDist('article'), address));
     const episodes = published('episodes');
     const articles = published('writing');
     expect(episodes.length, 'the sample site publishes episodes').toBeGreaterThan(0);
