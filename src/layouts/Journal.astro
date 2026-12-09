@@ -91,8 +91,10 @@ const record = item?.schema ?? schema;
 <button class="toggle" id="themeBtn" aria-pressed="false" data-edition="desktop">Lamp off</button>
 <Dock current={current} />
 <!-- A slow page turn (step 16): Echo laps in a chip while the next page is fetched, shown by
-     router.js only once a turn has waited 0.3 s. Its pictures load only when it first shows. -->
-<div class="turning" id="turning" role="status" hidden><span class="chip"><span class="echobtn go"><img class="echo lt" alt="" src="/images/echo-light.png" width="460" height="325" loading="lazy"><img class="echo dk" alt="" src="/images/echo-dark.png" width="460" height="325" loading="lazy"></span>{site.turning}</span></div>
+     router.js only once a turn has waited 0.3 s. Its pictures carry their address in data-src, and
+     router.js gives it to them when the loader first shows, so a visitor whose turns are all quick
+     never downloads them. -->
+<div class="turning" id="turning" role="status" hidden><span class="chip"><span class="echobtn go"><img class="echo lt" alt="" data-src="/images/echo-light.png" width="460" height="325"><img class="echo dk" alt="" data-src="/images/echo-dark.png" width="460" height="325"></span>{site.turning}</span></div>
 <main class="shell">
 <PageStrip current={current} />
 <div class="pages">
