@@ -9,6 +9,7 @@
 import wrapperCss from '../styles/wrapper.css?raw';
 import editionCss from '../styles/edition.css?raw';
 import playerCss from '../styles/player.css?raw';
+import turningCss from '../styles/turning.css?raw';
 import tokensCss from '../styles/tokens.css?url';
 import desktopCss from '../styles/desktop.css?url';
 import pocketCss from '../styles/pocket.css?url';
@@ -23,9 +24,10 @@ import Frame from '../components/Frame.astro';
 import Tabs from '../components/Tabs.astro';
 import Dock from '../components/Dock.astro';
 import PageStrip from '../components/PageStrip.astro';
+import Missing from '../components/Missing.astro';
 import { DESKTOP_FROM, routeOf, type PageName } from '../components/nav';
 import { site } from '../components/content';
-import { PLACED, naming } from '../components/findable';
+import { PLACED, naming, troubleNaming } from '../components/findable';
 import { written, type Record_ } from '../components/schema';
 import { checkContent } from '../components/checks';
 
@@ -38,8 +40,9 @@ import { checkContent } from '../components/checks';
 // so no page is indexed twice. schema is a record for a page that is not an item's: the about
 // page's Person. An item's record is its own; a test's review page shows a piece of an article or
 // an episode page and names itself by that item, with no record, since it is not its page.
-interface Props { page: PageName; item?: { title: string; summary: string; schema?: Record_ }; schema?: Record_ }
-const { page, item, schema } = Astro.props;
+// trouble is the torn-out page telling of trouble other than a missing page (step 16), named by it.
+interface Props { page: PageName; item?: { title: string; summary: string; schema?: Record_ }; schema?: Record_; trouble?: 'server' | 'removed' }
+const { page, item, schema, trouble } = Astro.props;
 const current = routeOf(page);
 const indexed = item ? { 'data-pagefind-body': true, 'data-pagefind-meta': `title:${item.title}` } : {};
 
@@ -50,7 +53,9 @@ await checkContent();
 // for, then the site's name, and under it the page's own lede or the item's summary. The
 // torn-out page is served for addresses the site does not have, so it stands at none of its own:
 // it carries no canonical link and asks not to be indexed, and the sitemap leaves it out.
-const { title, description } = await naming(page, item);
+const { title, description } = trouble ? await troubleNaming(trouble) : await naming(page, item);
+// The titles a turn gives the address bar when it turns to the trouble the templates hold.
+const offlineTitle = (await troubleNaming('offline')).title, serverTitle = (await troubleNaming('server')).title;
 const address = item ? Astro.url.pathname : PLACED[page];
 const canonical = address && new URL(address, Astro.site).href;
 const record = item?.schema ?? schema;
@@ -65,6 +70,10 @@ const record = item?.schema ?? schema;
 <meta name="description" content={description}>
 {canonical && <link rel="canonical" href={canonical} />}
 <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 {record && <script type="application/ld+json" is:inline set:html={written(record)}></script>}
 <style is:inline set:html={wrapperCss}></style>
 <link rel="stylesheet" href={tokensCss}>
@@ -72,6 +81,7 @@ const record = item?.schema ?? schema;
 <link rel="stylesheet" href={pocketCss} media={`not all and ${DESKTOP_FROM}`}>
 <style is:inline set:html={editionCss}></style>
 <style is:inline set:html={playerCss}></style>
+<style is:inline set:html={turningCss}></style>
 </head>
 <body>
 <a class="skip" href="#premise" data-edition="desktop">Skip to the first entry</a>
@@ -80,12 +90,22 @@ const record = item?.schema ?? schema;
 <Tabs current={current} />
 <button class="toggle" id="themeBtn" aria-pressed="false" data-edition="desktop">Lamp off</button>
 <Dock current={current} />
+<!-- A slow page turn (step 16): Echo laps in a chip while the next page is fetched, shown by
+     router.js only once a turn has waited 0.3 s. Its pictures carry their address in data-src, and
+     router.js gives it to them when the loader first shows, so a visitor whose turns are all quick
+     never downloads them. -->
+<div class="turning" id="turning" role="status" hidden><span class="chip"><span class="echobtn go"><img class="echo lt" alt="" data-src="/images/echo-light.png" width="460" height="325"><img class="echo dk" alt="" data-src="/images/echo-dark.png" width="460" height="325"></span>{site.turning}</span></div>
 <main class="shell">
 <PageStrip current={current} />
 <div class="pages">
 <div class="page" data-page={page} {...indexed}><slot /></div>
 </div>
 </main>
+<!-- The torn-out page telling of a turn that could not reach the site, or that the site failed
+     to send (step 16). It travels inside every page, since when the connection is gone it can no
+     longer be fetched; router.js places it as a turned page. -->
+<template id="trouble-offline" data-title={offlineTitle}><Missing edition="desktop" kind="offline" /><Missing edition="pocket" kind="offline" /></template>
+<template id="trouble-server" data-title={serverTitle}><Missing edition="desktop" kind="server" /><Missing edition="pocket" kind="server" /></template>
 <script is:inline set:html={editionJs}></script>
 <script is:inline src={desktopJs}></script>
 <script is:inline src={pocketJs}></script>

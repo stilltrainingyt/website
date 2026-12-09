@@ -4,3 +4,17 @@ missing:
   title: This page was torn out
   lede: The link points to a page this notebook does not have.
   back: Back to the cover
+  # The same page for other kinds of trouble (step 16). "again" is the button that retries.
+  again: Try again
+  offline:
+    eyebrow: No connection
+    title: This page did not come through
+    lede: The notebook could not reach the next page. Check your connection and try again.
+  server:
+    eyebrow: Something broke on our side
+    title: The binding came loose
+    lede: The site had trouble sending this page. It is not you; try again in a minute.
+  removed:
+    eyebrow: Taken down
+    title: This entry was crossed out
+    lede: This video or article was here once and has since been removed.

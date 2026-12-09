@@ -59,6 +59,14 @@ export type Naming = { title: string; description: string };
 
 // How the page is named and described. An item — an episode or an article — is named by the
 // title and summary in its own content file; every other page by findable.yaml and its own lede.
+// The torn-out page telling of other trouble (step 16): named by that trouble's eyebrow, and
+// described by its lede, as the page shows them.
+export async function troubleNaming(kind: 'offline' | 'server' | 'removed'): Promise<Naming> {
+  const copy = await findableWords();
+  const words = (await wordsFor(getEntry('missing', 'missing'), 'missing.yaml', 'missing'))[kind];
+  return { title: fill(copy.page, { title: words.eyebrow, name: site.name }), description: words.lede };
+}
+
 export async function naming(page: PageName, item?: { title: string; summary: string }): Promise<Naming> {
   const copy = await findableWords();
   if (item) return { title: fill(copy.page, { title: item.title, name: site.name }), description: item.summary };

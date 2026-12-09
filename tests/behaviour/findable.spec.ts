@@ -54,7 +54,14 @@ function addressesIn(site: FixtureSite | 'site'): string[] {
     .map((entry) => `${path.relative(dir, entry.parentPath).split(path.sep).filter(Boolean).join('/')}/`)
     .map((address) => (address === '/' ? '/' : `/${address}`))
     .filter((address) => !address.startsWith('/pieces/'))
+    // An entry you have taken down (step 16) is built as the crossed-out page, which stands at
+    // no address of its own and asks not to be indexed.
+    .filter((address) => !takenDown(dir, address))
     .sort();
+}
+
+function takenDown(dir: string, address: string): boolean {
+  return fs.readFileSync(path.join(dir, address, 'index.html'), 'utf8').includes('<meta name="robots" content="noindex">');
 }
 
 test.describe('the files for machines', () => {
@@ -80,7 +87,8 @@ test.describe('the files for machines', () => {
   test('the sitemap lists every published episode and article, and never the torn-out page', () => {
     const listed = [...read('article', 'sitemap-0.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
     const published = (under: string) => fs.readdirSync(path.join(fixtureDist('article'), under), { withFileTypes: true })
-      .filter((entry) => entry.isDirectory()).map((entry) => `/${under}/${entry.name}/`);
+      .filter((entry) => entry.isDirectory()).map((entry) => `/${under}/${entry.name}/`)
+      .filter((address) => !takenDown(fixtureDist('article'), address));
     const episodes = published('episodes');
     const articles = published('writing');
     expect(episodes.length, 'the sample site publishes episodes').toBeGreaterThan(0);
@@ -288,5 +296,32 @@ test.describe('what a page says it is', () => {
     expect(isoDuration('0:30')).toBe('PT30S');
     expect(isoDuration('42:00')).toBe('PT42M');
     expect(isoDuration('1:00:00')).toBe('PT1H');
+  });
+});
+
+// Echo as the site's icon (step 16): every page names the tab icons, the home-screen icon and
+// the manifest, and each is built; the manifest names the site as site.json does.
+test.describe('the site icon', () => {
+  test('every page names Echo’s icons and the manifest, and each is there', () => {
+    const pages = fs.readdirSync(SITE_DIR, { recursive: true, withFileTypes: true }).filter((e) => e.isFile() && e.name.endsWith('.html')).map((e) => path.join(e.parentPath, e.name));
+    for (const p of pages) {
+      const html = fs.readFileSync(p, 'utf8');
+      for (const link of ['<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">', '<link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png">',
+        '<link rel="apple-touch-icon" href="/apple-touch-icon.png">', '<link rel="manifest" href="/site.webmanifest">']) expect(html, p).toContain(link);
+    }
+    for (const file of ['favicon-16.png', 'favicon-32.png', 'apple-touch-icon.png', 'icon-512.png']) expect(fs.existsSync(path.join(SITE_DIR, file)), file).toBe(true);
+    const manifest = JSON.parse(fs.readFileSync(path.join(SITE_DIR, 'site.webmanifest'), 'utf8'));
+    const site = JSON.parse(fs.readFileSync(path.join('src', 'data', 'site.json'), 'utf8'));
+    expect(manifest).toMatchObject({ name: site.name, start_url: '/' });
+    for (const icon of manifest.icons) expect(fs.existsSync(path.join(SITE_DIR, icon.src)), icon.src).toBe(true);
+  });
+
+  test('the server-error page tells of trouble on the site’s side, stands at no address and is not listed', () => {
+    const html = fs.readFileSync(path.join(SITE_DIR, '500.html'), 'utf8');
+    expect(html).toContain('The binding came loose');
+    expect(html).toContain('data-retry');
+    expect(html).toContain('<meta name="robots" content="noindex">');
+    expect(html).not.toContain('rel="canonical"');
+    expect(fs.readFileSync(path.join(SITE_DIR, 'sitemap-0.xml'), 'utf8')).not.toContain('500');
   });
 });

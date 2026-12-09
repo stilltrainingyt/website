@@ -328,6 +328,21 @@ test.describe('content files', () => {
 
   // Step 10: the projects, about, subscribe and torn-out pages' words, and the projects page.
   test.describe('the projects, about, subscribe and torn-out pages', () => {
+    test('an address taken down draws the crossed-out page, out of the sitemap; one still published, or a bad address, stops the build', async ({}, testInfo) => {
+      test.setTimeout(240_000);
+      const built = await build(testInfo, changed({ 'data/removed.json': '{ "removed": ["/episodes/an-old-one/"] }' }));
+      expect(built.ok, built.output.slice(-3000)).toBe(true);
+      const html = fs.readFileSync(testInfo.outputPath('dist', 'episodes', 'an-old-one', 'index.html'), 'utf8');
+      expect(html).toContain('This entry was crossed out');
+      expect(html).toContain('<title>Taken down · StillTraining</title>');
+      expect(html).toContain('<meta name="robots" content="noindex">');
+      expect(html).not.toContain('rel="canonical"');
+      expect(fs.readFileSync(testInfo.outputPath('dist', 'sitemap-0.xml'), 'utf8')).not.toContain('an-old-one');
+      await stops(testInfo, changed({ 'data/removed.json': '{ "removed": ["/episodes/gradient-descent-by-hand/"] }' }),
+        'lists /episodes/gradient-descent-by-hand/, which is still published');
+      await stops(testInfo, changed({ 'data/removed.json': '{ "removed": ["episodes/no-slashes"] }' }), 'an address such as /episodes/a-title/');
+    });
+
     test('their words files stop the build when a field is missing or another key is there', async ({}, testInfo) => {
       test.setTimeout(240_000);
       await stops(testInfo, changed({ 'data/projects.yaml': edit(SAMPLE['data/projects.yaml'], /^ {2}empty: .*\n/m, '') }), /empty\W+Required/);

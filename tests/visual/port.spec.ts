@@ -105,16 +105,17 @@ test.describe('as built', () => {
     for (const s of scripts) expect(builtFile(s).equals(Buffer.from(src(`scripts/${path.posix.basename(s).split('.')[0]}.js`)))).toBe(true);
 
     // The small files ride inside the page, unchanged.
-    for (const inline of ['styles/wrapper.css', 'styles/edition.css', 'styles/player.css', 'scripts/edition.js']) expect(page).toContain(src(inline));
+    for (const inline of ['styles/wrapper.css', 'styles/edition.css', 'styles/player.css', 'styles/turning.css', 'scripts/edition.js']) expect(page).toContain(src(inline));
   });
 
   test('every page links the same files', () => {
     const assets = (file: string) => [...fs.readFileSync(file, 'utf8').matchAll(/(?:href|src)="(\/_astro\/[^"]+)"/g)].map((m) => m[1]).join(' ');
     const pages = fs.readdirSync(SITE_DIR, { recursive: true, withFileTypes: true }).filter((e) => e.isFile() && e.name.endsWith('.html')).map((e) => path.join(e.parentPath, e.name));
-    // The seven pages of step 3 and the search page of step 11, and one per published video
-    // and article.
+    // The seven pages of step 3, the search page of step 11 and the server-error page of step 16,
+    // and one per published video and article and per address taken down (step 16).
     const published = (folder: string) => fs.readdirSync(path.join('src', 'content', folder)).filter((f) => f.endsWith('.md')).length;
-    expect(pages.length).toBe(8 + published('videos') + published('articles'));
+    const removed = JSON.parse(fs.readFileSync(path.join('src', 'data', 'removed.json'), 'utf8')).removed.length;
+    expect(pages.length).toBe(9 + published('videos') + published('articles') + removed);
     for (const p of pages) expect(assets(p), p).toBe(assets(path.join(SITE_DIR, 'index.html')));
   });
 });

@@ -1,0 +1,11 @@
+/* The page-turn loader (the site's own code, step 16, your decision). While a slow turn fetches
+   the next page, a chip stands above the corner button (desktop) or the dock (pocket), and Echo
+   laps in it: the design's own Echo, chip and lap, the lap repeating until the page arrives. The
+   desktop's Echo carries a lift, tilt and shadow drawn for the cover; here it is flat. Nothing
+   else. Every length is one the design uses (tokens.css). */
+.turning{position:fixed; z-index:60; right:var(--space-28px); bottom:var(--size-96px); pointer-events:none}
+.turning[hidden]{display:none}
+.turning .chip{display:inline-flex; align-items:center; gap:var(--space-10px)}
+.turning .echobtn{width:var(--space-46px); animation-iteration-count:infinite}
+.turning .echo{width:100%; transform:none; filter:none}
+@media not all and (min-width:900px){.turning{right:auto; left:50%; translate:-50% 0}}
