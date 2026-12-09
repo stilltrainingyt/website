@@ -241,6 +241,8 @@ export const Home = z.strictObject({
     episodes: text,
     byHand: text,
     echo: text,
+    // Step 15: the newest published episode under Echo, as an archive's card.
+    latest: z.strictObject({ label: text, watch: text }),
   }),
   premise: z.strictObject({
     ...heading,

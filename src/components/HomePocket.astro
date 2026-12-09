@@ -3,11 +3,13 @@
 // words from src/data/home.yaml and its lists from the content files (home.ts). Each of its
 // pages is marked data-edition="pocket", so from 900 px edition.js removes them. Published
 // titles on the track cards link to their pages, drawn as the design draws the episode log's
-// linked titles (.ttl a); planned ones are plain text.
+// linked titles (.ttl a); planned ones are plain text. Under Echo (desktop) or the cover's
+// buttons (pocket), the newest published episode as an archive's card (your decision, step 15).
 import { chipClass, counting, type HomeContent } from './home';
+import Highlights from './Highlights.astro';
 
 interface Props { home: HomeContent }
-const { copy, cards, articles, projects, projectCount } = Astro.props.home;
+const { copy, cards, latest, articles, projects, projectCount } = Astro.props.home;
 const { cover, premise, tracks, byHand, cabinet } = copy;
 ---
   <section class="leaf gridded" id="cover" data-leaf data-edition="pocket">
@@ -29,6 +31,7 @@ const { cover, premise, tracks, byHand, cabinet } = copy;
       </div>
       <a class="btn" href="#tracks" data-go="tracks"><span>{cover.syllabus}</span><span class="arrow">&#8594;</span></a>
       <a class="btn ghost" href="#byhand" data-go="byhand"><span>{cover.byHand}</span><span class="arrow">&#8595;</span></a>
+      <Highlights sections={[{ label: cover.latest.label, cards: latest }]} />
     </div>
   </section>
   <section class="leaf" id="why" data-leaf data-edition="pocket">

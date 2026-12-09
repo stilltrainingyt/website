@@ -50,6 +50,10 @@ const NEW_LEAVES: Leaf[] = [
   // Each waits for the page to have read the index (data-state) before it is measured.
   { site: 'article', page: 'search', address: '/search/?q=gradient', leaf: 'search-leaf', name: 'search-found', ready: searchDone },
   { site: 'launch', page: 'search', address: '/search/', leaf: 'search-leaf', name: 'search-waiting', ready: searchWaiting },
+  // Step 15: the home page's cover with the newest sample video under Echo (desktop) or under
+  // the cover's buttons (pocket), as you approved its mock-up. The home sample site has no
+  // videos, so its cover is still compared with the design's own.
+  { site: 'pieces', page: 'home', address: '/', leaf: 'cover', name: 'cover-latest' },
 ];
 
 const NEW_VIEWS = VIEWS.filter((v) => v.width === 390 || v.width === 1440);

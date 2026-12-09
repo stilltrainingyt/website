@@ -5,9 +5,10 @@
 // Published titles on the track cards link to their pages, drawn as the design draws the
 // episode log's linked titles (.ttl a); planned ones are plain text.
 import { chipClass, counting, type HomeContent } from './home';
+import Highlights from './Highlights.astro';
 
 interface Props { home: HomeContent }
-const { copy, cards, articles, projects, projectCount } = Astro.props.home;
+const { copy, cards, latest, articles, projects, projectCount } = Astro.props.home;
 const { cover, premise, tracks, byHand, cabinet } = copy;
 ---
   <!-- ============ 00 COVER ============ -->
@@ -38,6 +39,7 @@ const { cover, premise, tracks, byHand, cabinet } = copy;
       </button>
         <p class="chip" id="epCount" role="status">Episode 001</p>
         <p class="hand">{cover.echo}</p>
+        <Highlights sections={[{ label: cover.latest.label, cards: latest }]} />
       </div>
     </div>
   </section>
