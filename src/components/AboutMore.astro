@@ -1,0 +1,34 @@
+---
+// The about page's two leaves the design does not draw (step 20), in one edition: your record so
+// far, as the colophon's spec rows, and the links to connect, as the subscribe page's link rows.
+// Each stands only when about.yaml gives it. The links go to the addresses in site.json.
+import LinkRow from './LinkRow.astro';
+import { aboutWords } from './pages';
+import { site } from './content';
+
+interface Props { edition: 'desktop' | 'pocket' }
+const desktop = Astro.props.edition === 'desktop';
+const { record, connect } = await aboutWords();
+const Wrap = desktop ? 'div' : Fragment;
+const wrap = desktop ? { class: 'stage', 'data-edition': 'desktop' } : {};
+const mark = desktop ? {} : { 'data-edition': 'pocket' };
+const links = (['linkedin', 'githubPersonal', 'youtube', 'github'] as const);
+---
+{record && <Wrap {...wrap}>
+<section class="leaf " id="about-record" data-leaf {...mark}>
+<div class="stack">
+  <p class="eyebrow">{record.eyebrow}</p>
+  <h2>{record.title}</h2>
+  <div class="spec">{record.rows.map((row) => <div class={desktop ? 'row' : 'srow'}><span class="k">{row.label}</span><span class="v" style={desktop ? 'flex:1 1 220px' : undefined}>{row.text}</span></div>)}</div>
+</div>
+</section>
+</Wrap>}
+{connect && <Wrap {...wrap}>
+<section class="leaf gridded" id="about-connect" data-leaf {...mark}>
+<div class="stack">
+  <p class="eyebrow">{connect.eyebrow}</p>
+  <h2>{connect.title}</h2>
+  {links.map((name) => <LinkRow label={connect[name]} href={site.links[name]} />)}
+</div>
+</section>
+</Wrap>}

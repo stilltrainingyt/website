@@ -408,6 +408,10 @@ export const AboutWords = z.strictObject({
   lede: text,
   paragraphs: lines,
   card: z.strictObject({ head: text, rows: z.array(row, required()).min(1, 'Required') }),
+  // Step 20: what you have done so far, and the links to connect, each a leaf of its own when
+  // given. The design draws neither, so the design samples leave them out.
+  record: blank(z.strictObject({ eyebrow: text, title: text, rows: z.array(row, required()).min(1, 'Required') })),
+  connect: blank(z.strictObject({ eyebrow: text, title: text, linkedin: text, githubPersonal: text, youtube: text, github: text })),
   rules: z.strictObject({ eyebrow: text, title: text, list: lines }),
 });
 

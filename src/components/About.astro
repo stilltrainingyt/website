@@ -5,6 +5,7 @@
 // the design uses, Fraunces 700. The pocket edition's "Dark paper" control is the design's, and
 // its script writes its words. Each part is marked data-edition, so edition.js keeps only the
 // edition the width shows.
+import AboutMore from './AboutMore.astro';
 import { aboutWords } from './pages';
 
 interface Props { edition: 'desktop' | 'pocket' }
@@ -28,6 +29,7 @@ const copy = await aboutWords();
 </div>
 </section>
 </div>
+<AboutMore edition="desktop" />
 <div class="stage" data-edition="desktop">
 <section class="leaf " id="about-rules" data-leaf>
 <div class="stack">
@@ -105,6 +107,7 @@ const copy = await aboutWords();
   </div>
 </div>
 </section>
+<AboutMore edition="pocket" />
 <section class="leaf " id="about-rules" data-leaf data-edition="pocket">
 <div class="stack">
   <p class="eyebrow">{copy.rules.eyebrow}</p>
