@@ -8,7 +8,7 @@ import { videoCard, type Card } from './pieces';
 type Look = (typeof LOOKS)[number];
 export type Chip = { text: string; look: Look };
 export type Item = { title: string; href?: string };
-export type Sheet = { title: string; summary: string; tags: Chip[] };
+export type Sheet = { title: string; summary: string; tags: Chip[]; href?: string };
 
 // As many as the design's cards and folders hold.
 const CARD_ITEMS = 4;
@@ -70,6 +70,8 @@ export async function homeContent() {
         ...p.data.tags.map((text): Chip => ({ text, look: 'plain' })),
         ...(p.data.inProgress ? [{ text: copy.cabinet.projects.inProgress, look: 'open' } as Chip] : []),
       ],
+      // A project with a page of its own turns to it (step 19).
+      href: p.data.page && `/projects/${p.id}/`,
     }));
 
   // Under Echo (your decision, step 15): the newest published episode, as the archives draw a

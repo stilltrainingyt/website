@@ -48,6 +48,8 @@
   // #trouble-server), at the address it was going to, so "Try again" ([data-retry]) or Back
   // tries that address once more. Any other failure loads the address normally instead.
   var shownAt=location.pathname, turns=0, slow=0, turning=document.getElementById("turning");
+  // A project's own page (step 19) lights up Projects.
+  GROUP.project="projects";
   if("scrollRestoration" in history)history.scrollRestoration="manual";
   function addressOf(route){return route==="home"?"/":"/"+route+"/";}
   function go(route,then){turn(addressOf(route),then,true);}

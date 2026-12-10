@@ -19,7 +19,7 @@ const fill = (pattern: string, values: Record<string, string>): string => Object
   .reduce((line, [name, value]) => line.replaceAll(`{${name}}`, value), pattern);
 
 // A page that is one of the site's own, rather than an episode's or an article's.
-type Standing = Exclude<PageName, 'episode' | 'article'>;
+type Standing = Exclude<PageName, 'episode' | 'article' | 'project'>;
 
 // The address a page stands at, with the closing slash the site's links use. The torn-out page
 // is not here: it is served for addresses the site does not have, so it stands at none of its
@@ -70,7 +70,7 @@ export async function troubleNaming(kind: 'offline' | 'server' | 'removed'): Pro
 export async function naming(page: PageName, item?: { title: string; summary: string }): Promise<Naming> {
   const copy = await findableWords();
   if (item) return { title: fill(copy.page, { title: item.title, name: site.name }), description: item.summary };
-  if (page === 'episode' || page === 'article') {
+  if (page === 'episode' || page === 'article' || page === 'project') {
     throw new Error(`the ${page} page is named by its own content file, so it must be given its title and summary`);
   }
   const description = await ledeOf(page);

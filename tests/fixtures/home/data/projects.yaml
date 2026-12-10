@@ -10,3 +10,18 @@ projects:
   inProgress: In progress
   empty: Nothing filed on this shelf yet.
   github: Public code on GitHub
+  open: Open                         # the chip on a project that has a page of its own (step 19)
+  # Every project's own page (step 19). Its other words come from the project's file, under page:.
+  page:
+    back: All projects
+    version: "Version {version}"
+    why:
+      eyebrow: The case for it
+      title: Why you might want it
+    setup:
+      eyebrow: Getting it running
+      title: Download, install, run
+    needs: What you need first
+    step: "Step {number}"            # over each of the three step cards
+    steps: { download: Download, install: Install, run: Run }
+    code: Read the code

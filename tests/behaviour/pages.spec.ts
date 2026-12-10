@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect, VIEWS, serveFixtures, fixtureOrigin, editionOf, type View } from '../targets';
+import { test, expect, VIEWS, serveFixtures, fixtureOrigin, editionOf, SITE_ORIGIN, type View } from '../targets';
 
 // What the projects, about, subscribe and torn-out pages do (step 10), on the home sample site
 // (tests/fixtures/home) and, as the site launches with no project files, the launch site.
@@ -109,6 +109,28 @@ for (const view of VIEWS.filter((v) => v.width === 390 || v.width === 1440)) {
         { eyebrow: 'Coursework and hackathons · 2', titles: ['Model efficiency analysis', 'Dhanvantari'], alt: false },
       ]);
       await expect(index.locator('a.linkrow')).toHaveAttribute('href', 'https://github.com/06pratyush');
+      expect(errors).toEqual([]);
+    });
+
+    // A project's own page (step 19), on the site itself: the sample projects have none.
+    test('a project turns to a page of its own, with its downloads and steps', async ({ page }) => {
+      const errors = watchErrors(page);
+      await page.goto(`${SITE_ORIGIN}/projects/`);
+      const files = page.locator('#projects-index a.pfile');
+      expect(await files.evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual(['/projects/ai-video-pipeline/', '/projects/spockchat/']);
+      for (const [i, address, title] of [[0, '/projects/ai-video-pipeline/', 'AI Video Studio'], [1, '/projects/spockchat/', 'SpockChat']] as const) {
+        await files.nth(i).click();
+        await turned(page, address, 'project');
+        const hero = page.locator('#project-hero');
+        await expect(hero.locator('h2')).toHaveText(title);
+        await expect(hero.locator('.chip.solid')).toHaveText(/^Version \d+(\.\d+)+$/);
+        expect((await hero.locator('.ftab').allTextContents()).sort()).toEqual(['Linux', 'Windows', 'macOS']);
+        expect(await hero.locator('.pfile .btn').evaluateAll((as) => as.every((a) => a.getAttribute('href')!.startsWith('https://github.com/06pratyush/')))).toBe(true);
+        expect(await page.locator('#project-setup .stepcard h3').allTextContents()).toEqual(['Download', 'Install', 'Run']);
+        await expect(page.locator(`${navOf(view)} [data-route="projects"]`)).toHaveAttribute('aria-current', 'true');
+        await hero.locator('[data-route="projects"]').click();
+        await turned(page, '/projects/', 'projects');
+      }
       expect(errors).toEqual([]);
     });
 

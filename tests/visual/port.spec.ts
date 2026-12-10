@@ -115,7 +115,9 @@ test.describe('as built', () => {
     // and one per published video and article and per address taken down (step 16).
     const published = (folder: string) => fs.readdirSync(path.join('src', 'content', folder)).filter((f) => f.endsWith('.md')).length;
     const removed = JSON.parse(fs.readFileSync(path.join('src', 'data', 'removed.json'), 'utf8')).removed.length;
-    expect(pages.length).toBe(9 + published('videos') + published('articles') + removed);
+    // And one per project whose file has a page: (step 19).
+    const projectPages = fs.readdirSync(path.join('src', 'content', 'projects')).filter((f) => f.endsWith('.md') && /^page:/m.test(fs.readFileSync(path.join('src', 'content', 'projects', f), 'utf8'))).length;
+    expect(pages.length).toBe(9 + published('videos') + published('articles') + projectPages + removed);
     for (const p of pages) expect(assets(p), p).toBe(assets(path.join(SITE_DIR, 'index.html')));
   });
 });

@@ -44,7 +44,9 @@ import { checkContent } from '../components/checks';
 interface Props { page: PageName; item?: { title: string; summary: string; schema?: Record_ }; schema?: Record_; trouble?: 'server' | 'removed' }
 const { page, item, schema, trouble } = Astro.props;
 const current = routeOf(page);
-const indexed = item ? { 'data-pagefind-body': true, 'data-pagefind-meta': `title:${item.title}` } : {};
+// A project's own page (step 19) is named as an item is, but the search box offers only videos
+// and articles, so it is not indexed.
+const indexed = item && page !== 'project' ? { 'data-pagefind-body': true, 'data-pagefind-meta': `title:${item.title}` } : {};
 
 // No page is built until the content files agree with one another.
 await checkContent();

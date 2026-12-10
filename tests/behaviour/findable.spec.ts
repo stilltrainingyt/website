@@ -79,7 +79,8 @@ test.describe('the files for machines', () => {
     expect(parts).toEqual([`${SITE}/sitemap-0.xml`]);
 
     const listed = [...read('site', 'sitemap-0.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).sort();
-    expect(listed).toEqual(PLACED.map((address) => `${SITE}${address}`).sort());
+    const projects = ['/projects/ai-video-pipeline/', '/projects/spockchat/'];
+    expect(listed).toEqual([...PLACED, ...projects].map((address) => `${SITE}${address}`).sort());
     // Every address the site stands at is listed, and nothing else is.
     expect(listed.map((url) => new URL(url).pathname)).toEqual(addressesIn('site'));
   });

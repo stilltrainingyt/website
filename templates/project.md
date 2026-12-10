@@ -13,4 +13,8 @@ cabinet:       # optional: what the home page's cabinet shows in place of the su
                # the tags, and its place there, e.g. { summary: A shorter line,
                # tags: [Desktop, Local AI], place: 1 }. The cabinet shows the projects given
                # a place, six at most; when none has one, the first six by order
+page:          # optional: gives the project a page of its own, at /projects/<address>/. Put quotes
+               # round any words holding a comma or a colon. When a new version comes out, change
+               # version: and the download addresses. See spockchat.md for one filled in:
+               # lede, version, chips, code, downloads, why, needs and steps
 ---
