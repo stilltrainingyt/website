@@ -367,6 +367,14 @@ test.describe('the live home page', () => {
     await page.locator('.folder.b').click();
     await expect(page.locator('#drawer-projects')).toBeVisible();
     await expect(page.locator('#drawer-projects .sheet')).toHaveCount(2);
+    // The desktop's scroll tilt moves the sheet as it comes into view, so let it settle first.
+    const sheet = page.locator('#drawer-projects a.sheet').first();
+    await page.waitForTimeout(1500);
+    await sheet.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1500);
+    await sheet.click();
+    await expect(page).toHaveURL(/\/projects\/ai-video-pipeline\/$/);
+    await expect(page.locator('#project-hero h2')).toHaveText('AI Video Studio');
     expect(errors).toEqual([]);
   });
 });

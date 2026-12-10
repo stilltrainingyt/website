@@ -193,7 +193,7 @@ const { cover, premise, tracks, byHand, cabinet } = copy;
         <div class="drawer" id="drawer-projects" hidden>
           <div class="drawer-head"><h3>{cabinet.projects.label}</h3><a class="mini" href="/projects/" data-route="projects">{counting(cabinet.projects.all.desktop, projectCount)}</a></div>
           <div class="sheets">
-            {projects.map((sheet) => <article class="sheet"><h3>{sheet.title}</h3><p>{sheet.summary}</p><div class="tags">{sheet.tags.map((tag) => <span class={chipClass(tag.look)}>{tag.text}</span>)}</div></article>)}
+            {projects.map((sheet) => { const Sheet = sheet.href ? 'a' : 'article'; return <Sheet class="sheet" {...(sheet.href ? { href: sheet.href, 'data-route': 'project', style: 'color:inherit; text-decoration:none' } : {})}><h3>{sheet.title}</h3><p>{sheet.summary}</p><div class="tags">{sheet.tags.map((tag) => <span class={chipClass(tag.look)}>{tag.text}</span>)}</div></Sheet>; })}
           </div>
         </div>
       </div>

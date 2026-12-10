@@ -196,6 +196,28 @@ export const Article = z.strictObject({
   }
 });
 
+// A project's own page (step 19), when its file gives one: the hero's lede, version and chips, a
+// download for each system (the first file is the button, the rest small links), the reasons to
+// want it, what it needs, and the steps to download, install and run it, each with a command or
+// an address to copy when it has one.
+const step = z.strictObject({ text, run: blank(text) });
+const steps = z.array(step, required()).min(1, 'Required');
+const need = z.strictObject({ label: text, text });
+const projectPage = blank(z.strictObject({
+  lede: text,
+  version: z.string(required('a version in digits and dots, like 2.1.0')).regex(/^\d+(\.\d+)*$/, 'a version in digits and dots, like 2.1.0'),
+  chips: list(text),
+  code: web,
+  downloads: z.array(z.strictObject({
+    system: text,
+    note: text,
+    files: z.array(z.strictObject({ label: text, href: web }), required()).min(1, 'Required'),
+  }), required()).min(1, 'Required'),
+  why: z.array(z.strictObject({ label: text, title: text, text }), required()).min(1, 'Required'),
+  needs: z.array(need, required()).min(1, 'Required'),
+  steps: z.strictObject({ download: steps, install: steps, run: steps }),
+}));
+
 // A project, src/content/projects/<address>.md, as the design's project files show one.
 export const Project = z.strictObject({
   title: text,
@@ -206,6 +228,7 @@ export const Project = z.strictObject({
   inProgress: flag,
   order: z.number(required()).int(),
   cabinet: projectCabinet,
+  page: projectPage,
 });
 
 // A planned episode in src/data/upcoming.yaml, listed under its slate number.
@@ -362,6 +385,18 @@ export const ProjectsWords = z.strictObject({
   inProgress: text,
   empty: text,
   github: text,
+  open: text,
+  // Every project's own page (step 19).
+  page: z.strictObject({
+    back: text,
+    version: says('version'),
+    why: z.strictObject({ eyebrow: text, title: text }),
+    setup: z.strictObject({ eyebrow: text, title: text }),
+    needs: text,
+    step: says('number'),
+    steps: z.strictObject({ download: text, install: text, run: text }),
+    code: text,
+  }),
 });
 
 // The about page's words, src/data/about.yaml, under its one key, about:. The colophon draws the

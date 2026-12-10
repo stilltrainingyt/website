@@ -1,0 +1,62 @@
+---
+// A project's own page in one edition (step 19): a hero with what the project is and a download
+// for each system, why it is worth having, and how to download, install and run it. The design
+// has no such page, so it is composed only of the design's own pieces: the article page's
+// heading, the projects page's files, the colophon's spec rows and the article page's step
+// cards. Its words are from src/data/projects.yaml (page:) and the project's file (pages.ts).
+// Each part is marked data-edition, so edition.js keeps only the edition the width shows.
+import LinkRow from './LinkRow.astro';
+import type { ProjectPageContent } from './pages';
+
+interface Props { edition: 'desktop' | 'pocket'; project: ProjectPageContent }
+const { edition, project } = Astro.props;
+const { copy, title, kind, version, page } = project;
+const desktop = edition === 'desktop';
+const Wrap = desktop ? 'div' : Fragment;
+const wrap = desktop ? { class: 'stage', 'data-edition': 'desktop' } : {};
+const mark = desktop ? {} : { 'data-edition': 'pocket' };
+const steps = (['download', 'install', 'run'] as const).map((name) => ({ title: copy.steps[name], lines: page.steps[name] }));
+---
+<Wrap {...wrap}>
+<section class="leaf gridded" id="project-hero" data-leaf {...mark}>
+<div class="stack">
+  <div class="row between"><a class="mini" href="/projects/" data-route="projects">&#8592; {copy.back}</a>
+    <div class="row"><span class="chip solid">{version}</span>{page.chips.map((chip) => <span class="chip open">{chip}</span>)}</div></div>
+  <p class="eyebrow">{kind}</p>
+  <h2 class="arttitle">{title}</h2>
+  <p class="lede">{page.lede}</p>
+  <div class="projgrid">{page.downloads.map((download) => (
+    <article class="pfile"><span class="ftab">{download.system}</span><h3>{version}</h3><p>{download.note}</p>
+      <div class="row">{download.files.map((file, i) => (i === 0
+        ? <a class="btn" href={file.href} aria-label={`${file.label} ${title} for ${download.system}`}><span class="lbl">{file.label}</span><span class="arrow">&#8595;</span></a>
+        : <a class="mini" href={file.href} aria-label={`${file.label}: ${title} for ${download.system}`}>{file.label} &#8595;</a>))}</div></article>
+  ))}</div>
+</div>
+</section>
+</Wrap>
+<Wrap {...wrap}>
+<section class="leaf " id="project-why" data-leaf {...mark}>
+<div class="stack">
+  <p class="eyebrow">{copy.why.eyebrow}</p>
+  <h2>{copy.why.title}</h2>
+  <div class="projgrid">{page.why.map((reason) => (
+    <article class="pfile alt"><span class="ftab">{reason.label}</span><h3>{reason.title}</h3><p>{reason.text}</p></article>
+  ))}</div>
+</div>
+</section>
+</Wrap>
+<Wrap {...wrap}>
+<section class="leaf " id="project-setup" data-leaf {...mark}>
+<div class="stack">
+  <p class="eyebrow">{copy.setup.eyebrow}</p>
+  <h2>{copy.setup.title}</h2>
+  <p class="lab">{copy.needs}</p>
+  <div class="spec">{page.needs.map((need) => <div class={desktop ? 'row' : 'srow'}><span class="k">{need.label}</span><span class="v">{need.text}</span></div>)}</div>
+  <div class="stepcards">{steps.map((step, i) => (
+    <div class="stepcard"><span class="lab">{copy.step.replaceAll('{number}', String(i + 1))}</span><h3>{step.title}</h3>
+      {step.lines.map((line) => <div class="ln"><span>{line.text}</span>{line.run && <b style="overflow-wrap:anywhere">{line.run}</b>}</div>)}</div>
+  ))}</div>
+  <LinkRow label={copy.code} href={page.code} />
+</div>
+</section>
+</Wrap>

@@ -1,7 +1,7 @@
 // What the projects, about, subscribe and torn-out pages show (step 10), from their words files
 // in src/data/ and, for the projects page, the project files. Projects.astro, About.astro,
 // Subscribe.astro and Missing.astro draw both editions from this.
-import { getCollection, getEntry } from 'astro:content';
+import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import { ROOT, site } from './content';
 
 export async function wordsFor<T>(found: Promise<{ data: T } | undefined>, file: string, key: string): Promise<T> {
@@ -32,11 +32,11 @@ export const projectsLede = (lede: { some: string; one: string; none: string }, 
 export async function projectsContent() {
   const copy = await wordsFor(getEntry('projectsWords', 'projects'), 'projects.yaml', 'projects');
   const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title));
-  const groups: { name: string; files: (typeof projects)[number]['data'][] }[] = [];
+  const groups: { name: string; files: (typeof projects)[number][] }[] = [];
   for (const project of projects) {
     const group = groups.find((g) => g.name === project.data.group);
-    if (group) group.files.push(project.data);
-    else groups.push({ name: project.data.group, files: [project.data] });
+    if (group) group.files.push(project);
+    else groups.push({ name: project.data.group, files: [project] });
   }
   const lede = projectsLede(copy.lede, projects.length);
   return {
@@ -46,17 +46,33 @@ export async function projectsContent() {
     groups: groups.map((group, i) => ({
       eyebrow: copy.group.replaceAll('{group}', group.name).replaceAll('{count}', String(group.files.length)),
       alt: i % 2 === 1,
-      files: group.files.map((file) => ({
+      files: group.files.map(({ id, data: file }) => ({
+        // A project with a page of its own turns to it (step 19).
+        href: file.page && `/projects/${id}/`,
         kind: file.kind,
         title: file.title,
         summary: file.summary,
-        chips: [...file.tags.map((tag) => ({ text: tag, open: false })), ...(file.inProgress ? [{ text: copy.inProgress, open: true }] : [])],
+        chips: [
+          ...file.tags.map((text) => ({ text, class: 'chip' })),
+          ...(file.inProgress ? [{ text: copy.inProgress, class: 'chip open' }] : []),
+          ...(file.page ? [{ text: `${copy.open} →`, class: 'chip solid' }] : []),
+        ],
       })),
     })),
   };
 }
 
 export type ProjectsContent = Awaited<ReturnType<typeof projectsContent>>;
+
+// A project's own page (step 19), for a project whose file has a page:.
+export async function projectPageContent(project: CollectionEntry<'projects'>) {
+  const { page: copy } = await wordsFor(getEntry('projectsWords', 'projects'), 'projects.yaml', 'projects');
+  const { title, kind, page } = project.data;
+  if (!page) throw new Error(`${ROOT}/content/projects/${project.id}.md has no page: to draw`);
+  return { copy, title, kind, page, version: copy.version.replaceAll('{version}', page.version) };
+}
+
+export type ProjectPageContent = Awaited<ReturnType<typeof projectPageContent>>;
 
 // The subscribe slip's four links, in the order you approved in step 7.
 export async function subscribeContent() {

@@ -1,0 +1,18 @@
+---
+// Each project's own page, /projects/<address>/, named by its file in src/content/projects/
+// (step 19): both editions (ProjectPage.astro). Only a project whose file has a page: gets one.
+import { getCollection } from 'astro:content';
+import Journal from '../../layouts/Journal.astro';
+import ProjectPage from '../../components/ProjectPage.astro';
+import { projectPageContent } from '../../components/pages';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.filter((project) => project.data.page).map((project) => ({ params: { address: project.id }, props: { project } }));
+}
+
+const { project } = Astro.props;
+const content = await projectPageContent(project);
+const item = { title: project.data.title, summary: project.data.summary };
+---
+<Journal page="project" item={item}><ProjectPage edition="desktop" project={content} /><ProjectPage edition="pocket" project={content} /></Journal>

@@ -4,7 +4,7 @@
 
 export type PageName =
   | 'home' | 'episodes' | 'episode' | 'writing' | 'article'
-  | 'projects' | 'about' | 'subscribe' | 'missing' | 'search';
+  | 'projects' | 'project' | 'about' | 'subscribe' | 'missing' | 'search';
 
 // The six entries of the margin tabs, page strip and thumb dock, in the design's order.
 export type Route = 'home' | 'episodes' | 'writing' | 'projects' | 'about' | 'subscribe';
@@ -16,6 +16,7 @@ export type Route = 'home' | 'episodes' | 'writing' | 'projects' | 'about' | 'su
 export function routeOf(page: PageName): Route | '' {
   if (page === 'episode') return 'episodes';
   if (page === 'article') return 'writing';
+  if (page === 'project') return 'projects';
   if (page === 'missing' || page === 'search') return '';
   return page;
 }
