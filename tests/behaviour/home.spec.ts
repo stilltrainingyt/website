@@ -351,18 +351,22 @@ for (const view of VIEWS) {
 test.describe('the live home page', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  // The site's own content files hold no episodes, articles or projects yet: the cards keep their
-  // fronts and backs with empty lists, and the folders open onto no sheets (your decision, step 5).
-  test('keeps its cards and folders while the shelves are empty', async ({ page }) => {
+  // The site's own content files hold no episodes or articles yet: the cards keep their fronts
+  // and backs with empty lists, and the articles folder opens onto no sheets (your decision,
+  // step 5). The projects folder holds the first projects (step 18).
+  test('keeps its cards and empty folder, and files the projects', async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto(urlFor('site', VIEWS[2], 'home'));
     expect(await page.locator('#deck .front h3').allTextContents()).toEqual(['Foundations', 'Course', 'E³']);
     expect(await page.locator('#deck .front li').count()).toBe(0);
     expect(await page.locator('#deck .back li').count()).toBe(9);
-    expect(await page.locator('#files .f-meta').allTextContents()).toEqual(['0 inside', '0 inside']);
+    expect(await page.locator('#files .f-meta').allTextContents()).toEqual(['0 inside', '2 inside']);
     await page.locator('.folder.a').click();
     await expect(page.locator('#drawer-articles')).toBeVisible();
-    expect(await page.locator('.sheet').count()).toBe(0);
+    expect(await page.locator('#drawer-articles .sheet').count()).toBe(0);
+    await page.locator('.folder.b').click();
+    await expect(page.locator('#drawer-projects')).toBeVisible();
+    await expect(page.locator('#drawer-projects .sheet')).toHaveCount(2);
     expect(errors).toEqual([]);
   });
 });

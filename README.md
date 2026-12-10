@@ -75,7 +75,7 @@ npm run test:site-speed           # build the site and hold it to the speed budg
 npm run test:pieces               # draw the step 7 pieces on the review site, into test-results/pieces/
 ```
 
-The site's own content folders hold no episodes, articles or projects yet, so its home page has empty card lists and folders. To compare a filled page with the design, `tests/fixtures/` holds the design's own sample titles, articles and projects as content files; the `fixture-sites` project builds a site from them into `test-results/fixture-sites/`, and the `fixtures` project compares its screens with the design's baselines. The live site never reads them. Leaves the design does not draw (the episode page's notes, the episodes page's picks and archive, the search page) are compared with screens you approved, committed in `tests/visual/approved/`.
+The site's own content folders hold two projects but no episodes or articles yet, so its home page has empty card lists and an empty articles folder. To compare a filled page with the design, `tests/fixtures/` holds the design's own sample titles, articles and projects as content files; the `fixture-sites` project builds a site from them into `test-results/fixture-sites/`, and the `fixtures` project compares its screens with the design's baselines. The live site never reads them. Leaves the design does not draw (the episode page's notes, the episodes page's picks and archive, the search page) are compared with screens you approved, committed in `tests/visual/approved/`.
 
 Chrome on Windows sometimes draws a few screens slightly differently for a whole run, so run `npm run baselines` two or three times: each run adds the renderings it sees, and the collection starts over when `design-reference/` changes.
 
