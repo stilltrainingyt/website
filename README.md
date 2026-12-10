@@ -41,7 +41,7 @@ Every video, transcript, article, project and planned episode is a text file. Bl
 - `src/data/episodes.yaml`: the episodes page's and every video page's words (stations, board, picks, archive, player, notes), in the same form
 - `src/data/writing.yaml`: the writing page's and every article page's words (the shelf, the article's eyebrow and dates, the licence line)
 - `src/data/projects.yaml`: the projects page's words (its lede for several files, one and none, the group heading, the empty line, and every project's own page's headings)
-- `src/data/about.yaml`: the about page's intro, reader's card and five rules
+- `src/data/about.yaml`: the about page's intro, reader's card, your record so far, the links to connect and five rules
 - `src/data/subscribe.yaml`: the subscribe page's words (the coupon, the slip over the four links, the elsewhere rows)
 - `src/data/missing.yaml`: the torn-out page's words, and the same page's for no connection, a server error, and an entry taken down
 - `src/data/removed.json`: addresses of episodes and articles you have taken down, each answered with the crossed-out page rather than the torn-out one. Remove the content file and add its address here, as `/episodes/its-name/` or `/writing/its-name/`

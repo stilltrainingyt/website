@@ -1,11 +1,12 @@
-# The about page's words: the intro and reader's card, then the five rules. The colophon describes
-# the design itself and stays in the page.
+# The about page's words: the intro and reader's card, your record so far and the links to connect
+# (step 20, from your resume), then the five rules. The colophon describes the design itself and
+# stays in the page. The links' addresses are in site.json.
 about:
   eyebrow: About
   title: The person still training
-  # DRAFT (step 10): for you to edit. The design's intro said AI "and nothing else".
-  lede: I am a computer science student working towards a career in AI, as an engineer who understands it all the way down, and learning everything around it as I go.
+  lede: I am a third-year computer science student at Manipal University Jaipur, working towards a career in AI as an engineer who understands it all the way down.
   paragraphs:
+    - "I learn by building: machine learning and data analysis projects in Python, and open-source language and image models run on my own computer. I am looking for an internship in AI, machine learning or data science."
     # DRAFT (step 10): "learn it" became "learn things", as the channel is wider than AI.
     - This channel is how I make myself learn things properly. If I can explain an idea from zero, with the working shown, I know it. If I can’t, the episode isn’t ready.
     # DRAFT (step 10): for you to edit. Names the topics in the order the plan puts them.
@@ -15,9 +16,29 @@ about:
     rows:
       - { label: Name, text: "Pratyush, who goes by Kaka" }
       - { label: Studying, text: "BTech CSE (Data Science), Manipal University Jaipur" }
-      - { label: Based in, text: "Noida, India" }
+      - { label: Based in, text: "Jaipur, India" }
       - { label: Building, text: "The Hallucinated Lab, co-founded with a friend" }
       - { label: Clubs, text: "Accelerate (student coordinator), Panacea CCE, WikiClubTech MUJ" }
+  record:
+    eyebrow: About · the record
+    title: What I have done so far
+    rows:
+      - { label: Work, text: "Data Analytics Intern at Tata Power (TPCODL), June 2026. I cleaned and studied operational data in Python, and worked with the analytics team to turn it into clear findings." }
+      - { label: Degree, text: "BTech in Computer Science and Engineering (Data Science), Manipal University Jaipur, expected May 2028" }
+      - { label: Coursework, text: "Machine learning, data structures and algorithms, data analysis and visualization, probability and statistics" }
+      - { label: School, text: "Class XII, DAV Public School, Sahibabad, May 2024" }
+      - { label: Also built, text: "A study of 4,486 open language models that asks whether bigger is better; ScoobyBench, which compares AI models run locally; and models that predict card fraud, spam, heart disease and stock prices" }
+      - { label: Languages, text: "Python, JavaScript, SQL" }
+      - { label: Data and ML, text: "scikit-learn, pandas, NumPy, Plotly, Matplotlib, seaborn, Jupyter" }
+      - { label: AI systems, text: "Language models, on-device inference, diffusion models, text to speech, model benchmarking" }
+      - { label: Tools, text: "Git, GitHub, Linux, Supabase" }
+  connect:
+    eyebrow: About · connect
+    title: Where to find me
+    linkedin: LinkedIn
+    githubPersonal: GitHub, my projects
+    youtube: YouTube
+    github: GitHub, Still Training
   rules:
     eyebrow: About · what I hold to
     title: Five rules for the work

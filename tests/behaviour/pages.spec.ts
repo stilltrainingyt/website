@@ -145,6 +145,18 @@ for (const view of VIEWS.filter((v) => v.width === 390 || v.width === 1440)) {
       expect(errors).toEqual([]);
     });
 
+    // The site's own about page (step 20): the design samples have neither leaf.
+    test('the about page gives the record and the links to connect, and no email or phone', async ({ page }) => {
+      const errors = watchErrors(page);
+      await page.goto(`${SITE_ORIGIN}/about/`);
+      await expect(page.locator('#about-record .spec .k').first()).toBeVisible();
+      const links = page.locator('#about-connect a.linkrow');
+      expect(await links.evaluateAll((as) => as.map((a) => [a.getAttribute('href'), a.getAttribute('target')]))).toEqual(
+        [SLIP[3], 'https://github.com/06pratyush', SLIP[0], SLIP[2]].map((href) => [href, '_blank']));
+      expect(await page.content()).not.toMatch(/mailto:|tel:|@gmail|\+91/);
+      expect(errors).toEqual([]);
+    });
+
     test('the torn-out page turns back to the cover', async ({ page }) => {
       const errors = watchErrors(page);
       const response = await page.goto(`${ORIGIN}/no-such-page/`);

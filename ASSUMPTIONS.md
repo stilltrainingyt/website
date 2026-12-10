@@ -373,3 +373,13 @@ You approved the three new screens as drawn on 2026-11-11: the episode page's no
 | AI Video Studio says Linux and macOS are not tested, as its release notes do | A visitor should know before a large download | Edit the notes |
 | `router.js`'s own address block adds `project` to the design's `GROUP`, so a project's page lights up Projects. Project pages are in the sitemap, but not in the search, which is labelled for videos and articles | The block is the site's own code (step 4) | Name another |
 | The whole suite on 2026-12-10: `test:site` 110 passed. `test:behaviour` 207 passed and 3 failed: two were this step's own tests, now fixed, and one the turn's timing; all pass 3 of 3 run alone. `test:site-speed` missed in all three runs with this step and in all three on `main` without it, on the same budgets (the page turn, long tasks while scrolling, press to next paint) | This laptop was slower than on earlier steps, with and without the change | Measure on Linux and the real phones, as step 13 planned |
+
+## Step 20, the about page from your resume
+
+| Assumption | Why | To overrule |
+| --- | --- | --- |
+| The intro and the reader's card take what your resume says (third year, an internship wanted, Jaipur in place of Noida), and keep the rest. Two new leaves, "What I have done so far" and "Where to find me", hold its record and your links, drawn with the design's `.spec` rows and the approved link rows; no CSS is added | "Use this to update that and also add all the links to connect" (your request) | Edit `about.yaml`, or remove `record:` or `connect:` |
+| The phone number and email address on the resume are left off | The site and this repository are public, so either would be open to spam for good | Say which to add |
+| The links are LinkedIn, your GitHub, YouTube and the channel's GitHub | The ones the resume and `site.json` hold | Name others |
+| The resume's descriptions of the AI video pipeline and SpockChat are not used | Both have pages of their own, whose words follow their newer READMEs | Add them to `record:` |
+| The whole suite on 2026-12-10: `test:site` 110 passed. `test:behaviour` 210 passed and 2 failed, both the turn's timing (desktop 900 and 1440), rerun alone afterwards. `test:site-speed`, one run: missed the page turn (pocket 280 ms, desktop 291 ms, against 200), long tasks while scrolling (1 and 6) and, on the desktop, press to next paint (216 ms) | The speed test measures the home page and a turn from it, which this step does not change; step 19 measured the same misses on `main` | Measure on Linux and the real phones, as step 13 planned |
