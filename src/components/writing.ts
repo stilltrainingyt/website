@@ -61,7 +61,7 @@ const withDropcap = (html: string): string => html.replace(/<p>/, '<p class="dro
 
 export async function articleContent(article: CollectionEntry<'articles'>) {
   const copy = (await writingWords()).article;
-  const { title, summary, published, updated, track, mode, topic, video } = article.data;
+  const { title, summary, published, updated, track, mode, topic, video, medium } = article.data;
   const html = article.rendered?.html;
   if (!html) throw new Error(`${ROOT}/content/articles/${article.id}.md has no text below its front matter`);
 
@@ -84,6 +84,8 @@ export async function articleContent(article: CollectionEntry<'articles'>) {
     published: fill(copy.published, { date: day(published) }),
     updated: updated ? fill(copy.updated, { date: day(updated) }) : undefined,
     watch,
+    // Step 21: the article's copy on Medium, as a link beside the licence.
+    medium: medium ? { label: copy.medium, url: medium } : undefined,
     licence: {
       line: fill(copy.licence.line, { year: String(published.getUTCFullYear()), author: site.author }),
       label: copy.licence.label,

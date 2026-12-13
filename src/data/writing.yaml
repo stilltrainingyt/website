@@ -31,6 +31,8 @@ writing:
     published: "Published {date}"
     updated: "updated {date}"
     watch: Watch the episode
+    # The link to the article's copy on Medium, when its file gives one (step 21).
+    medium: Also on Medium
     # The licence line, in place of the design's "Suggest an edit on GitHub". {year} is the
     # year the article was published; {author} is the author in site.json.
     licence:

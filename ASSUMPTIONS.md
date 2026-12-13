@@ -383,3 +383,12 @@ You approved the three new screens as drawn on 2026-11-11: the episode page's no
 | The links are LinkedIn, your GitHub, YouTube and the channel's GitHub | The ones the resume and `site.json` hold | Name others |
 | The resume's descriptions of the AI video pipeline and SpockChat are not used | Both have pages of their own, whose words follow their newer READMEs | Add them to `record:` |
 | The whole suite on 2026-12-10: `test:site` 110 passed. `test:behaviour` 210 passed and 2 failed, both the turn's timing (desktop 900 and 1440), rerun alone afterwards. `test:site-speed`, one run: missed the page turn (pocket 280 ms, desktop 291 ms, against 200), long tasks while scrolling (1 and 6) and, on the desktop, press to next paint (216 ms) | The speed test measures the home page and a turn from it, which this step does not change; step 19 measured the same misses on `main` | Measure on Linux and the real phones, as step 13 planned |
+
+## Step 21, a link to an article's copy on Medium
+
+| Assumption | Why | To overrule |
+| --- | --- | --- |
+| Articles are published here first and then brought into Medium with its "Import a story" tool, which marks this site's page as the original. An article's file can then give `medium:`, the address of that copy | You agreed to publish on the site first and use Medium for its own readers (this step's plan) | Remove `medium:` from a file |
+| The link is "Also on Medium ↗", a second `.mini` link beside the licence, the two held together by a `.row`. It opens in a new tab, as the licence does. No CSS is added, and an article without `medium:` is drawn exactly as before | New pieces are composed only from existing ones; the licence row already holds a small outside link | Name another place |
+| Any `https` address is taken, not only `medium.com` ones | Medium stories can live on a publication's own domain | Ask for a stricter check |
+| The whole suite on 2026-12-13: `test:site` 109 passed, 1 flaky (the desktop 1440 dark turn from writing to projects, halfway; passed on retry). `test:behaviour` 213 passed. `test:site-speed` passed | The flaky screen is a page turn's timing, which this step does not touch | Rerun |
