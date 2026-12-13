@@ -1,5 +1,5 @@
 ---
-title: Why Small Language Models Struggle With Many Languages
+title: "Why Small Language Models Struggle With Many Languages?"
 published: 2026-12-13
 updated:
 track: e3
