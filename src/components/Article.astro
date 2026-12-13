@@ -7,13 +7,14 @@
 // the article was published and last updated; the text is the file's, its first paragraph with
 // the design's drop capital; "Watch the episode" opens the video the article names, and the
 // design's "Try it on the curve" (its sample's own link) is left out; the approved licence line
-// replaces "Suggest an edit on GitHub" and its line, as the plan says.
+// replaces "Suggest an edit on GitHub" and its line, as the plan says. Step 21 adds the
+// article's copy on Medium, when its file names one, beside the licence.
 import LicenceLine from './LicenceLine.astro';
 import type { ArticleContent } from './writing';
 
 interface Props { edition: 'desktop' | 'pocket'; article: ArticleContent }
 const { edition, article } = Astro.props;
-const { copy, title, summary, html, eyebrow, published, updated, watch, licence } = article;
+const { copy, title, summary, html, eyebrow, published, updated, watch, medium, licence } = article;
 const desktop = edition === 'desktop';
 const Wrap = desktop ? 'div' : Fragment;
 const wrap = desktop ? { class: 'stage', 'data-edition': 'desktop' } : {};
@@ -30,7 +31,7 @@ const mark = desktop ? {} : { 'data-edition': 'pocket' };
   <hr class="hr">
   <Fragment set:html={html} />
   {watch && <div class="row"><a class="btn ghost" href={watch} data-route="episode"><span class="lbl">{copy.watch}</span><span class="arrow">&#8594;</span></a></div>}
-  <LicenceLine line={licence.line} licence={{ label: licence.label, url: licence.url }} />
+  <LicenceLine line={licence.line} licence={{ label: licence.label, url: licence.url }} medium={medium} />
 </div>
 </section>
 </Wrap>

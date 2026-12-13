@@ -2,9 +2,16 @@
 // The licence line (step 7, approved): the end of an article, in the place and
 // the markup of the design's "Suggest an edit on GitHub" row, which it replaces: a thin rule,
 // then the line as .small text and the licence as a .mini link.
-interface Props { line: string; licence: { label: string; url: string } }
-const { line, licence } = Astro.props;
+//
+// Step 21 (approved): an article with a copy on Medium names it here too, as a second .mini
+// link before the licence, the two held together on the right by a .row. Without one, the
+// markup is the step 7 line's, unchanged.
+interface Link { label: string; url: string }
+interface Props { line: string; licence: Link; medium?: Link }
+const { line, licence, medium } = Astro.props;
 ---
 <hr class="hr thin">
 <div class="row between"><p class="small" style="flex:1 1 220px; min-width:0">{line}</p>
-  <a class="mini" href={licence.url} target="_blank" rel="license noopener">{licence.label} &#8599;</a></div>
+  {medium
+    ? <span class="row"><a class="mini" href={medium.url} target="_blank" rel="noopener">{medium.label} &#8599;</a><a class="mini" href={licence.url} target="_blank" rel="license noopener">{licence.label} &#8599;</a></span>
+    : <a class="mini" href={licence.url} target="_blank" rel="license noopener">{licence.label} &#8599;</a>}</div>

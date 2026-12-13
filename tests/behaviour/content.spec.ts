@@ -441,12 +441,30 @@ test.describe('content files', () => {
       expect(pi).toContain('<p class="eyebrow">Tech · E³ · Experiment · 1 min read</p>');
       expect(pi).toContain('<span class="hand">updated 5 November 2026</span>');
       expect(pi).not.toContain('Watch the episode');
+      // Step 21: neither names a copy on Medium, so neither links to one.
+      expect(worked).not.toContain('Also on Medium');
+      expect(pi).not.toContain('Also on Medium');
 
       const writing = page('/writing/');
       const from = writing.indexOf('id="alist"'), shelf = writing.slice(from, writing.indexOf('id="aempty"', from));
       expect([...shelf.matchAll(/<h3>([^<]+)<\/h3>/g)].map((m) => m[1])).toEqual(['A capable model on a Raspberry Pi', 'Gradient descent, worked out']);
       expect(shelf).toContain('data-shelf="e3:experiment"');
       expect(writing).toMatch(/<p class="empty hand" id="aempty" data-empty hidden(="")?>/);
+    });
+
+    // Step 21: an article whose file names its copy on Medium links to it beside the licence,
+    // in a new tab; an address that is not https, or not an address, stops the build.
+    test('an article names its copy on Medium beside the licence, and a bad address stops the build', async ({}, testInfo) => {
+      const medium = 'https://medium.com/@stilltraining/a-capable-model-on-a-raspberry-pi-0123456789ab';
+      const built = await build(testInfo, changed({ 'content/articles/a-capable-model-on-a-raspberry-pi.md': edit(LONE_ARTICLE, /^hot: true$/m, `hot: true\nmedium: ${medium}`) }));
+      expect(built.ok, built.output.slice(-3000)).toBe(true);
+      const pi = fs.readFileSync(testInfo.outputPath('dist', 'writing', 'a-capable-model-on-a-raspberry-pi', 'index.html'), 'utf8');
+      expect(pi).toContain(`<span class="row"><a class="mini" href="${medium}" target="_blank" rel="noopener">Also on Medium &#8599;</a><a class="mini" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="license noopener">`);
+
+      await stops(testInfo, changed({ 'content/articles/a-capable-model-on-a-raspberry-pi.md': edit(LONE_ARTICLE, /^hot: true$/m, 'hot: true\nmedium: http://medium.com/@stilltraining/a-story') }),
+        'articles → a-capable-model-on-a-raspberry-pi', 'medium');
+      await stops(testInfo, changed({ 'content/articles/a-capable-model-on-a-raspberry-pi.md': edit(LONE_ARTICLE, /^hot: true$/m, 'hot: true\nmedium: on Medium') }),
+        'articles → a-capable-model-on-a-raspberry-pi', 'medium');
     });
   });
 

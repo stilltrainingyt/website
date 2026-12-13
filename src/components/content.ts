@@ -188,6 +188,8 @@ export const Article = z.strictObject({
   pinned: flag,
   hot: flag,
   video: blank(z.string().regex(/^episodes\/[a-z0-9]+(?:-[a-z0-9]+)*$/, 'episodes/<the video\'s address>')),
+  // Step 21: the address of the article's copy on Medium, imported from its page here.
+  medium: blank(web),
   cabinet,
 }).superRefine((article, ctx) => {
   shelfRules(article, ctx);
@@ -369,6 +371,7 @@ export const Writing = z.strictObject({
     published: says('date'),
     updated: says('date'),
     watch: text,
+    medium: text,
     licence: z.strictObject({ line: says('year'), label: text, url: z.url({ protocol: /^https$/ }) }),
   }),
 });
