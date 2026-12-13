@@ -392,3 +392,13 @@ You approved the three new screens as drawn on 2026-11-11: the episode page's no
 | The link is "Also on Medium ↗", a second `.mini` link beside the licence, the two held together by a `.row`. It opens in a new tab, as the licence does. No CSS is added, and an article without `medium:` is drawn exactly as before | New pieces are composed only from existing ones; the licence row already holds a small outside link | Name another place |
 | Any `https` address is taken, not only `medium.com` ones | Medium stories can live on a publication's own domain | Ask for a stricter check |
 | The whole suite on 2026-12-13: `test:site` 109 passed, 1 flaky (the desktop 1440 dark turn from writing to projects, halfway; passed on retry). `test:behaviour` 213 passed. `test:site-speed` passed | The flaky screen is a page turn's timing, which this step does not touch | Rerun |
+
+## Step 22, the first article
+
+| Assumption | Why | To overrule |
+| --- | --- | --- |
+| "Why Small Language Models Struggle With Many Languages" is filed from your Word document and front matter as written, at `/writing/why-small-language-models-struggle-with-many-languages/`. Its words are unchanged; only the markup is converted | Your request | Edit the file in `src/content/articles/` |
+| `updated:` is left blank, though your front matter gave today | It is published today; an update on the same day would show "updated 13 December 2026" under the date | Fill it in when you change the article |
+| Its `##` sections are the design's article headings (`###`), and its `###` subsections open their first paragraph in bold, as the design's "The check." does | The design styles one heading level inside an article | Name another layout |
+| Its numbered lists are the design's plain list (`ul.plain`), without numbers; the SentencePiece note in the first list follows it as a paragraph; the indented block in "Multilingual Small Language Models" is plain paragraphs | The design has no numbered list or quote inside an article | Name another |
+| The four diagrams are a new piece you approved: each full width with its caption under it in `.small` text, and a link to the full-size image for phones. Only inline style is added (`width:100%; height:auto`), no CSS. They are WebP files in `public/images/articles/<address>/`, 1,600 px wide at most: 322 KB in all, from 12 MB in the document. Each gives its width and height so nothing shifts as it loads, and loads only as it nears the screen | New pieces are composed only from existing ones; the speed budgets | Name another layout |
