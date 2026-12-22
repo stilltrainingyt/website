@@ -35,6 +35,8 @@
 .mscroll{border:3px solid var(--ink); background:var(--leaf)}
 .mscroll:focus-visible{outline:4px solid var(--accent-text); outline-offset:4px}
 .leaf[id^="job-"]{scroll-margin-top:var(--space-24px)}
+/* The catalogue draws its controls from the start (step 26); without scripts they do nothing. */
+@media (scripting:none){.mpick{display:none}}
 @media (min-width:900px){
   .mpick .cats{flex-wrap:wrap}
   .mrow{grid-template-columns:44px minmax(0,1fr) minmax(0,310px); align-items:start}

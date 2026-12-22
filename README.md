@@ -43,6 +43,7 @@ Every video, transcript, article, project and planned episode is a text file. Bl
 - `src/data/projects.yaml`: the projects page's words (its lede for several files, one and none, the group heading, the empty line, and every project's own page's headings)
 - `src/data/about.yaml`: the about page's intro, reader's card, your record so far, the links to connect and five rules
 - `src/data/subscribe.yaml`: the subscribe page's words (the coupon, the slip over the four links, the elsewhere rows)
+- `src/data/models.yaml`: the models catalogue at `/models/` and the model finder in the guide (their words, the ranked models by job, and the other families with the jobs each is listed under)
 - `src/data/missing.yaml`: the torn-out page's words, and the same page's for no connection, a server error, and an entry taken down
 - `src/data/removed.json`: addresses of episodes and articles you have taken down, each answered with the crossed-out page rather than the torn-out one. Remove the content file and add its address here, as `/episodes/its-name/` or `/writing/its-name/`
 - `src/data/search.yaml`: the search page's words, and the search box's, which stands on the search page and on both archives

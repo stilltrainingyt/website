@@ -228,12 +228,17 @@ function pageInside(html: string, name = '[a-z]+'): [number, number] | undefined
 // A test can stand the design's own contents in for a site page, so that it compares like with
 // like: the built file at `address`, its page's contents (none, until that page's step) replaced
 // with `contents`. Registered after serveSite, so it answers first.
-export async function standIn(context: BrowserContext, address: string, contents: string): Promise<void> {
+// `sixEntries` also takes the Models entry (step 26), which the design does not have, out of the
+// navigation, so the page around the contents can be compared with the design's.
+export async function standIn(context: BrowserContext, address: string, contents: string, sixEntries = false): Promise<void> {
   const file = path.join(SITE_DIR, address, address.endsWith('/') ? 'index.html' : '');
   const built = fs.readFileSync(file, 'utf8');
   const inside = pageInside(built);
   if (!inside) throw new Error(`${address}: no page to fill`);
-  const body = `${built.slice(0, inside[0])}${contents}${built.slice(inside[1])}`;
+  const models = /<(button|a) [^>]*data-route="models"[^>]*>Models<\/\1>/g;
+  const around = (html: string) => (sixEntries ? html.replace(models, '') : html);
+  const body = `${around(built.slice(0, inside[0]))}${contents}${around(built.slice(inside[1]))}`;
+  if (sixEntries && /<(button|a) [^>]*data-route="models"/.test(body)) throw new Error(`${address}: the Models entry is still there`);
   await context.route(`${SITE_ORIGIN}${address}`, (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body }));
 }
 

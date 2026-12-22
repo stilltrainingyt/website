@@ -11,6 +11,7 @@
 import { getCollection, getEntry } from 'astro:content';
 import { site } from './content';
 import { wordsFor, projectsLede } from './pages';
+import { catalogueLede } from './models';
 import type { PageName } from './nav';
 
 export const findableWords = () => wordsFor(getEntry('findable', 'findable'), 'findable.yaml', 'findable');
@@ -27,7 +28,7 @@ type Standing = Exclude<PageName, 'episode' | 'article' | 'project'>;
 // an article's address is its own, from its file name.
 export const PLACED: Partial<Record<PageName, string>> = {
   home: '/', episodes: '/episodes/', writing: '/writing/', projects: '/projects/',
-  about: '/about/', subscribe: '/subscribe/', search: '/search/',
+  about: '/about/', subscribe: '/subscribe/', search: '/search/', models: '/models/',
 };
 
 // What a page says it is about: its own lede, as the page shows it. Where a page words its lede
@@ -50,6 +51,8 @@ async function ledeOf(page: Standing): Promise<string> {
       return (await wordsFor(getEntry('subscribe', 'subscribe'), 'subscribe.yaml', 'subscribe')).lede.desktop;
     case 'search':
       return (await wordsFor(getEntry('search', 'search'), 'search.yaml', 'search')).page.lede;
+    case 'models':
+      return catalogueLede();
     case 'missing':
       return (await wordsFor(getEntry('missing', 'missing'), 'missing.yaml', 'missing')).lede;
   }

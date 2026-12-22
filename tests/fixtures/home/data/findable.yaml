@@ -16,6 +16,7 @@ findable:
     episodes: Episodes
     writing: Writing
     projects: Projects
+    models: Ollama Models Catalogue
     about: About
     subscribe: Subscribe
     search: Search
