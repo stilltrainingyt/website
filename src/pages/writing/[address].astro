@@ -10,6 +10,7 @@ import Guide from '../../components/Guide.astro';
 import { articleContent } from '../../components/writing';
 import { finderContent } from '../../components/models';
 import { articleRecord, guideRecord } from '../../components/schema';
+import modelsCss from '../../styles/models.css?raw';
 
 export async function getStaticPaths() {
   const articles = await getCollection('articles');
@@ -20,6 +21,8 @@ const { article } = Astro.props;
 const content = await articleContent(article);
 // Step 24: an article whose file says finder: true is drawn as a guide, with the model finder.
 const finder = article.data.finder ? await finderContent() : undefined;
+// Step 25: an article with the guide's table (.mscroll) carries the stylesheet that folds it.
+const table = !finder && content.html.includes('mscroll');
 const address = `/writing/${article.id}/`;
 const item = {
   title: article.data.searchTitle ?? article.data.title,
@@ -31,4 +34,4 @@ const item = {
 ---
 <Journal page="article" item={item}>{finder
   ? <Guide article={content} finder={finder} />
-  : <Fragment><Article edition="desktop" article={content} /><Article edition="pocket" article={content} /></Fragment>}</Journal>
+  : <Fragment>{table && <style is:inline set:html={modelsCss}></style>}<Article edition="desktop" article={content} /><Article edition="pocket" article={content} /></Fragment>}</Journal>

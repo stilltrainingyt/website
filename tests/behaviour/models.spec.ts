@@ -177,3 +177,33 @@ test('the site’s search finds the guide', async ({ context, page }) => {
   await expect(page.locator('[data-search]')).toHaveAttribute('data-state', 'done');
   await expect(page.locator(`[data-search] [data-items] a[href="${ADDRESS}"]`)).toHaveCount(1);
 });
+
+// Step 25: the guide's five-minute version, an ordinary article with the guide's table.
+const SHORT = '/writing/local-ai-2027-four-numbers-model-fits/';
+for (const view of VIEWS) {
+  test(`${view.name} › the five-minute guide keeps its table and diagrams within the page, turned to from the shelf, and leads to the guide`, async ({ context, page }) => {
+    await serveSite(context);
+    await page.setViewportSize({ width: view.width, height: view.height });
+    const errors = watchErrors(page);
+    await page.goto(`${SITE_ORIGIN}/writing/`);
+    await page.locator(`a[href="${SHORT}"]:visible`).first().click();
+    await page.waitForURL(`${SITE_ORIGIN}${SHORT}`);
+    const table = page.locator('.mscroll');
+    await expect(table).toHaveCount(1);
+    await expect(table.locator('tbody tr')).toHaveCount(6);
+    // Below 900 px the header goes and each row stands as a card.
+    const pocket = view.width < 900;
+    await expect(table.locator('thead')).toHaveCSS('display', pocket ? 'none' : 'table-header-group');
+    await expect(table.locator('tbody tr').first()).toHaveCSS('display', pocket ? 'block' : 'table-row');
+    expect(await page.locator('#article-body .art').evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+    const pictures = page.locator('#article-body figure img');
+    await expect(pictures).toHaveCount(4);
+    for (const picture of await pictures.all()) {
+      await picture.scrollIntoViewIfNeeded();
+      await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    }
+    await page.locator(`#article-body a[href="${ADDRESS}"]`).click();
+    await page.waitForURL(GUIDE);
+    expect(errors).toEqual([]);
+  });
+}
