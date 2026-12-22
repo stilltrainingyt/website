@@ -465,6 +465,22 @@ export const ProjectsWords = z.strictObject({
   }),
 });
 
+// The size study's words, src/data/study.yaml (step 31). Its models are in study.json beside it.
+export const StudyWords = z.strictObject({
+  name: text, eyebrow: text, title: text, lede: says('count'),
+  memory: z.strictObject({ label: text, any: text, sizes: z.array(z.number().positive()).min(1), start: z.number().positive() }),
+  type: z.strictObject({ label: text, all: text }),
+  find: z.strictObject({ label: text, placeholder: text }),
+  hint: text, chart: says('count'), across: text, up: text, line: text,
+  shown: says('shown', 'total'), dot: says('name', 'size', 'score'), gone: text,
+  biggest: text, best: text, size: text, score: text, gap: says('gap'), same: text, none: text,
+  table: z.strictObject({ title: text, model: text, size: text, score: text, kind: text }),
+  facts: z.strictObject({
+    eyebrow: text, title: text, rows: z.array(z.strictObject({ label: text, text })).min(1),
+    laptop: text, code: text, href: web, data: text, dataHref: web,
+  }),
+}).refine((study) => study.memory.sizes.includes(study.memory.start), 'memory: starts at one of its own sizes');
+
 // The about page's words, src/data/about.yaml, under its one key, about:. The colophon draws the
 // design itself (its colours, fonts, keys and grid) and stays in the page's markup.
 const row = z.strictObject({ label: text, text });

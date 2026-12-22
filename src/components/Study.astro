@@ -1,0 +1,58 @@
+---
+// The size study (step 31), drawn once for both editions from the design's own pieces: the
+// playground's plot and handwritten line, the article page's step cards, the finder's controls and
+// folding table (models.css), the colophon's rows. study.js draws the chart and answers the
+// controls; without scripts the page still gives the picks and table for the memory it starts at.
+import modelsCss from '../styles/models.css?raw';
+import LinkRow from './LinkRow.astro';
+import type { StudyContent } from './study';
+
+interface Props { study: StudyContent }
+const { copy, types, lede, chart, best, biggest, gap, ten } = Astro.props.study;
+const { table, facts } = copy;
+const words = { across: copy.across, up: copy.up, line: copy.line, shown: copy.shown, dot: copy.dot, gone: copy.gone, hint: copy.hint, gap: copy.gap, same: copy.same, none: copy.none };
+---
+<style is:inline set:html={modelsCss}></style>
+<div class="stage">
+<section class="leaf gridded" id="study" data-leaf>
+<div class="stack" data-study="/bigger-or-better/models.json" data-words={JSON.stringify(words)}>
+  <p class="eyebrow">{copy.eyebrow}</p>
+  <h2>{copy.title}</h2>
+  <p class="lede">{lede}</p>
+  <div class="mpick">
+    <p class="lab" id="study-memory">{copy.memory.label}</p>
+    <div class="cats" role="group" aria-labelledby="study-memory"><button class="mini" type="button" data-memory="0" aria-pressed="false">{copy.memory.any}</button>{copy.memory.sizes.map((gb) => <button class="mini" type="button" data-memory={gb} aria-pressed={String(gb === copy.memory.start)}>{gb} GB</button>)}</div>
+    <p class="lab" id="study-type">{copy.type.label}</p>
+    <div class="cats" role="group" aria-labelledby="study-type"><button class="mini" type="button" data-type="-1" aria-pressed="true">{copy.type.all}</button>{types.map((type, i) => <button class="mini" type="button" data-type={i} aria-pressed="false">{type}</button>)}</div>
+    <div class="field"><input type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder={copy.find.placeholder} aria-label={copy.find.label} data-find></div>
+  </div>
+  <p class="small" role="status" data-shown>&nbsp;</p>
+  <div class="plot"><canvas role="img" aria-label={chart} style="height:clamp(320px,56vw,460px); touch-action:pan-y" data-chart></canvas></div>
+  <p class="gdsay" data-dot>{copy.hint}</p>
+  <div class="stepcards" data-picks>
+    {[['biggest', copy.biggest, biggest] as const, ['best', copy.best, best] as const].map(([id, label, pick]) => (
+      <div class="stepcard" data-pick={id}><span class="lab">{label}</span><h3 style="overflow-wrap:anywhere" data-name>{pick.name}</h3>
+        <div class="ln"><span>{copy.size}</span><b data-size>{pick.size}</b></div><div class="ln"><span>{copy.score}</span><b data-score>{pick.score}</b></div></div>
+    ))}
+  </div>
+  <p class="lede" role="status" data-gap>{gap}</p>
+  <p class="lab" id="study-ten">{table.title}</p>
+  <div class="mscroll"><table aria-labelledby="study-ten">
+    <thead><tr><th scope="col">{table.model}</th><th scope="col">{table.size}</th><th scope="col">{table.score}</th><th scope="col">{table.kind}</th></tr></thead>
+    <tbody data-ten>{ten.map((m) => <tr><td data-th={table.model} style="overflow-wrap:anywhere">{m.name}</td><td data-th={table.size}>{m.size}</td><td data-th={table.score}>{m.score}</td><td data-th={table.kind}>{m.kind}</td></tr>)}</tbody>
+  </table></div>
+</div>
+</section>
+</div>
+<div class="stage">
+<section class="leaf" id="study-facts" data-leaf>
+<div class="stack">
+  <p class="eyebrow">{facts.eyebrow}</p>
+  <h2>{facts.title}</h2>
+  {(['desktop', 'pocket'] as const).map((edition) => <div class="spec" data-edition={edition}>{facts.rows.map((row) => <div class={edition === 'desktop' ? 'row' : 'srow'}><span class="k">{row.label}</span><span class="v" style={edition === 'desktop' ? 'flex:1 1 260px' : undefined}>{row.text}</span></div>)}</div>)}
+  <div class="row"><a class="mini" href="/laptop/" data-route="laptop">{facts.laptop} &#8594;</a></div>
+  <LinkRow label={facts.code} href={facts.href} />
+  <LinkRow label={facts.data} href={facts.dataHref} />
+</div>
+</section>
+</div>

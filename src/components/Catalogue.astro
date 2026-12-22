@@ -9,11 +9,14 @@
 // nothing moves as the page loads, and are left out only where scripts are off (models.css): a
 // <noscript> would hide them after a page turn too, as router.js parses the page without scripts.
 import modelsCss from '../styles/models.css?raw';
+import { getCollection } from 'astro:content';
 import type { CatalogueContent } from './models';
 
 interface Props { catalogue: CatalogueContent }
 const { copy, families, jobs, lede, checked, guide } = Astro.props.catalogue;
 const words = copy.catalogue;
+// The size study (step 31), where the site has it.
+const [study] = await getCollection('study');
 const fill = (pattern: string, values: Record<string, string | number>) => Object.entries(values).reduce((line, [name, value]) => line.replaceAll(`{${name}}`, String(value)), pattern);
 const sorts = [
   { id: 'place', label: copy.sort.place }, { id: 'name', label: words.name }, { id: 'size', label: copy.sort.size },
@@ -37,7 +40,7 @@ const sorts = [
     <div class="cats" role="group" aria-labelledby="catalogue-sort">{sorts.map((sort) => <button class="mini" type="button" data-order={sort.id} aria-pressed={String(sort.id === 'place')}>{sort.label}</button>)}</div>
     <div class="field"><input id="catalogue-name" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder={copy.find.placeholder} aria-label={copy.find.label} data-find></div>
   </div>
-  <div class="row between"><span class="count" role="status" data-shown></span><div class="row"><a class="mini" href="/laptop/" data-route="laptop">{copy.laptop.link} &#8594;</a>{guide && <a class="mini" href={guide} data-route="article">{words.guide} &#8594;</a>}</div></div>
+  <div class="row between"><span class="count" role="status" data-shown></span><div class="row"><a class="mini" href="/laptop/" data-route="laptop">{copy.laptop.link} &#8594;</a>{study && <a class="mini" href="/bigger-or-better/" data-route="study">{study.data.title} &#8594;</a>}{guide && <a class="mini" href={guide} data-route="article">{words.guide} &#8594;</a>}</div></div>
   <ol class="mlist" data-models>{families.map((family) => (
     <li class="mrow" data-in={family.jobs.map((job) => (job.place ? `${job.id}:${job.place}` : job.id)).join(' ')} data-best={family.best ?? ''}>
       <span class="mplace">{family.best ?? '–'}</span>

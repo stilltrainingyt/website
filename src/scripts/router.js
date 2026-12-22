@@ -52,6 +52,8 @@
   GROUP.project="projects";
   // The laptop check (step 29) lights up Models.
   GROUP.laptop="models";
+  // The size study (step 31) lights up Projects.
+  GROUP.study="projects";
   if("scrollRestoration" in history)history.scrollRestoration="manual";
   function addressOf(route){return route==="home"?"/":"/"+route+"/";}
   function go(route,then){turn(addressOf(route),then,true);}

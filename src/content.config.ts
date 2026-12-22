@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineCollection } from 'astro:content';
 import { file, glob, type Loader, type LoaderContext } from 'astro/loaders';
-import { ROOT, SLATE, AboutWords, Article, Episodes, FindableWords, Home, MissingWords, Models, Project, ProjectsWords, SearchWords, SubscribeWords, Transcript, Upcoming, Video, Writing, addressOf, parseVtt } from './components/content';
+import { ROOT, SLATE, AboutWords, Article, Episodes, FindableWords, Home, MissingWords, Models, Project, ProjectsWords, SearchWords, StudyWords, SubscribeWords, Transcript, Upcoming, Video, Writing, addressOf, parseVtt } from './components/content';
 
 // Astro's loaders log some faults and carry on without the file: one they cannot read or
 // parse, an entry with no id. While a loader loads, each fault it logs stops the build instead.
@@ -128,6 +128,15 @@ const models: Loader = {
   },
 };
 
+// The size study's words (step 31), which only a site with the study needs.
+const study: Loader = {
+  name: 'study-loader',
+  load: async (context) => {
+    if (fs.existsSync(new URL(`./${ROOT}/data/study.yaml`, context.config.root))) await words('study', "the size study's words").load(context);
+    else context.store.clear();
+  },
+};
+
 export const collections = {
   videos: defineCollection({ loader: markdown('videos'), schema: Video }),
   transcripts: defineCollection({ loader: transcripts, schema: Transcript }),
@@ -145,5 +154,6 @@ export const collections = {
   missing: defineCollection({ loader: words('missing', "the torn-out page's words"), schema: MissingWords }),
   search: defineCollection({ loader: words('search', "the search page's words"), schema: SearchWords }),
   models: defineCollection({ loader: models, schema: Models }),
+  study: defineCollection({ loader: study, schema: StudyWords }),
   findable: defineCollection({ loader: words('findable', 'how the site is named for search'), schema: FindableWords }),
 };

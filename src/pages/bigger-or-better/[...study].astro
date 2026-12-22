@@ -1,0 +1,13 @@
+---
+// The size study, /bigger-or-better/ (step 31). A site without src/data/study.yaml, as the design
+// samples are, has no such page.
+import Journal from '../../layouts/Journal.astro';
+import Study from '../../components/Study.astro';
+import { hasStudy, studyContent } from '../../components/study';
+
+export async function getStaticPaths() {
+  return (await hasStudy()) ? [{ params: { study: undefined } }] : [];
+}
+const study = await studyContent();
+---
+<Journal page="study" item={{ title: study.copy.name, summary: study.lede }}><Study study={study} /></Journal>
