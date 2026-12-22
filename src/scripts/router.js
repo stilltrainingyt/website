@@ -50,6 +50,8 @@
   var shownAt=location.pathname, turns=0, slow=0, turning=document.getElementById("turning");
   // A project's own page (step 19) lights up Projects.
   GROUP.project="projects";
+  // The laptop check (step 29) lights up Models.
+  GROUP.laptop="models";
   if("scrollRestoration" in history)history.scrollRestoration="manual";
   function addressOf(route){return route==="home"?"/":"/"+route+"/";}
   function go(route,then){turn(addressOf(route),then,true);}

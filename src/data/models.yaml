@@ -61,6 +61,31 @@ models:
     rank: "No. {place} {job}"
     unranked: Not ranked
     guide: Read how they were ranked
+  # The laptop check (step 29), /laptop/, and a page to share for each of its sizes, such as
+  # /laptop/16-gb/. Its counts and picks are worked out from the ranked models below, by the
+  # finder's rule: a model fits when its download plus 20% is within the memory.
+  laptop:
+    sizes: [4, 6, 8, 10, 12, 16, 20, 24, 32, 48, 64, 96, 128]
+    eyebrow: Laptop check
+    title: Can my laptop run it?
+    lede: Enter your memory to see which local AI models your computer can run, and the best one for each job.
+    field: Your memory in GB
+    placeholder: for example 16
+    check: Check my laptop
+    rounded: A size between two of these counts as the smaller one.
+    pick: Or pick your memory
+    size: "{memory} GB · {count}"
+    result:
+      name: "{count} Local AI Models That Run on {memory} GB"
+      title: "Your {memory} GB machine runs {count} models"
+      lede: "Of the {total} ranked model families in the catalogue, this many fit in {memory} GB with room for a conversation. Another {tight} fit only for short chats."
+      best: The best one for each job
+      share: Share this result
+      shared: Link copied. Paste it anywhere.
+      unshared: "Copy this link: {link}"
+      again: Try another size
+      all: Browse all the models
+    link: Can my laptop run it?
   others:
     open: "The other {count} families in the library"
     lede: These also run locally but are not ranked. Add a size to the name before you install one, for example gemma2:9b.

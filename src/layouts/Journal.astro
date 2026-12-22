@@ -23,6 +23,7 @@ import archiveJs from '../scripts/archive.js?url';
 import searchJs from '../scripts/search.js?url';
 import playerJs from '../scripts/player.js?url';
 import modelsJs from '../scripts/models.js?url';
+import toolsJs from '../scripts/tools.js?url';
 import Frame from '../components/Frame.astro';
 import Tabs from '../components/Tabs.astro';
 import Dock from '../components/Dock.astro';
@@ -47,9 +48,9 @@ import { checkContent } from '../components/checks';
 interface Props { page: PageName; item?: { title: string; summary: string; schema?: Record_ }; schema?: Record_; trouble?: 'server' | 'removed' }
 const { page, item, schema, trouble } = Astro.props;
 const current = routeOf(page);
-// A project's own page (step 19) is named as an item is, but the search box offers only videos
-// and articles, so it is not indexed.
-const indexed = item && page !== 'project' ? { 'data-pagefind-body': true, 'data-pagefind-meta': `title:${item.title}` } : {};
+// A project's own page (step 19) and the laptop check (step 29) are named as an item is, but the
+// search box offers only videos and articles, so they are not indexed.
+const indexed = item && page !== 'project' && page !== 'laptop' ? { 'data-pagefind-body': true, 'data-pagefind-meta': `title:${item.title}` } : {};
 
 // No page is built until the content files agree with one another.
 await checkContent();
@@ -120,5 +121,6 @@ const record = item?.schema ?? schema;
 <script is:inline src={searchJs}></script>
 <script is:inline src={playerJs}></script>
 <script is:inline src={modelsJs}></script>
+<script is:inline src={toolsJs}></script>
 </body>
 </html>

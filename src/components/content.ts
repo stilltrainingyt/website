@@ -408,6 +408,17 @@ export const Models = z.strictObject({
     count: says('shown', 'total'), counted: says('shown', 'total', 'memory'),
     hint: text, none: text, rank: says('place', 'job'), unranked: text, guide: text,
   }),
+  // The laptop check (step 29), /laptop/ and one page for each of its sizes.
+  laptop: z.strictObject({
+    sizes: z.array(z.number().int().positive()).min(1),
+    eyebrow: text, title: text, lede: text, field: text, placeholder: text, check: text, rounded: text, pick: text,
+    size: says('memory', 'count'),
+    result: z.strictObject({
+      name: says('memory', 'count'), title: says('memory', 'count'), lede: says('memory', 'total', 'tight'),
+      best: text, share: text, shared: text, unshared: says('link'), again: text, all: text,
+    }),
+    link: text,
+  }),
   others: z.strictObject({ open: says('count'), lede: text, pulls: says('pulls') }),
   groups: z.array(Named.extend({
     models: z.array(z.strictObject({ names: z.array(text).min(1), about: text, tags: z.array(modelTag).min(1) })).min(1),

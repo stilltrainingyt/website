@@ -91,3 +91,36 @@ export async function catalogueContent() {
 
 export type CatalogueContent = Awaited<ReturnType<typeof catalogueContent>>;
 export const catalogueLede = async (): Promise<string> => (await catalogueContent()).lede;
+
+// The laptop check (step 29), /laptop/: for each of its sizes, how many ranked families fit, how
+// many are tight, and the best-placed model of each job that fits, at its largest size that does.
+// A model fits by the finder's rule: its download plus a fifth is within the memory.
+export const fits = (gb: number, memory: number): boolean => gb * 1.2 <= memory;
+export const laptopAddress = (memory: number): string => `/laptop/${memory}-gb/`;
+
+export async function laptopContent() {
+  const { copy, groups } = await finderContent();
+  const { families } = await catalogueContent();
+  const ranked = families.filter((family) => family.tags.length > 0);
+  const fill = (line: string, values: Record<string, string | number>) => Object.entries(values).reduce((said, [name, value]) => said.replaceAll(`{${name}}`, String(value)), line);
+  const sizes = copy.laptop.sizes.map((memory) => {
+    const count = ranked.filter((family) => family.tags.some((tag) => fits(tag.gb, memory))).length;
+    const tight = ranked.filter((family) => family.tags.some((tag) => tag.gb <= memory)).length - count;
+    const values = { memory, count, tight, total: ranked.length };
+    return {
+      memory, count, href: laptopAddress(memory),
+      label: fill(copy.laptop.size, values),
+      name: fill(copy.laptop.result.name, values),
+      title: fill(copy.laptop.result.title, values),
+      lede: fill(copy.laptop.result.lede, values),
+      picks: groups.flatMap((group) => {
+        const model = group.models.find((m) => m.tags.some((tag) => fits(tag.gb, memory)));
+        if (!model) return [];
+        const tag = model.tags.filter((t) => fits(t.gb, memory)).reduce((most, t) => (t.gb > most.gb ? t : most));
+        return [{ job: group.label, place: model.place, name: tag.tag.split(':')[0], about: model.about, tag }];
+      }),
+    };
+  });
+  return { copy, sizes };
+}
+export type LaptopContent = Awaited<ReturnType<typeof laptopContent>>;
