@@ -1,9 +1,10 @@
 /* The desktop edition's scripts from design-reference/desktop.html, in the design's order,
    run only from 900 px wide. They differ from the design only as tests/visual/port.ts lists:
-   the allowed changes (among them the speed change: each leaf's --c written onto the parts
-   that read it), the paper choice saved in pocket's format, each page's parts found again in
-   every page a turn places (router.js), and the slip's email form handling left out, the
-   form being gone (step 10). */
+   the allowed changes (among them the speed changes: each leaf's --c written onto the parts
+   that read it, and layers for the binding and the progress bar while the page scrolls), the
+   paper choice saved in pocket's format, each page's parts found again in every page a turn
+   places (router.js), and the slip's email form handling left out, the form being gone
+   (step 10). */
 if(window.matchMedia("(min-width:900px)").matches){
 (function(){
   "use strict";
@@ -447,6 +448,13 @@ if(window.matchMedia("(min-width:900px)").matches){
   }
   window.addEventListener("st:placed",function(e){var d=e.detail.querySelector("#deck"); if(d){deck=d; cover=e.detail.querySelector("#cover"); echo=e.detail.querySelector("#echoWrap");}});
   function ask(){ if(!queued){queued=true;requestAnimationFrame(run);} }
+  /* speed (allowed change 4): while the page scrolls, the binding and the progress bar have layers of their own */
+  var layered=[bind,frame.querySelector(".prog")], lastY=window.scrollY;
+  function layers(on){layered.forEach(function(el){el.style.willChange=on?"transform":"";});}
+  if("onscrollend" in window){
+    window.addEventListener("scroll",function(){if(window.scrollY!==lastY){lastY=window.scrollY;layers(true);}},{passive:true});
+    window.addEventListener("scrollend",function(){layers(false);});
+  }
   window.addEventListener("scroll",ask,{passive:true});
   window.addEventListener("resize",ask,{passive:true});
   run();

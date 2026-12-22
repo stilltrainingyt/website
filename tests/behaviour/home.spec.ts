@@ -379,3 +379,21 @@ test.describe('the live home page', () => {
     expect(errors).toEqual([]);
   });
 });
+
+// Step 27: the desktop's binding and progress bar have layers of their own only while the page scrolls.
+test('desktop-1440 › the scrolling parts have layers while the page scrolls and none at rest', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await serveFixtures(context);
+  const page = await context.newPage();
+  await page.goto(urlFor('fixture', VIEWS[2], 'home'));
+  const layers = () => page.evaluate(() => ['.bind', '.frame .prog'].map((s) => getComputedStyle(document.querySelector(s)!).willChange));
+  expect(await layers()).toEqual(['auto', 'auto']);
+  const during = await page.evaluate(() => new Promise<string[]>((done) => {
+    addEventListener('scroll', () => done(['.bind', '.frame .prog'].map((s) => getComputedStyle(document.querySelector(s)!).willChange)), { once: true });
+    scrollTo({ top: 1500, behavior: 'smooth' });
+  }));
+  expect(during).toEqual(['transform', 'transform']);
+  await expect.poll(layers).toEqual(['auto', 'auto']);
+  expect(await page.evaluate(() => scrollY)).toBe(1500);
+  await context.close();
+});

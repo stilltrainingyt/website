@@ -198,6 +198,26 @@ const putC = (edition: Edition) => '  /* speed (allowed change 4): a leaf\'s --c
   + '  }\n';
 const SPEED_WHY = 'allowed change 4: each leaf\'s --c goes onto the parts that read it, so a scroll restyles only them';
 
+// The binding and the reading-progress bar move on every frame of a scroll, and had no layers of
+// their own, so each move painted far more than the part; the graphics chip could not keep up,
+// and the leaves, moved by the same script, fell behind the page: the jitter. They now have layers
+// while the page scrolls and give them up when it stops, because a layer left on draws the rings'
+// edges a little differently at rest, which the screenshots showed. A browser without scrollend
+// keeps the design's way. Measured on the home page, desktop 1440 px, in a window on this laptop's
+// Intel UHD graphics (165 Hz). At 4x CPU slowdown, two runs each: the script's movements reaching
+// the screen rose from 12 to 19-20 a second, and the slowest 5% of frames fell from 103 to 61-67 ms.
+// At 1x, four runs each: from 14-17 to 50-59 a second, and from 61-85 to 30 ms. Pocket has
+// none: it kept up already (124-136 a second), and layers saved it nothing.
+const SCROLL_LISTENERS = '  window.addEventListener("scroll",ask,{passive:true});\n  window.addEventListener("resize",ask,{passive:true});\n  run();\n';
+const LAYERS = `  /* speed (allowed change 4): while the page scrolls, the binding and the progress bar have layers of their own */
+  var layered=[bind,frame.querySelector(".prog")], lastY=window.scrollY;
+  function layers(on){layered.forEach(function(el){el.style.willChange=on?"transform":"";});}
+  if("onscrollend" in window){
+    window.addEventListener("scroll",function(){if(window.scrollY!==lastY){lastY=window.scrollY;layers(true);}},{passive:true});
+    window.addEventListener("scrollend",function(){layers(false);});
+  }
+`;
+
 // Step 14: the line the turned card's focus follows on pocket, and the lines that move it.
 const FOCUS_AT_HALF_TURN = (indent: string) => `${indent}var face=f?back:front, t=face.querySelector("[data-flip]");\n`
   + `${indent}if(t)face.addEventListener("transitionend",function shown(ev){if(ev.target!==face||ev.propertyName!=="visibility")return; face.removeEventListener("transitionend",shown); if(card.classList.contains("flipped")===f)t.focus({preventScroll:true});});\n`;
@@ -302,6 +322,7 @@ export const SCRIPT_CHANGES: Change[] = [
   ].map(([from, to]): Change => ({ script: 'pocket', from, to, times: 1, why: 'the home page\'s parts are found in each page that has them (step 5, as decided for pages in step 4)' })),
   { script: 'desktop', from: RUN, to: `${putC('desktop')}${RUN}`, times: 1, why: SPEED_WHY },
   { script: 'desktop', from: 'el.style.setProperty("--c",c.toFixed(3));', to: 'putC(el,c.toFixed(3));', times: 1, why: SPEED_WHY },
+  { script: 'desktop', from: SCROLL_LISTENERS, to: LAYERS + SCROLL_LISTENERS, times: 1, why: 'allowed change 4: the binding and the progress bar have layers of their own while the page scrolls, so moving them paints only them' },
   { script: 'pocket', from: RUN, to: `${putC('pocket')}${RUN}`, times: 1, why: SPEED_WHY },
   { script: 'pocket', from: 'el.style.setProperty("--c",(c<-1?-1:c>1?1:c).toFixed(3));', to: 'putC(el,(c<-1?-1:c>1?1:c).toFixed(3));', times: 1, why: SPEED_WHY },
   { script: 'router', from: REDUCE, to: 'var reduce=false;', times: 1, why: 'allowed change 1: reduce is always off' },

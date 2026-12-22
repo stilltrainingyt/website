@@ -453,3 +453,13 @@ You approved the three new screens as drawn on 2026-11-11: the episode page's no
 | The number keys still turn to the design's six pages, so 5 is About and 6 is Subscribe, and Models has no key | They are in the design's script, which changes only when you say | Ask for a key |
 | The page is made of the finder's own parts and script. The script now places only the rows on show: a press took up to 328 ms at 4x with 262 rows, and at most 104 ms after, over three runs | The speed budgets | — |
 | The whole suite on 2026-12-22: `test:site` and `test:behaviour` in one run, 342 passed and 30 skipped (pages no sample draws). `test:site-speed` passed. The catalogue at 4x: largest paint 824 ms, layout shift 0.009, a press or key within 96 ms | — | — |
+
+## Step 27, smoother scrolling
+
+| Assumption | Why | To overrule |
+| --- | --- | --- |
+| On the desktop, the binding and the reading-progress bar have layers of their own while the page scrolls, and give them up when it stops. The motion itself is the design's, unchanged | "Scroll animation is very laggy" (your request). At 1x the leaves moved 14-17 times a second under a page scrolling faster; now 50-59. Figures in `tests/visual/port.ts` | Remove the change listed there |
+| The layers are not left on | Left on, 24 desktop screenshots failed: the rings' edges are drawn a little differently | — |
+| A browser without the `scrollend` event keeps the scrolling it had | It could not tell when to give the layers up | — |
+| Phones are unchanged | Layers saved nothing there: 124-136 movements a second with and without | — |
+| `test:site` and `test:behaviour` on 2026-12-22 in one run: 343 passed, 30 skipped (pages no sample draws). `test:site-speed` at 4x missed in 3 of 4 runs with this step and in 2 of 3 on `main`, the last three pairs alternated. Desktop long tasks while scrolling: 1, 3, 2 and 0 against 3, 0 and 1. Desktop page turn: 200, 162, 347 and 138 ms against 208, 185 and 142 | The laptop's timing varies from run to run, with and without the change | Measure again on a quiet machine |
