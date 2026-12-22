@@ -1,0 +1,52 @@
+/* The model finder and the guide that carries it (step 24), new pieces drawn from the design's
+   tokens: the list follows the design's log table (its inked edge, ruled rows and darker second
+   rows) and each tag follows its chapter buttons. Folded into one column below 900 px, where the
+   pocket edition begins. This travels inside the page that shows it. */
+/* The title is an h1 here: the inked line each edition draws under its h2, under it too. */
+.leaf h1::after{content:''; display:block; height:6px; width:min(180px,40%); margin-top:var(--space-16px); background:var(--accent); transform-origin:0 50%; scale:var(--p,1) 1}
+.mpick{display:flex; flex-direction:column; gap:var(--space-12px)}
+.mpick .cats{padding:var(--space-4px) var(--space-8px) var(--space-10px) var(--space-0px)}
+.mpick .mini{flex:0 0 auto}
+.mpick .cats ~ .lab{margin-top:var(--space-10px)}
+.mlist{list-style:none; margin:0; padding:0; border:3px solid var(--ink); background:var(--leaf)}
+.mlist:not(:has(.mrow:not([hidden]))){display:none}
+.mrow{display:grid; grid-template-columns:auto minmax(0,1fr); gap:var(--space-10px) var(--space-14px); padding:var(--space-16px); border-top:1px solid var(--rule)}
+.mrow.alt{background:var(--well)}
+.mplace{font-family:var(--display); font-weight:700; font-size:var(--font-size-28px); line-height:1; color:var(--accent-text); font-variant-numeric:tabular-nums}
+.mwho{display:flex; flex-direction:column; gap:var(--space-4px); min-width:0}
+.mwho h3{overflow-wrap:anywhere}
+.mwho a{color:var(--ink)}
+.mwho a:focus-visible{outline:4px solid var(--accent-text); outline-offset:4px}
+.mwho p:last-child{font-size:var(--font-size-15_5px); color:var(--ink-2)}
+.mtags{grid-column:1 / -1; display:flex; flex-direction:column; gap:var(--space-8px); min-width:0}
+.mtag{appearance:none; display:flex; flex-direction:column; gap:var(--space-2px); min-height:48px; padding:var(--space-8px) var(--space-12px); text-align:left; cursor:pointer;
+  border:3px solid var(--ink); background:var(--leaf); color:var(--ink); font-family:var(--mono); font-size:var(--font-size-12_5px); box-shadow:4px 4px 0 var(--cast-hard)}
+.mtag b{font-size:var(--font-size-14px); overflow-wrap:anywhere}
+.mtag span{color:var(--ink-2)}
+.mtag:active{transform:translate(3px,3px)}
+.mtag:focus-visible{outline:4px solid var(--accent-text); outline-offset:4px}
+.mtag[data-fit="fits"]{background:var(--accent-wash)}
+.mtag[data-fit]::after{content:attr(data-says); color:var(--accent-text); font-weight:600}
+.mtag[data-fit="big"]{opacity:.4; box-shadow:none}
+.mrest{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr)); gap:var(--space-10px) var(--space-24px)}
+.mrest li{display:flex; flex-direction:column; min-width:0; padding-bottom:var(--space-8px); border-bottom:1px solid var(--rule); font-family:var(--mono); font-size:var(--font-size-12_5px); color:var(--ink-2)}
+.mrest b{color:var(--ink); font-size:var(--font-size-14px)}
+.msaid{position:sticky; bottom:var(--space-24px); align-self:flex-start; max-width:100%; padding:var(--space-10px) var(--space-14px); border:3px solid var(--ink); background:var(--inverse); color:var(--ink-inv); font-family:var(--mono); font-size:var(--font-size-13px); overflow-wrap:anywhere; -webkit-user-select:all; user-select:all}
+.mscroll{border:3px solid var(--ink); background:var(--leaf)}
+.mscroll:focus-visible{outline:4px solid var(--accent-text); outline-offset:4px}
+.leaf[id^="job-"]{scroll-margin-top:var(--space-24px)}
+@media (min-width:900px){
+  .mpick .cats{flex-wrap:wrap}
+  .mrow{grid-template-columns:44px minmax(0,1fr) minmax(0,310px); align-items:start}
+  .mtags{grid-column:auto}
+}
+@media not all and (min-width:900px){
+  .leaf h1::after{width:96px; margin-top:var(--space-14px)}
+  .mscroll table,.mscroll tbody,.mscroll tr,.mscroll td{display:block; min-width:0}
+  .mscroll thead{display:none}
+  .mscroll tr{padding:var(--space-14px); border-top:1px solid var(--rule)}
+  .mscroll tr:nth-child(even){background:var(--well)}
+  .mscroll td{padding:var(--space-4px) 0; font-size:var(--font-size-15_5px); overflow-wrap:anywhere}
+  .mscroll td::before{content:attr(data-th); display:block; font-family:var(--mono); font-size:var(--font-size-11px); letter-spacing:.18em; text-transform:uppercase; color:var(--ink-3)}
+  .leaf .count{font-family:var(--mono); font-size:var(--font-size-12_5px); color:var(--ink-2)}
+}

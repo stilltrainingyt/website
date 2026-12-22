@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineCollection } from 'astro:content';
 import { file, glob, type Loader, type LoaderContext } from 'astro/loaders';
-import { ROOT, SLATE, AboutWords, Article, Episodes, FindableWords, Home, MissingWords, Project, ProjectsWords, SearchWords, SubscribeWords, Transcript, Upcoming, Video, Writing, addressOf, parseVtt } from './components/content';
+import { ROOT, SLATE, AboutWords, Article, Episodes, FindableWords, Home, MissingWords, Models, Project, ProjectsWords, SearchWords, SubscribeWords, Transcript, Upcoming, Video, Writing, addressOf, parseVtt } from './components/content';
 
 // Astro's loaders log some faults and carry on without the file: one they cannot read or
 // parse, an entry with no id. While a loader loads, each fault it logs stops the build instead.
@@ -119,6 +119,15 @@ function words(key: string, what: string): Loader {
   };
 }
 
+// The model finder's file (step 24), which only a site with an article showing it needs.
+const models: Loader = {
+  name: 'models-loader',
+  load: async (context) => {
+    if (fs.existsSync(new URL(`./${ROOT}/data/models.yaml`, context.config.root))) await words('models', 'the model finder').load(context);
+    else context.store.clear();
+  },
+};
+
 export const collections = {
   videos: defineCollection({ loader: markdown('videos'), schema: Video }),
   transcripts: defineCollection({ loader: transcripts, schema: Transcript }),
@@ -135,5 +144,6 @@ export const collections = {
   subscribe: defineCollection({ loader: words('subscribe', "the subscribe page's words"), schema: SubscribeWords }),
   missing: defineCollection({ loader: words('missing', "the torn-out page's words"), schema: MissingWords }),
   search: defineCollection({ loader: words('search', "the search page's words"), schema: SearchWords }),
+  models: defineCollection({ loader: models, schema: Models }),
   findable: defineCollection({ loader: words('findable', 'how the site is named for search'), schema: FindableWords }),
 };

@@ -12,6 +12,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { isoDuration, site } from './content';
 import { thumbnail } from './episode';
+import type { FinderContent } from './models';
 
 export type Record_ = Record<string, unknown>;
 
@@ -64,6 +65,42 @@ export function articleRecord(article: CollectionEntry<'articles'>['data'], href
     author: person(origin),
     license: licence,
     inLanguage: 'en',
+  };
+}
+
+// A guide (step 24): the article's own record, and beside it the questions the page answers and
+// its first pick for each job, all read off the page: the questions are the headings under
+// "Frequently asked questions" with the paragraph below each, and the picks are the finder's.
+const plain = (html: string): string => html.replace(/<[^>]+>/g, '').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&amp;', '&').trim();
+export function questionsOf(html: string): { question: string; answer: string }[] {
+  const part = /<h2 id="frequently-asked-questions">[\s\S]*?(?=<h2|$)/.exec(html)?.[0] ?? '';
+  return [...part.matchAll(/<h3[^>]*>([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/g)].map((m) => ({ question: plain(m[1]), answer: plain(m[2]) }));
+}
+export function guideRecord(article: CollectionEntry<'articles'>['data'], href: string, licence: string, origin: URL, html: string, finder: FinderContent): Record_ {
+  const { '@context': context, ...record } = articleRecord(article, href, licence, origin);
+  const page = at(href, origin);
+  const questions = questionsOf(html);
+  return {
+    '@context': context,
+    '@graph': [
+      record,
+      ...(questions.length > 0 ? [{
+        '@type': 'FAQPage',
+        '@id': `${page}#frequently-asked-questions`,
+        mainEntity: questions.map(({ question, answer }) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })),
+      }] : []),
+      {
+        '@type': 'ItemList',
+        '@id': `${page}#finder`,
+        name: finder.copy.title,
+        itemListElement: finder.groups.map((group, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: `${group.label}: ${group.models[0].names.join(', ')}`,
+          url: `${page}#${group.chapter}`,
+        })),
+      },
+    ],
   };
 }
 

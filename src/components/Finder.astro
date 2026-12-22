@@ -1,0 +1,57 @@
+---
+// The model finder (step 24, the new element you asked for): every ranked model of
+// src/data/models.yaml in one list, with rows of the design's small buttons to choose a memory, a
+// job and an order, and the search field to find one by name. Every model is written into the
+// page, so search engines and visitors without scripts read them all; src/scripts/models.js
+// shows the ones asked for. The list is new, drawn in models.css from the design's tokens after
+// its log table and chapter buttons; everything else is the design's own classes.
+//
+// Unlike the site's other pieces it is drawn once for both editions, not once in each: it is
+// long, and models.css folds its rows on a narrow screen.
+import type { FinderContent } from './models';
+
+interface Props { finder: FinderContent }
+const { copy, groups, rest, total, checked } = Astro.props.finder;
+const fill = (pattern: string, values: Record<string, string | number>) => Object.entries(values).reduce((line, [name, value]) => line.replaceAll(`{${name}}`, String(value)), pattern);
+const sorts = (['place', 'size', 'window', 'score'] as const).map((id) => ({ id, label: copy.sort[id] }));
+---
+<div class="stage">
+<section class="leaf gridded" id="finder" data-leaf>
+<div class="stack" data-finder data-count={copy.count} data-counted={copy.counted} data-copied={copy.copied} data-uncopied={copy.uncopied} data-fits={copy.fits} data-tight={copy.tight}>
+  <p class="eyebrow">{copy.eyebrow}</p>
+  <h2>{copy.title}</h2>
+  <p class="lede">{copy.lede}</p>
+  <div class="mpick" hidden data-controls>
+    <p class="lab" id="finder-memory">{copy.memory.label}</p>
+    <div class="cats" role="group" aria-labelledby="finder-memory"><button class="mini" type="button" data-memory="0" aria-pressed="true">{copy.memory.any}</button>{copy.memory.sizes.map((size) => <button class="mini" type="button" data-memory={size} aria-pressed="false">{size} GB</button>)}</div>
+    <p class="small">{copy.hint}</p>
+    <p class="lab" id="finder-job">{copy.job.label}</p>
+    <div class="cats" role="group" aria-labelledby="finder-job"><button class="mini" type="button" data-job="all" aria-pressed="false">{copy.job.all}</button>{groups.map((group, i) => <button class="mini" type="button" data-job={group.id} aria-pressed={String(i === 0)}>{group.label}</button>)}</div>
+    <p class="lab" id="finder-sort">{copy.sort.label}</p>
+    <div class="cats" role="group" aria-labelledby="finder-sort">{sorts.map((sort) => <button class="mini" type="button" data-order={sort.id} aria-pressed={String(sort.id === 'place')}>{sort.label}</button>)}</div>
+    <div class="field"><label class="skip" for="finder-name">{copy.find.label}</label><input id="finder-name" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder={copy.find.placeholder} aria-label={copy.find.label} data-find></div>
+  </div>
+  <div class="row between"><span class="count" role="status" data-shown></span><a class="mini" href={`#${groups[0].chapter}`} data-chapter hidden>{copy.chapter} &#8595;</a></div>
+  <ol class="mlist" data-models>{groups.flatMap((group) => group.models.map((model) => (
+    <li class="mrow" data-in={group.id} data-place={model.place}>
+      <span class="mplace">{model.place}</span>
+      <div class="mwho"><p class="small">{group.label}</p><h3>{model.names.map((name, i) => <Fragment>{i > 0 && ' · '}<a href={`https://ollama.com/library/${name}`} target="_blank" rel="noopener">{name}</a></Fragment>)}</h3><p>{model.about}</p></div>
+      <div class="mtags">{model.tags.map((tag) => <button class="mtag" type="button" data-gb={tag.gb} data-k={tag.k} data-score={tag.score} data-copy={tag.command}><b>{tag.tag}</b><span>{tag.size} · {fill(copy.window, { window: tag.window })}{tag.score && ` · ${fill(copy.score, { score: tag.score })}`}</span></button>)}</div>
+    </li>
+  )))}</ol>
+  <p class="hand" data-none hidden>{copy.none}</p>
+  <button class="btn ghost" type="button" data-more hidden><span class="lbl">{copy.more}</span><span class="arrow">&#8595;</span></button>
+  <p class="small">{copy.key}</p>
+  <p class="small">{fill(copy.source, { date: checked })}</p>
+  <details>
+    <summary class="btn ghost"><span class="lbl">{fill(copy.others.open, { count: rest.length })}</span><span class="arrow">&#8595;</span></summary>
+    <div class="stack">
+      <span aria-hidden="true"></span>
+      <p>{copy.others.lede}</p>
+      <ul class="mrest">{rest.map((family) => <li><b>{family.name}</b><span>{[family.sizes, family.can, fill(copy.others.pulls, { pulls: family.pulls })].filter(Boolean).join(' · ')}</span></li>)}</ul>
+    </div>
+  </details>
+  <p class="msaid" role="status" data-said hidden></p>
+</div>
+</section>
+</div>
