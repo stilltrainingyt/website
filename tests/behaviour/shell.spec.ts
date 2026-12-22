@@ -44,7 +44,7 @@ for (const view of VIEWS) {
         for (const nav of navs) {
           expect(await page.locator(`${nav} [aria-current="true"]`).evaluateAll((els) => els.map((e) => e.getAttribute('data-route'))), `${name}: ${nav}`)
             .toEqual(entryOf(name) ? [entryOf(name)] : []);
-          expect(await page.locator(`${nav} [data-route]`).count()).toBe(6);
+          expect(await page.locator(`${nav} [data-route]`).count(), 'the design\'s six entries and Models (step 26)').toBe(7);
         }
         for (const part of PARTS[other]) expect(await page.locator(part).count(), `${name}: ${other}'s ${part}`).toBe(0);
         for (const part of PARTS[edition]) {

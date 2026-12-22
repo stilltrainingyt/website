@@ -79,8 +79,8 @@ for (const view of VIEWS) {
         // screenshots run beside it.
         test.setTimeout(120_000);
         const edition = editionOf(view);
-        await standIn(context, `/${FROM}/`, designPage(edition, FROM));
-        await standIn(context, `/${TO}/`, designPage(edition, TO));
+        await standIn(context, `/${FROM}/`, designPage(edition, FROM), true);
+        await standIn(context, `/${TO}/`, designPage(edition, TO), true);
         await page.clock.install();
 
         const site = await capture(page, urlFor('site', view, FROM), view);

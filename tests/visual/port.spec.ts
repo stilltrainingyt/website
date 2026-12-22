@@ -105,7 +105,7 @@ test.describe('as built', () => {
     for (const s of scripts) expect(builtFile(s).equals(Buffer.from(src(`scripts/${path.posix.basename(s).split('.')[0]}.js`)))).toBe(true);
 
     // The small files ride inside the page, unchanged.
-    for (const inline of ['styles/wrapper.css', 'styles/edition.css', 'styles/player.css', 'styles/turning.css', 'scripts/edition.js']) expect(page).toContain(src(inline));
+    for (const inline of ['styles/wrapper.css', 'styles/edition.css', 'styles/player.css', 'styles/turning.css', 'styles/dock.css', 'scripts/edition.js']) expect(page).toContain(src(inline));
   });
 
   test('every page links the same files', () => {
@@ -117,7 +117,8 @@ test.describe('as built', () => {
     const removed = JSON.parse(fs.readFileSync(path.join('src', 'data', 'removed.json'), 'utf8')).removed.length;
     // And one per project whose file has a page: (step 19).
     const projectPages = fs.readdirSync(path.join('src', 'content', 'projects')).filter((f) => f.endsWith('.md') && /^page:/m.test(fs.readFileSync(path.join('src', 'content', 'projects', f), 'utf8'))).length;
-    expect(pages.length).toBe(9 + published('videos') + published('articles') + projectPages + removed);
+    // And the models catalogue (step 26).
+    expect(pages.length).toBe(10 + published('videos') + published('articles') + projectPages + removed);
     for (const p of pages) expect(assets(p), p).toBe(assets(path.join(SITE_DIR, 'index.html')));
   });
 });

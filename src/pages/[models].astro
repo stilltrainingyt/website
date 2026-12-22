@@ -1,0 +1,14 @@
+---
+// The models catalogue, /models/ (step 26): every family Ollama can run locally, from
+// src/data/models.yaml. A site without that file, as the design samples are, has no such page.
+import Journal from '../layouts/Journal.astro';
+import Catalogue from '../components/Catalogue.astro';
+import { catalogueContent, hasCatalogue } from '../components/models';
+
+export async function getStaticPaths() {
+  return (await hasCatalogue()) ? [{ params: { models: 'models' } }] : [];
+}
+
+const catalogue = await catalogueContent();
+---
+<Journal page="models"><Catalogue catalogue={catalogue} /></Journal>

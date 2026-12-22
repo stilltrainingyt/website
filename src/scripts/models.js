@@ -5,10 +5,14 @@
    too big, and a model with no other tag is hidden. A job ([data-job]) keeps one group, and a name
    ([data-find]) looks through every group. The order ([data-order]) reads the tags that are left.
    A tag's button copies its command. Set up at load and in each page a turn places ("st:placed",
-   router.js), as the archives are. */
+   router.js), as the archives are.
+
+   The models catalogue (step 26, Catalogue.astro) is the same list by family: a row there is in
+   several jobs, each with its place ("chat:1 agents:3", or "chat" when it is not ranked), shows
+   its place in the job asked for (data-best holds its best one), and can be ordered by name. */
 (function(){
   "use strict";
-  var FIRST=20;
+  var FIRST=20, names=window.Intl&&Intl.Collator?new Intl.Collator("en",{numeric:true}).compare:function(a,b){return a<b?-1:a>b?1:0;};
   function finderParts(scope){
     Array.prototype.forEach.call(scope.querySelectorAll("[data-finder]"),function(box){
       var one=function(s){return box.querySelector(s);}, all=function(s,from){return Array.prototype.slice.call((from||box).querySelectorAll(s));};
@@ -16,7 +20,9 @@
       var none=one("[data-none]"), more=one("[data-more]"), said=one("[data-said]"), says=function(n){return box.getAttribute("data-"+n);};
       var memory=0, job=one('button[data-job][aria-pressed="true"]').getAttribute("data-job"), order="place", limit=FIRST;
       var rows=all(".mrow").map(function(el,at){
-        return {el:el, at:at, job:el.getAttribute("data-in"), hidden:false,
+        var jobs={};
+        el.getAttribute("data-in").split(" ").forEach(function(j){var p=j.split(":"); jobs[p[0]]=+p[1]||Infinity;});
+        return {el:el, at:at, jobs:jobs, best:el.getAttribute("data-best"), name:el.querySelector("h3").textContent, spot:el.querySelector(".mplace"),
           text:el.querySelector("h3").textContent.toLowerCase()+" "+all(".mtag b",el).map(function(b){return b.textContent;}).join(" ").toLowerCase(),
           tags:all(".mtag",el).map(function(t){return {el:t, gb:+t.getAttribute("data-gb"), k:+t.getAttribute("data-k"), score:+t.getAttribute("data-score")||0};})};
       });
@@ -26,19 +32,27 @@
         return Math[least?"min":"max"].apply(null,values);
       }
       var ORDERS={
-        place:function(){return 0;},
+        place:function(a,b){return find.value.trim()||job==="all"?0:a.jobs[job]-b.jobs[job];},
+        name:function(a,b){return names(a.name,b.name);},
         size:function(a,b){return best(a,"gb",true)-best(b,"gb",true);},
         window:function(a,b){return best(b,"k")-best(a,"k");},
         score:function(a,b){return best(b,"score")-best(a,"score");}
       };
       function draw(){
         var name=find.value.trim().toLowerCase();
-        var asked=rows.filter(function(r){return name?r.text.indexOf(name)>=0:job==="all"||r.job===job;});
+        var asked=rows.filter(function(r){return name?r.text.indexOf(name)>=0:job==="all"||!!r.jobs[job];});
         var kept=asked.filter(function(r){return !memory||r.tags.some(function(t){return fit(t)!=="big";});});
         kept.sort(function(a,b){return ORDERS[order](a,b)||a.at-b.at;});
-        rows.forEach(function(r){r.el.hidden=true;});
-        kept.forEach(function(r,i){
-          r.el.hidden=i>=limit; r.el.classList.toggle("alt",i%2===1); list.appendChild(r.el);
+        // Only the rows on show are placed and marked, at the head of the list, so a press costs
+        // the same however long the list is.
+        var showing=kept.slice(0,limit), at=list.firstElementChild;
+        rows.forEach(function(r){r.show=false;});
+        showing.forEach(function(r){r.show=true;});
+        rows.forEach(function(r){if(r.el.hidden===r.show)r.el.hidden=!r.show;});
+        showing.forEach(function(r,i){
+          r.el.classList.toggle("alt",i%2===1);
+          if(r.el===at)at=at.nextElementSibling; else list.insertBefore(r.el,at);
+          if(r.best!==null){var p=name||job==="all"?+r.best:r.jobs[job]; r.spot.textContent=p&&p<Infinity?p:"–";}
           r.tags.forEach(function(t){
             var f=fit(t);
             if(f){t.el.setAttribute("data-fit",f); t.el.setAttribute("data-says",f==="big"?"":says(f));}
@@ -47,7 +61,7 @@
         });
         shownLine.textContent=says(memory?"counted":"count").replace("{shown}",kept.length).replace("{total}",asked.length).replace("{memory}",memory);
         none.hidden=kept.length>0; more.hidden=kept.length<=limit;
-        chapter.hidden=!!name||job==="all"; chapter.setAttribute("href","#job-"+job);
+        if(chapter){chapter.hidden=!!name||job==="all"; chapter.setAttribute("href","#job-"+job);}
       }
       function group(attr,pick){
         var buttons=all("button["+attr+"]");

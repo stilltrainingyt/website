@@ -1,0 +1,5 @@
+/* The dock's seventh entry (the site's own code, step 26). The design gives its six entries equal
+   widths; with Models beside them the longer names would run into each other on a phone, so each
+   entry takes the width its own name needs, a little closer set. A dock without Models is the
+   design's, untouched. */
+.dock:has([data-route="models"]) button{flex:1 1 auto; letter-spacing:var(--letter-spacing-0_05em)}

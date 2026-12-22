@@ -18,7 +18,7 @@ const SITE = 'https://stilltraining.in';
 // Every address the site stands at, written out here rather than read from the site's own code,
 // so the test says what the sitemap should hold instead of agreeing with it. The torn-out page
 // is not among them: it is served for addresses the site does not have.
-const PLACED = ['/', '/episodes/', '/writing/', '/projects/', '/about/', '/subscribe/', '/search/'];
+const PLACED = ['/', '/episodes/', '/writing/', '/projects/', '/about/', '/subscribe/', '/search/', '/models/'];
 const dirOf = (site: FixtureSite | 'site') => (site === 'site' ? SITE_DIR : fixtureDist(site));
 const read = (site: FixtureSite | 'site', ...file: string[]) => fs.readFileSync(path.join(dirOf(site), ...file), 'utf8');
 const head = (site: FixtureSite | 'site', address: string) => read(site, address, 'index.html').split('</head>')[0];
@@ -149,7 +149,7 @@ test.describe('the feed', () => {
   });
 
   test('every page offers the feed', () => {
-    for (const address of [...PLACED, '/episodes/gradient-descent-by-hand/']) {
+    for (const address of [...PLACED.filter((address) => address !== '/models/'), '/episodes/gradient-descent-by-hand/']) {
       expect(head('article', address), address).toContain('<link rel="alternate" type="application/rss+xml" title="StillTraining" href="/rss.xml">');
     }
   });
@@ -165,6 +165,7 @@ test.describe('how a page is named', () => {
       '/about/': 'About · StillTraining',
       '/subscribe/': 'Subscribe · StillTraining',
       '/search/': 'Search · StillTraining',
+      '/models/': 'Ollama Models Catalogue · StillTraining',
     };
     for (const [address, title] of Object.entries(named)) expect(titleOf(head('site', address)), address).toBe(title);
     expect(titleOf(read('site', '404.html'))).toBe('Page not found · StillTraining');

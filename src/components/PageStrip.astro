@@ -3,8 +3,10 @@
 // current page lit as the design's router lights it. Its links name the site's addresses in
 // place of the design's # addresses, so they also work opened in a new tab.
 import { addressOf, currentAttr, type Route } from './nav';
+import { hasCatalogue } from './models';
 
 interface Props { current: Route | '' }
 const { current } = Astro.props;
+const models = await hasCatalogue();
 ---
-<nav class="pnav" aria-label="Pages" data-edition="desktop"><a class="mini" href={addressOf('home')} data-route="home" aria-current={currentAttr('home', current)}>Home</a><a class="mini" href={addressOf('episodes')} data-route="episodes" aria-current={currentAttr('episodes', current)}>Episodes</a><a class="mini" href={addressOf('writing')} data-route="writing" aria-current={currentAttr('writing', current)}>Writing</a><a class="mini" href={addressOf('projects')} data-route="projects" aria-current={currentAttr('projects', current)}>Projects</a><a class="mini" href={addressOf('about')} data-route="about" aria-current={currentAttr('about', current)}>About</a><a class="mini" href={addressOf('subscribe')} data-route="subscribe" aria-current={currentAttr('subscribe', current)}>Subscribe</a></nav>
+<nav class="pnav" aria-label="Pages" data-edition="desktop"><a class="mini" href={addressOf('home')} data-route="home" aria-current={currentAttr('home', current)}>Home</a><a class="mini" href={addressOf('episodes')} data-route="episodes" aria-current={currentAttr('episodes', current)}>Episodes</a><a class="mini" href={addressOf('writing')} data-route="writing" aria-current={currentAttr('writing', current)}>Writing</a><a class="mini" href={addressOf('projects')} data-route="projects" aria-current={currentAttr('projects', current)}>Projects</a>{models && <a class="mini" href={addressOf('models')} data-route="models" aria-current={currentAttr('models', current)}>Models</a>}<a class="mini" href={addressOf('about')} data-route="about" aria-current={currentAttr('about', current)}>About</a><a class="mini" href={addressOf('subscribe')} data-route="subscribe" aria-current={currentAttr('subscribe', current)}>Subscribe</a></nav>

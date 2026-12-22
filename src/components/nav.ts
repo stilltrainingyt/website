@@ -1,13 +1,14 @@
 // The design's nine pages and the search page, and what the shell needs to know about each.
 // Search is the site's own page (step 11): the design has none, so it lights up no entry, as a
-// missing page does.
+// missing page does. The models catalogue (step 26) is the site's own too, with an entry of its own.
 
 export type PageName =
   | 'home' | 'episodes' | 'episode' | 'writing' | 'article'
-  | 'projects' | 'project' | 'about' | 'subscribe' | 'missing' | 'search';
+  | 'projects' | 'project' | 'about' | 'subscribe' | 'missing' | 'search' | 'models';
 
-// The six entries of the margin tabs, page strip and thumb dock, in the design's order.
-export type Route = 'home' | 'episodes' | 'writing' | 'projects' | 'about' | 'subscribe';
+// The entries of the margin tabs, page strip and thumb dock: the design's six in its order, and
+// Models (step 26) after Projects, on a site that has the catalogue's data (hasCatalogue).
+export type Route = 'home' | 'episodes' | 'writing' | 'projects' | 'models' | 'about' | 'subscribe';
 
 // The entry a page lights up, as the design's router decides it (its GROUP): an episode is
 // under Episodes, an article under Writing, and a missing page under none. The search page is

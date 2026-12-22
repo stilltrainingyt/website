@@ -402,14 +402,22 @@ export const Models = z.strictObject({
   none: text, more: text, fits: text, tight: text, key: text,
   window: says('window'), score: says('score'), copied: says('command'), uncopied: says('command'),
   chapter: text, source: says('date'), jobs: text, open: text,
+  // The models catalogue's own words (step 26).
+  catalogue: z.strictObject({
+    eyebrow: text, title: text, lede: says('count'), category: text, all: text, name: text,
+    count: says('shown', 'total'), counted: says('shown', 'total', 'memory'),
+    hint: text, none: text, rank: says('place', 'job'), unranked: text, guide: text,
+  }),
   others: z.strictObject({ open: says('count'), lede: text, pulls: says('pulls') }),
   groups: z.array(Named.extend({
     models: z.array(z.strictObject({ names: z.array(text).min(1), about: text, tags: z.array(modelTag).min(1) })).min(1),
   })).min(1),
-  rest: z.array(z.strictObject({ name: text, can: z.string(), sizes: z.string(), pulls: text })),
+  rest: z.array(z.strictObject({ name: text, in: z.array(text).min(1), can: z.string(), sizes: z.string(), pulls: text })),
 }).superRefine((models, ctx) => {
   unique(models.groups.map((group) => group.id), 'Job', ctx);
   unique(models.rest.map((family) => family.name), 'Family', ctx);
+  const jobs = new Set(models.groups.map((group) => group.id));
+  models.rest.forEach((family, i) => family.in.filter((id) => !jobs.has(id)).forEach((id) => ctx.addIssue({ code: 'custom', path: ['rest', i, 'in'], message: `${family.name} is listed under ${id}, which is not a job` })));
 });
 
 // The projects page's words, src/data/projects.yaml, under its one key, projects:. The lede has
@@ -516,7 +524,7 @@ export const FindableWords = z.strictObject({
   home: says('name', 'tagline'),
   page: says('title', 'name'),
   titles: z.strictObject({
-    episodes: text, writing: text, projects: text, about: text, subscribe: text, search: text, missing: text,
+    episodes: text, writing: text, projects: text, about: text, subscribe: text, search: text, missing: text, models: text,
   }),
 });
 
