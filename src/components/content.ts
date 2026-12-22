@@ -219,6 +219,13 @@ const projectPage = blank(z.strictObject({
     note: text,
     files: z.array(z.strictObject({ label: text, href: web }), required()).min(1, 'Required'),
   }), required()).min(1, 'Required'),
+  // A short clip of the project at work (step 30). Until its video is given, the page keeps its
+  // place with the words for one on its way.
+  demo: blank(z.strictObject({
+    text,
+    youtubeId: blank(z.string().regex(/^[A-Za-z0-9_-]{11}$/, 'the 11 characters after watch?v= or shorts/ in the YouTube link')),
+    tall: flag,
+  })),
   why: z.array(z.strictObject({ label: text, title: text, text }), required()).min(1, 'Required'),
   needs: z.array(need, required()).min(1, 'Required'),
   steps: z.strictObject({ download: steps, install: steps, run: steps }),
@@ -448,6 +455,7 @@ export const ProjectsWords = z.strictObject({
   page: z.strictObject({
     back: text,
     version: says('version'),
+    demo: z.strictObject({ eyebrow: text, title: text, waiting: text, caption: text, fallback: text, button: text, tap: text }),
     why: z.strictObject({ eyebrow: text, title: text }),
     setup: z.strictObject({ eyebrow: text, title: text }),
     needs: text,

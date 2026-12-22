@@ -16,5 +16,7 @@ cabinet:       # optional: what the home page's cabinet shows in place of the su
 page:          # optional: gives the project a page of its own, at /projects/<address>/. Put quotes
                # round any words holding a comma or a colon. When a new version comes out, change
                # version: and the download addresses. See spockchat.md for one filled in:
-               # lede, version, chips, code, downloads, why, needs and steps
+               # lede, version, chips, code, downloads, why, needs and steps, and optionally demo:
+               # its text, youtubeId (blank until the video is up) and tall (true for a Short).
+               # See ai-video-pipeline.md
 ---

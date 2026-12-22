@@ -15,6 +15,15 @@ projects:
   page:
     back: All projects
     version: "Version {version}"
+    # The demo clip (step 30); waiting stands in its place until the project's file names a video.
+    demo:
+      eyebrow: See it work
+      title: Project demo
+      waiting: Demo video coming soon
+      caption: The demo plays here, on this page
+      fallback: Can't play it here
+      button: Watch on YouTube
+      tap: Tap the video to start. Still stuck?
     why:
       eyebrow: The case for it
       title: Why you might want it

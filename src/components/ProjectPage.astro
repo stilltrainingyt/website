@@ -6,6 +6,9 @@
 // cards. Its words are from src/data/projects.yaml (page:) and the project's file (pages.ts).
 // Each part is marked data-edition, so edition.js keeps only the edition the width shows.
 import LinkRow from './LinkRow.astro';
+import PlayerFallback from './PlayerFallback.astro';
+import TapHint from './TapHint.astro';
+import { thumbnail } from './episode';
 import type { ProjectPageContent } from './pages';
 
 interface Props { edition: 'desktop' | 'pocket'; project: ProjectPageContent }
@@ -15,6 +18,10 @@ const desktop = edition === 'desktop';
 const Wrap = desktop ? 'div' : Fragment;
 const wrap = desktop ? { class: 'stage', 'data-edition': 'desktop' } : {};
 const mark = desktop ? {} : { 'data-edition': 'pocket' };
+// The demo (step 30) is the episode page's player, played by the same script.
+const demo = page.demo;
+const youtube = demo?.youtubeId && `https://www.youtube.com/watch?v=${demo.youtubeId}`;
+const shape = demo?.tall ? 'aspect-ratio:9/16; width:min(100%,360px)' : undefined;
 const steps = (['download', 'install', 'run'] as const).map((name) => ({ title: copy.steps[name], lines: page.steps[name] }));
 ---
 <Wrap {...wrap}>
@@ -34,6 +41,24 @@ const steps = (['download', 'install', 'run'] as const).map((name) => ({ title: 
 </div>
 </section>
 </Wrap>
+{demo && <Wrap {...wrap}>
+<section class="leaf " id="project-demo" data-leaf {...mark}>
+<div class="stack">
+  <p class="eyebrow">{copy.demo.eyebrow}</p>
+  <h2>{copy.demo.title}</h2>
+  <p class="lede">{demo.text}</p>
+  {youtube ? <Fragment>
+  <div class="player" style={shape} aria-label="Video player area" data-player={demo.youtubeId} data-title={`${title}: ${copy.demo.title}`}>
+    <img class="thumb" src={thumbnail(demo.youtubeId!)} alt="" width="480" height="360" loading="lazy">
+    <a class="play" href={youtube} target="_blank" rel="noopener" aria-label={`Play ${title}: ${copy.demo.title}`}>&#9654;</a>
+    <p class="pcap">{copy.demo.caption}</p>
+  </div>
+  <template data-fallback><PlayerFallback caption={copy.demo.fallback} button={copy.demo.button} href={youtube} /></template>
+  <div data-taphint hidden><TapHint text={copy.demo.tap} link={copy.demo.button} href={youtube} /></div>
+  </Fragment> : <div class="player" style={shape}><p class="chip">{copy.demo.waiting}</p></div>}
+</div>
+</section>
+</Wrap>}
 <Wrap {...wrap}>
 <section class="leaf " id="project-why" data-leaf {...mark}>
 <div class="stack">
