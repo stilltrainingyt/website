@@ -78,7 +78,8 @@ models:
     result:
       name: "{count} Local AI Models That Run on {memory} GB"
       title: "Your {memory} GB machine runs {count} models"
-      lede: "Of the {total} ranked model families in the catalogue, this many fit in {memory} GB with room for a conversation. Another {tight} fit only for short chats."
+      lede: "Of the {total} ranked model families in the catalogue, this many fit in {memory} GB with room for a conversation."
+      tight: "Tight fits, for short chats only: {tight}."
       best: The best one for each job
       share: Share this result
       shared: Link copied. Paste it anywhere.

@@ -35,6 +35,7 @@ import { site } from '../components/content';
 import { PLACED, naming, troubleNaming } from '../components/findable';
 import { written, type Record_ } from '../components/schema';
 import { checkContent } from '../components/checks';
+import { CARD, cardFor } from '../components/cards';
 
 // item is an episode's or an article's own page: the title and summary its content file writes,
 // and the structured data saying in machine words what the page says in its own (step 12). It is
@@ -66,6 +67,10 @@ const offlineTitle = (await troubleNaming('offline')).title, serverTitle = (awai
 const address = item ? Astro.url.pathname : PLACED[page];
 const canonical = address && new URL(address, Astro.site).href;
 const record = item?.schema ?? schema;
+// The card a link to the page shows when it is shared (step 32): the page's own title without the
+// site's name after it, its description, and its picture once that is drawn (cards.ts).
+const shared = title.endsWith(` · ${site.name}`) ? title.slice(0, -` · ${site.name}`.length) : title;
+const card = address && cardFor(address, shared, description);
 ---
 <!doctype html>
 <html lang="en">
@@ -76,6 +81,16 @@ const record = item?.schema ?? schema;
 <title>{title}</title>
 <meta name="description" content={description}>
 {canonical && <link rel="canonical" href={canonical} />}
+{canonical && <Fragment><meta property="og:type" content={page === 'article' ? 'article' : 'website'}>
+<meta property="og:site_name" content={site.name}>
+<meta property="og:url" content={canonical}>
+<meta property="og:title" content={shared}>
+<meta property="og:description" content={description}>
+{card && <Fragment><meta property="og:image" content={new URL(card, Astro.site).href}>
+<meta property="og:image:width" content={String(CARD.width)}>
+<meta property="og:image:height" content={String(CARD.height)}>
+<meta property="og:image:alt" content={shared}></Fragment>}
+<meta name="twitter:card" content={card ? 'summary_large_image' : 'summary'}></Fragment>}
 <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png">

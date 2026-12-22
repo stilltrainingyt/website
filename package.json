@@ -6,6 +6,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "cards": "node share-cards.mjs",
     "baselines": "playwright test --project=reference --update-snapshots=all",
     "baselines:shell": "playwright test --project=reference --update-snapshots=all shell.spec",
     "test:visual": "playwright test --project=reference",

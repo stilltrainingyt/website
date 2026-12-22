@@ -112,7 +112,7 @@ export async function laptopContent() {
       label: fill(copy.laptop.size, values),
       name: fill(copy.laptop.result.name, values),
       title: fill(copy.laptop.result.title, values),
-      lede: fill(copy.laptop.result.lede, values),
+      lede: fill(tight > 0 ? `${copy.laptop.result.lede} ${copy.laptop.result.tight}` : copy.laptop.result.lede, values),
       picks: groups.flatMap((group) => {
         const model = group.models.find((m) => m.tags.some((tag) => fits(tag.gb, memory)));
         if (!model) return [];

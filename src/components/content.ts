@@ -421,7 +421,7 @@ export const Models = z.strictObject({
     eyebrow: text, title: text, lede: text, field: text, placeholder: text, check: text, rounded: text, pick: text,
     size: says('memory', 'count'),
     result: z.strictObject({
-      name: says('memory', 'count'), title: says('memory', 'count'), lede: says('memory', 'total', 'tight'),
+      name: says('memory', 'count'), title: says('memory', 'count'), lede: says('memory', 'total'), tight: says('tight'),
       best: text, share: text, shared: text, unshared: says('link'), again: text, all: text,
     }),
     link: text,

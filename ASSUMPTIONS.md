@@ -463,3 +463,36 @@ You approved the three new screens as drawn on 2026-11-11: the episode page's no
 | A browser without the `scrollend` event keeps the scrolling it had | It could not tell when to give the layers up | — |
 | Phones are unchanged | Layers saved nothing there: 124-136 movements a second with and without | — |
 | `test:site` and `test:behaviour` on 2026-12-22 in one run: 343 passed, 30 skipped (pages no sample draws). `test:site-speed` at 4x missed in 3 of 4 runs with this step and in 2 of 3 on `main`, the last three pairs alternated. Desktop long tasks while scrolling: 1, 3, 2 and 0 against 3, 0 and 1. Desktop page turn: 200, 162, 347 and 138 ms against 208, 185 and 142 | The laptop's timing varies from run to run, with and without the change | Measure again on a quiet machine |
+
+## Step 29, the laptop check
+
+| Assumption | Why | To overrule |
+| --- | --- | --- |
+| `/laptop/` asks for the memory, and 13 sizes from 4 to 128 GB each have a page to share, such as `/laptop/16-gb/`. A size between two goes to the smaller | "Visitors enter their memory and get a shareable result page". A page per size has an address, a title and a card of its own, and needs no server | Edit `laptop:` in `src/data/models.yaml` |
+| A model counts when its download plus 20% is within the memory, the finder's own rule; models that only just fit are counted apart. Only the 126 ranked families are counted | The other 136 have no checked sizes | Add checked sizes to the file |
+| Each result shows the best-placed model for each job that fits, at its largest size that fits | The full list is on the models page | Say how many to show |
+| The page is reached from the models page and lights up Models; the strip and the dock gain no entry | The dock has no room for an eighth | Name a place |
+
+## Step 30, project demos
+
+| Assumption | Why | To overrule |
+| --- | --- | --- |
+| Only AI Video Studio's page has the section, saying "Demo video coming soon" until its file is given a `youtubeId:` | "Build the section, I'll upload the video later", "starting with a video made by AI Video Studio" | Add `demo:` to another project's file |
+| The clip is a YouTube video in the episode page's player, upright with `tall: true` | It is the site's one player, and loads nothing from YouTube until pressed | Ask for a file hosted on the site |
+
+## Step 31, the size study
+
+| Assumption | Why | To overrule |
+| --- | --- | --- |
+| `/bigger-or-better/` draws all 4,486 models from your `leaderboard_clean.csv`, cut down to name, size, score, type and whether each could still be downloaded | The chart is the study's own data, not a drawing of it | Replace `src/data/study.json` |
+| It uses the study's own rules: 0.55 GB per billion parameters at 4 bits, 80% of the memory, picks only from models that could be downloaded. Its best at 4, 8 and 16 GB match the README | Two answers would disagree | — |
+| This rule differs from the laptop check's, which uses checked download sizes. The page says its scores end in March 2025 and points to the laptop check for today's models | They answer different questions | Drop one |
+| The dots are drawn in the accent and grey the design already has; the models (232 KB before compression) are fetched only once the page is open | No new colours; no cost to other pages | — |
+
+## Step 32, share cards
+
+| Assumption | Why | To overrule |
+| --- | --- | --- |
+| Every page has a 1200 by 630 card made of the design's leaf, heading, fonts and Echo, showing its own title and summary | "Designed picture when a link is posted" | Edit `share-cards.mjs` |
+| The cards are drawn on this computer by `npm run cards` and committed in `public/images/cards/`, after a build and before the next | The build runs where there is no browser. Playwright, already here, draws them; nothing was added | — |
+| A page whose words change has no picture until its card is drawn again, and a behaviour test fails until then | An old card would show the old words | — |
