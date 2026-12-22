@@ -1,0 +1,57 @@
+---
+// An article that carries the model finder (step 24), its file saying finder: true. The article
+// page's own pieces in more leaves: its heading, with a way straight to the finder and to each
+// job's chapter; the finder; then a leaf for each part of the text, which the file separates with
+// --- lines. Each chapter's model-by-model ranking is folded away as the transcript is, so its
+// answer and its verdict read together, and its words stay in the page for search engines.
+//
+// Drawn once for both editions, as the finder is: at 17,000 words, a copy for each would double
+// the page. The leaves are the same in both; .stage only means something to the desktop's CSS.
+// Its title is the page's h1, above the chapters' h2s, drawn as the article page's h2 is
+// (models.css), so search engines and screen readers know which heading names the page.
+import Finder from './Finder.astro';
+import LicenceLine from './LicenceLine.astro';
+import modelsCss from '../styles/models.css?raw';
+import type { ArticleContent } from './writing';
+import type { FinderContent } from './models';
+
+interface Props { article: ArticleContent; finder: FinderContent }
+const { article, finder } = Astro.props;
+const { copy, title, summary, html, eyebrow, published, updated, medium, licence } = article;
+
+// The parts of the text, each numbered chapter carrying its job's id.
+const parts = html.split(/<hr\s*\/?>/).map((part) => {
+  const number = /<h2 id="[^"]*">(\d+)\. /.exec(part)?.[1];
+  const group = number && finder.groups[Number(number) - 1];
+  return { id: group ? group.chapter : undefined, html: part };
+});
+for (const group of finder.groups) {
+  if (!parts.some((part) => part.id === group.chapter)) throw new Error(`the guide "${title}" has no chapter ${group.number} for the finder's ${group.label}`);
+}
+---
+<style is:inline set:html={modelsCss}></style>
+<div class="stage">
+<section class="leaf " id="article-body" data-leaf>
+<div class="stack art">
+  <div class="row"><a class="mini" href="/writing/" data-route="writing">&#8592; {copy.back}</a></div>
+  <p class="eyebrow">{eyebrow}</p>
+  <h1 class="arttitle">{title}</h1>
+  <p class="lede">{summary}</p>
+  <div class="row"><span class="chip open">{published}</span>{updated && <span class="hand">{updated}</span>}</div>
+  <a class="btn" href="#finder"><span class="lbl">{finder.copy.open}</span><span class="arrow">&#8595;</span></a>
+  <p class="lab">{finder.copy.jobs}</p>
+  <nav class="row" aria-label={finder.copy.jobs}>{finder.groups.map((group) => <a class="mini" href={`#${group.chapter}`}>{group.label}</a>)}</nav>
+</div>
+</section>
+</div>
+<Finder finder={finder} />
+{parts.map((part, i) => (
+  <div class="stage">
+  <section class="leaf " id={part.id} data-leaf>
+  <div class="stack art">
+  <Fragment set:html={part.html} />
+  {i === parts.length - 1 && <LicenceLine line={licence.line} licence={{ label: licence.label, url: licence.url }} medium={medium} />}
+  </div>
+  </section>
+  </div>
+))}

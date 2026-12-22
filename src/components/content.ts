@@ -190,6 +190,10 @@ export const Article = z.strictObject({
   video: blank(z.string().regex(/^episodes\/[a-z0-9]+(?:-[a-z0-9]+)*$/, 'episodes/<the video\'s address>')),
   // Step 21: the address of the article's copy on Medium, imported from its page here.
   medium: blank(web),
+  // Step 24: a shorter title for search results, when the page's own is too long for one, and
+  // whether the page carries the model finder (src/data/models.yaml).
+  searchTitle: blank(text),
+  finder: flag,
   cabinet,
 }).superRefine((article, ctx) => {
   shelfRules(article, ctx);
@@ -374,6 +378,38 @@ export const Writing = z.strictObject({
     medium: text,
     licence: z.strictObject({ line: says('year'), label: text, url: z.url({ protocol: /^https$/ }) }),
   }),
+});
+
+// The model finder (step 24), src/data/models.yaml, under its one key, models:. Its words, then
+// the ranked models by job, best first, each with the tags Ollama offers it under, then the rest
+// of the library. Each group's id is also the key of its place among the finder's jobs.
+const SIZE = /^\d+(?:\.\d+)? (?:MB|GB)$/;
+const WINDOW = /^\d+(?:\.\d+)?[KM]?$/;
+const modelTag = z.strictObject({
+  tag: z.string(required()).regex(/^[a-z0-9.-]+(?::[a-zA-Z0-9._-]+)?$/, 'a tag as Ollama writes it, like qwen3.8:27b'),
+  size: z.string(required()).regex(SIZE, 'a download size like 18 GB or 639 MB'),
+  window: z.string(required()).regex(WINDOW, 'a context window like 256K, 1M or 512'),
+  score: blank(z.number().positive()),
+});
+export const Models = z.strictObject({
+  checked: day,
+  eyebrow: text, title: text, lede: text, hint: text,
+  memory: z.strictObject({ label: text, any: text, sizes: z.array(z.number().positive()).min(1) }),
+  job: z.strictObject({ label: text, all: text }),
+  sort: z.strictObject({ label: text, place: text, size: text, window: text, score: text }),
+  find: z.strictObject({ label: text, placeholder: text }),
+  count: says('shown', 'total'), counted: says('shown', 'total', 'memory'),
+  none: text, more: text, fits: text, tight: text, key: text,
+  window: says('window'), score: says('score'), copied: says('command'), uncopied: says('command'),
+  chapter: text, source: says('date'), jobs: text, open: text,
+  others: z.strictObject({ open: says('count'), lede: text, pulls: says('pulls') }),
+  groups: z.array(Named.extend({
+    models: z.array(z.strictObject({ names: z.array(text).min(1), about: text, tags: z.array(modelTag).min(1) })).min(1),
+  })).min(1),
+  rest: z.array(z.strictObject({ name: text, can: z.string(), sizes: z.string(), pulls: text })),
+}).superRefine((models, ctx) => {
+  unique(models.groups.map((group) => group.id), 'Job', ctx);
+  unique(models.rest.map((family) => family.name), 'Family', ctx);
 });
 
 // The projects page's words, src/data/projects.yaml, under its one key, projects:. The lede has

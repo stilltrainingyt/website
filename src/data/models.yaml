@@ -1,0 +1,923 @@
+# The model finder on the local models article (step 24): its words, then every ranked model by
+# job, best first, then the rest of Ollama's library. An article shows it when its file says
+# finder: true.
+#
+# A model's place is its order in its group. Each tag is one that `ollama run` accepts, with the
+# download size and context window its own page gave on the checked date, and its BenchLM score
+# where it has one. EmbeddingGemma 2 and its biomedical version are given the 8K window their
+# readme states, not the 256K of their tags page.
+models:
+  checked: 2026-12-22
+  eyebrow: Model finder
+  title: What runs on your machine?
+  lede: Pick your memory and the job. Tap any size to copy the command that installs it.
+  hint: On a graphics card, use its video memory. On a Mac, count about three quarters of the total.
+  memory:
+    label: Memory
+    any: Any
+    sizes: [8, 12, 16, 24, 32, 48, 80]
+  job:
+    label: Job
+    all: All jobs
+  sort:
+    label: Sort by
+    place: Rank
+    size: Smallest
+    window: Longest context
+    score: Benchmark score
+  find:
+    label: Find a model by name
+    placeholder: qwen, gemma, ocr…
+  count: "{shown} of {total} ranked places"
+  counted: "{shown} of {total} ranked places have a size for {memory} GB"
+  none: Nothing ranked here fits. Try more memory or another job.
+  more: Show more
+  fits: Fits
+  tight: Tight
+  key: Fits means the download plus 20% for the conversation is within your memory. Tight means the download alone is, so keep chats short. Sizes that need more are greyed out.
+  window: "{window} context"
+  score: "BenchLM {score}"
+  copied: "Copied: {command}"
+  uncopied: "Copy this: {command}"
+  chapter: Read this chapter
+  source: "Sizes and context windows from Ollama's own tag pages, checked {date}."
+  jobs: Jump to a job
+  open: Find a model for your machine
+  others:
+    open: "The other {count} families in the library"
+    lede: These also run locally but are not ranked. Add a size to the name before you install one, for example gemma2:9b.
+    pulls: "{pulls} downloads"
+  groups:
+    - id: chat
+      label: General chat
+      models:
+        - names: ["qwen4"]
+          about: "Alibaba's newest; best all-round quality, four thinking levels, small KV cache on long inputs"
+          tags:
+            - { tag: "qwen4:35b-a3b", size: 37 GB, window: "1M", score: 57.6 }
+        - names: ["inkling-2-mini"]
+          about: "Best-scoring model for a single 24 GB GPU (BenchLM 56.2); 1M-token window"
+          tags:
+            - { tag: "inkling-2-mini:26b-a5b", size: 19 GB, window: "1M", score: 56.2 }
+        - names: ["qwen3.8"]
+          about: "Close behind at 53.5 and lighter on memory; vision + tools + thinking in 18 GB"
+          tags:
+            - { tag: "qwen3.8:27b", size: 18 GB, window: "256K", score: 53.5 }
+        - names: ["muse-glimmer"]
+          about: "Meta's Apache-2.0 model tuned for always-on local agents"
+          tags:
+            - { tag: "muse-glimmer:30b", size: 18 GB, window: "128K", score: 45.2 }
+        - names: ["gemma4"]
+          about: "Google's frontier-per-size family — text, images and audio in one model"
+          tags:
+            - { tag: "gemma4:31b", size: 19 GB, window: "256K", score: 44.9 }
+        - names: ["qwen3.5"]
+          about: "Widest size ladder in the library; same family from 0.8b to 122b"
+          tags:
+            - { tag: "qwen3.5:27b", size: 17 GB, window: "256K", score: 41.3 }
+            - { tag: "qwen3.5:35b-a3b", size: 22 GB, window: "256K", score: 35.7 }
+            - { tag: "qwen3.5:122b-a10b", size: 81 GB, window: "256K", score: 43.3 }
+        - names: ["qwen3.6"]
+          about: "Previous Qwen step; keep as the fallback if qwen3.8 misbehaves on your stack"
+          tags:
+            - { tag: "qwen3.6:27b", size: 18 GB, window: "256K", score: 43.2 }
+            - { tag: "qwen3.6:35b-a3b", size: 23 GB, window: "256K", score: 37.7 }
+        - names: ["nemotron-3.5-bolt"]
+          about: "NVIDIA MoE; needs 32 GB VRAM or a 48 GB Mac, strong for its size"
+          tags:
+            - { tag: "nemotron-3.5-bolt:74b-a9b", size: 25 GB, window: "256K", score: 43.2 }
+        - names: ["gpt-oss"]
+          about: "OpenAI's open weights; reasoning plus tools, Apache 2.0, runs on a 16 GB card"
+          tags:
+            - { tag: "gpt-oss:20b", size: 14 GB, window: "128K", score: 29.9 }
+        - names: ["llama3.3"]
+          about: "Still the reference 70B; only worth it with 48 GB or more"
+          tags:
+            - { tag: "llama3.3:70b", size: 43 GB, window: "128K" }
+        - names: ["phi4"]
+          about: "Microsoft's small model, still excellent at maths and clean prose"
+          tags:
+            - { tag: "phi4:14b", size: 9.1 GB, window: "16K", score: 42.3 }
+        - names: ["mistral-small3.2"]
+          about: "Mistral's mid-size all-rounder; vision plus improved function calling"
+          tags:
+            - { tag: "mistral-small3.2:24b", size: 15 GB, window: "128K" }
+        - names: ["gemma4"]
+          about: "Same family down the ladder; e4b and e2b are the best 8 GB options"
+          tags:
+            - { tag: "gemma4:e2b", size: 4.6 GB, window: "128K", score: 33.9 }
+            - { tag: "gemma4:e4b", size: 6.6 GB, window: "128K", score: 33.8 }
+            - { tag: "gemma4:12b", size: 7.7 GB, window: "256K", score: 27.3 }
+        - names: ["granite4.2"]
+          about: "IBM enterprise family: Apache 2.0, RAG-friendly, very predictable output"
+          tags:
+            - { tag: "granite4.2:3b", size: 2.2 GB, window: "128K" }
+            - { tag: "granite4.2:8b", size: 5.3 GB, window: "128K", score: 31 }
+            - { tag: "granite4.2:30b", size: 18 GB, window: "128K" }
+        - names: ["lfm2.5"]
+          about: "Liquid AI; fastest tokens per second at its size, good on CPU"
+          tags:
+            - { tag: "lfm2.5:8b", size: 5.2 GB, window: "125K", score: 35.6 }
+            - { tag: "lfm2.5:24b", size: 15 GB, window: "128K", score: 40.2 }
+        - names: ["llama3.1"]
+          about: "The old default; safest baseline when a tutorial assumes Llama"
+          tags:
+            - { tag: "llama3.1:8b", size: 4.9 GB, window: "128K" }
+    - id: coding
+      label: Coding
+      models:
+        - names: ["ornith-1.5"]
+          about: "Top local coding score in the BenchLM lane (66.9); server-class only — 4×80 GB or a 512 GB Mac"
+          tags:
+            - { tag: "ornith-1.5:397b", size: 242 GB, window: "256K", score: 63.1 }
+        - names: ["qwen3.8"]
+          about: "Best coding score you can run on a single 24 GB GPU (54.9)"
+          tags:
+            - { tag: "qwen3.8:27b", size: 18 GB, window: "256K", score: 53.5 }
+        - names: ["qwen3-coder-next"]
+          about: "Long-horizon agentic coding; two 24 GB cards or a 64 GB Mac"
+          tags:
+            - { tag: "qwen3-coder-next", size: 52 GB, window: "256K" }
+        - names: ["qwen3-coder"]
+          about: "The default local coding agent on 24 GB; works with Claude Code and OpenCode via ollama launch"
+          tags:
+            - { tag: "qwen3-coder:30b", size: 19 GB, window: "256K" }
+        - names: ["ripple-preview"]
+          about: "Whole-repository work on 48 GB; the longest window of the dense coders"
+          tags:
+            - { tag: "ripple-preview:65b", size: 39 GB, window: "2M" }
+        - names: ["devstral-small-2"]
+          about: "Mistral's agentic coder: reads images, edits many files, Apache 2.0"
+          tags:
+            - { tag: "devstral-small-2:24b", size: 15 GB, window: "384K" }
+        - names: ["north-mini-code-1.0"]
+          about: "Cohere's first developer model; the biggest window in this tier"
+          tags:
+            - { tag: "north-mini-code-1.0", size: 19 GB, window: "488K" }
+        - names: ["laguna-xs-2.1"]
+          about: "Poolside's coding MoE — its page currently flags a macOS issue, so test before relying on it"
+          tags:
+            - { tag: "laguna-xs-2.1", size: 20 GB, window: "256K" }
+        - names: ["flint-1.1"]
+          about: "Recursive's coding-agent MoE; cheap per token, good on 24–32 GB"
+          tags:
+            - { tag: "flint-1.1", size: 24 GB, window: "256K" }
+        - names: ["qwen3.6"]
+          about: "Coding-tuned tags of Qwen3.6; a solid second opinion to qwen3.8"
+          tags:
+            - { tag: "qwen3.6:27b-coding", size: 18 GB, window: "256K" }
+            - { tag: "qwen3.6:35b-coding", size: 23 GB, window: "256K" }
+        - names: ["glm-4.7-flash"]
+          about: "Z.ai's fast coder, Apache 2.0, strong on agentic edits"
+          tags:
+            - { tag: "glm-4.7-flash", size: 19 GB, window: "198K", score: 37.5 }
+        - names: ["devstral"]
+          about: "Older generation, but the only local coder with a hard SWE-bench number on its card (46.8%)"
+          tags:
+            - { tag: "devstral:24b", size: 14 GB, window: "128K" }
+        - names: ["mimo-v2.6"]
+          about: "Xiaomi's distilled coder — the best code model for a 12 GB card"
+          tags:
+            - { tag: "mimo-v2.6:9b", size: 6.6 GB, window: "256K" }
+        - names: ["qwen2.5-coder"]
+          about: "The safe small ladder for 8–16 GB machines and CI checks"
+          tags:
+            - { tag: "qwen2.5-coder:3b", size: 1.9 GB, window: "32K" }
+            - { tag: "qwen2.5-coder:7b", size: 4.7 GB, window: "32K" }
+            - { tag: "qwen2.5-coder:14b", size: 9.0 GB, window: "32K" }
+            - { tag: "qwen2.5-coder:32b", size: 20 GB, window: "32K" }
+    - id: agents
+      label: Agents
+      models:
+        - names: ["qwen4"]
+          about: "Best tool-calling flagship in the library today; 1M window keeps long agent runs intact"
+          tags:
+            - { tag: "qwen4:35b-a3b", size: 37 GB, window: "1M", score: 57.6 }
+        - names: ["qwen3.8"]
+          about: "The 24 GB pick for agents: reliable JSON, thinking can be switched off per request"
+          tags:
+            - { tag: "qwen3.8:27b", size: 18 GB, window: "256K", score: 53.5 }
+        - names: ["gpt-oss"]
+          about: "OpenAI's open weights; the 20b is the cheapest credible local agent brain"
+          tags:
+            - { tag: "gpt-oss:20b", size: 14 GB, window: "128K", score: 29.9 }
+            - { tag: "gpt-oss:120b", size: 65 GB, window: "128K", score: 37.2 }
+        - names: ["nemotron-3.5-bolt"]
+          about: "Same idea with more quality; 32 GB GPU or 48 GB Mac"
+          tags:
+            - { tag: "nemotron-3.5-bolt:74b-a9b", size: 25 GB, window: "256K", score: 43.2 }
+        - names: ["nemotron-3.5-lightning"]
+          about: "Built for always-on agents — high throughput, low cost per turn"
+          tags:
+            - { tag: "nemotron-3.5-lightning:30b-a3b", size: 19 GB, window: "1M" }
+        - names: ["qwen3-coder"]
+          about: "Agentic coding specialist; pairs with opencode or Claude Code"
+          tags:
+            - { tag: "qwen3-coder:30b", size: 19 GB, window: "256K" }
+        - names: ["devstral-small-2"]
+          about: "Tool-using code agent that explores a repo and edits several files at once"
+          tags:
+            - { tag: "devstral-small-2:24b", size: 15 GB, window: "384K" }
+        - names: ["qwen3"]
+          about: "Thinking plus tools; 30b-a3b is the sweet spot on 32 GB"
+          tags:
+            - { tag: "qwen3:30b-a3b", size: 19 GB, window: "256K" }
+            - { tag: "qwen3:235b-a22b", size: 142 GB, window: "256K" }
+        - names: ["llama3.1"]
+          about: "The reference function-calling baseline; every tool schema in the wild is tested on it"
+          tags:
+            - { tag: "llama3.1:8b", size: 4.9 GB, window: "128K" }
+            - { tag: "llama3.1:70b", size: 43 GB, window: "128K" }
+        - names: ["hermes3"]
+          about: "Nous Research; chat and function calling in one, tolerant of odd schemas"
+          tags:
+            - { tag: "hermes3:8b", size: 4.7 GB, window: "128K" }
+            - { tag: "hermes3:70b", size: 40 GB, window: "128K" }
+        - names: ["mistral-small3.2"]
+          about: "Better function calling and less repetition than 3.1"
+          tags:
+            - { tag: "mistral-small3.2:24b", size: 15 GB, window: "128K" }
+        - names: ["mistral-nemo"]
+          about: "Cheap 12B with tools and a long window; good router or sub-agent"
+          tags:
+            - { tag: "mistral-nemo:12b", size: 7.1 GB, window: "1M" }
+        - names: ["llama3-groq-tool-use"]
+          about: "Groq-tuned for tool use — accurate calls, short window"
+          tags:
+            - { tag: "llama3-groq-tool-use:8b", size: 4.7 GB, window: "8K" }
+            - { tag: "llama3-groq-tool-use:70b", size: 40 GB, window: "8K" }
+        - names: ["command-r7b", "command-r", "command-r-plus"]
+          about: "Cohere's RAG-and-tools family; command-r-plus still handles multi-step tool use"
+          tags:
+            - { tag: "command-r7b", size: 5.1 GB, window: "8K" }
+            - { tag: "command-r", size: 19 GB, window: "128K" }
+            - { tag: "command-r-plus", size: 59 GB, window: "128K" }
+        - names: ["functiongemma"]
+          about: "Tiny function-calling specialist; ideal as a router in front of a bigger model"
+          tags:
+            - { tag: "functiongemma:270m", size: 301 MB, window: "32K" }
+    - id: reasoning
+      label: Reasoning
+      models:
+        - names: ["ornith-1.5"]
+          about: "Highest-scoring locally runnable model in the BenchLM lane (63.1); needs a server"
+          tags:
+            - { tag: "ornith-1.5:397b", size: 242 GB, window: "256K", score: 63.1 }
+        - names: ["qwen3.8"]
+          about: "Thinking mode on a single 24 GB GPU, with vision and tools attached"
+          tags:
+            - { tag: "qwen3.8:27b", size: 18 GB, window: "256K", score: 53.5 }
+        - names: ["deepseek-r1"]
+          about: "The family that normalised local reasoning; the 8b is the standard cheap reasoner"
+          tags:
+            - { tag: "deepseek-r1:8b", size: 5.2 GB, window: "128K" }
+            - { tag: "deepseek-r1:32b", size: 20 GB, window: "128K" }
+            - { tag: "deepseek-r1:70b", size: 43 GB, window: "128K" }
+            - { tag: "deepseek-r1:671b", size: 404 GB, window: "160K", score: 44.3 }
+        - names: ["deepseek-v3.1"]
+          about: "Hybrid thinking/non-thinking at frontier scale; 7×80 GB territory"
+          tags:
+            - { tag: "deepseek-v3.1:671b", size: 404 GB, window: "160K", score: 40.6 }
+        - names: ["gpt-oss"]
+          about: "OpenAI's reasoning model; the best answer quality under 80 GB"
+          tags:
+            - { tag: "gpt-oss:120b", size: 65 GB, window: "128K", score: 37.2 }
+        - names: ["qwen3"]
+          about: "Hybrid thinking you can switch off per request; 4b runs on an 8 GB laptop"
+          tags:
+            - { tag: "qwen3:4b", size: 2.5 GB, window: "256K" }
+            - { tag: "qwen3:30b-a3b", size: 19 GB, window: "256K" }
+            - { tag: "qwen3:235b-a22b", size: 142 GB, window: "256K" }
+        - names: ["qwq"]
+          about: "Qwen's exploratory reasoning model; verbose but good at hard logic"
+          tags:
+            - { tag: "qwq:32b", size: 20 GB, window: "40K" }
+        - names: ["openthinker"]
+          about: "Fully open reasoning data and weights — reproducible and auditable"
+          tags:
+            - { tag: "openthinker:7b", size: 4.7 GB, window: "32K" }
+            - { tag: "openthinker:32b", size: 20 GB, window: "32K" }
+        - names: ["phi4-reasoning"]
+          about: "Microsoft's maths-heavy reasoner; strong at competition problems"
+          tags:
+            - { tag: "phi4-reasoning:14b", size: 11 GB, window: "32K" }
+        - names: ["phi4"]
+          about: "Not a thinking model, but still one of the most accurate small maths models"
+          tags:
+            - { tag: "phi4:14b", size: 9.1 GB, window: "16K", score: 42.3 }
+        - names: ["magistral"]
+          about: "Mistral's compact reasoning model; Apache 2.0"
+          tags:
+            - { tag: "magistral:24b", size: 14 GB, window: "39K" }
+        - names: ["exaone-deep"]
+          about: "LG's maths-and-code reasoners, MIT licence, unusually strong small sizes"
+          tags:
+            - { tag: "exaone-deep:2.4b", size: 1.6 GB, window: "32K" }
+            - { tag: "exaone-deep:7.8b", size: 4.8 GB, window: "32K" }
+            - { tag: "exaone-deep:32b", size: 19 GB, window: "32K" }
+        - names: ["mathstral", "qwen2-math"]
+          about: "Purpose-trained maths models when the answer must be symbolic"
+          tags:
+            - { tag: "mathstral:7b", size: 4.1 GB, window: "32K" }
+            - { tag: "qwen2-math:7b", size: 4.4 GB, window: "4K" }
+            - { tag: "qwen2-math:72b", size: 41 GB, window: "4K" }
+        - names: ["deepscaler", "smallthinker"]
+          about: "Tiny reasoners for edge devices, routers and test harnesses"
+          tags:
+            - { tag: "deepscaler:1.5b", size: 3.6 GB, window: "128K" }
+            - { tag: "smallthinker:3b", size: 3.6 GB, window: "32K" }
+    - id: vision
+      label: Vision and OCR
+      models:
+        - names: ["qwen3-vl"]
+          about: "The strongest general vision family; 8b is the practical 16 GB pick"
+          tags:
+            - { tag: "qwen3-vl:2b", size: 1.9 GB, window: "256K" }
+            - { tag: "qwen3-vl:4b", size: 3.3 GB, window: "256K" }
+            - { tag: "qwen3-vl:8b", size: 6.2 GB, window: "256K" }
+            - { tag: "qwen3-vl:32b", size: 21 GB, window: "256K" }
+            - { tag: "qwen3-vl:235b", size: 143 GB, window: "256K" }
+        - names: ["nemotron-3.5-super"]
+          about: "NVIDIA's large vision-language model; 2×80 GB or a 128 GB Mac"
+          tags:
+            - { tag: "nemotron-3.5-super:120b", size: 80 GB, window: "1M", score: 46.6 }
+        - names: ["gemma4"]
+          about: "Vision, audio and tools in one download; e4b handles screenshots on a laptop"
+          tags:
+            - { tag: "gemma4:e4b", size: 6.6 GB, window: "128K", score: 33.8 }
+            - { tag: "gemma4:12b", size: 7.7 GB, window: "256K", score: 27.3 }
+            - { tag: "gemma4:26b", size: 16 GB, window: "256K" }
+            - { tag: "gemma4:31b", size: 19 GB, window: "256K", score: 44.9 }
+        - names: ["qwen3.5"]
+          about: "Multimodal family with a genuinely usable 4b vision model"
+          tags:
+            - { tag: "qwen3.5:2b", size: 2.7 GB, window: "256K" }
+            - { tag: "qwen3.5:4b", size: 3.3 GB, window: "256K" }
+            - { tag: "qwen3.5:9b", size: 6.6 GB, window: "256K" }
+        - names: ["minicpm-v4.6", "minicpm-v4.5"]
+          about: "Strong OCR and document QA for its size; popular for invoice and form extraction"
+          tags:
+            - { tag: "minicpm-v4.6", size: 1.6 GB, window: "256K" }
+            - { tag: "minicpm-v4.5:8b", size: 6.1 GB, window: "40K" }
+        - names: ["glm-ocr"]
+          about: "Purpose-built document OCR — the best text-per-GB on scanned pages"
+          tags:
+            - { tag: "glm-ocr", size: 2.7 GB, window: "128K" }
+        - names: ["molmo3"]
+          about: "Ai2's fully open VLM; pointing, multi-image and spatial/3D questions"
+          tags:
+            - { tag: "molmo3:4b", size: 4.5 GB, window: "16K" }
+            - { tag: "molmo3:8b", size: 7.4 GB, window: "16K" }
+        - names: ["molmoweb2"]
+          about: "Browser agents that finish tasks by reading screenshots"
+          tags:
+            - { tag: "molmoweb2:2b", size: 2.0 GB, window: "256K" }
+            - { tag: "molmoweb2:4b", size: 3.4 GB, window: "256K" }
+            - { tag: "molmoweb2:9b", size: 6.6 GB, window: "256K" }
+            - { tag: "molmoweb2:27b", size: 18 GB, window: "256K" }
+        - names: ["qwen2.5vl"]
+          about: "Previous Qwen vision generation; still good on charts and forms"
+          tags:
+            - { tag: "qwen2.5vl:3b", size: 3.2 GB, window: "125K" }
+            - { tag: "qwen2.5vl:7b", size: 6.0 GB, window: "125K" }
+            - { tag: "qwen2.5vl:32b", size: 21 GB, window: "125K" }
+            - { tag: "qwen2.5vl:72b", size: 49 GB, window: "125K" }
+        - names: ["ministral-3"]
+          about: "Mistral's edge vision models; tiny and quick for on-device UI reading"
+          tags:
+            - { tag: "ministral-3:3b", size: 3.0 GB, window: "256K" }
+            - { tag: "ministral-3:8b", size: 6.0 GB, window: "256K" }
+            - { tag: "ministral-3:14b", size: 9.1 GB, window: "256K" }
+        - names: ["llama3.2-vision"]
+          about: "Meta's vision models; solid captions, English-only for image requests"
+          tags:
+            - { tag: "llama3.2-vision:11b", size: 7.8 GB, window: "128K" }
+            - { tag: "llama3.2-vision:90b", size: 55 GB, window: "128K" }
+        - names: ["gemma3"]
+          about: "The 2025 workhorse for image Q&A; 4b runs on almost anything"
+          tags:
+            - { tag: "gemma3:4b", size: 3.4 GB, window: "128K" }
+            - { tag: "gemma3:12b", size: 8.2 GB, window: "128K" }
+            - { tag: "gemma3:27b", size: 17 GB, window: "128K", score: 33.6 }
+        - names: ["bonsai-2"]
+          about: "Ternary-weight vision family: 27B quality in an 8.3 GB download"
+          tags:
+            - { tag: "bonsai-2:2b", size: 911 MB, window: "256K" }
+            - { tag: "bonsai-2:4b", size: 1.6 GB, window: "256K" }
+            - { tag: "bonsai-2:9b", size: 3.2 GB, window: "256K" }
+            - { tag: "bonsai-2:27b", size: 8.3 GB, window: "256K", score: 45.6 }
+        - names: ["moondream"]
+          about: "Tiny captioner and VQA model for thumbnails and quick filters"
+          tags:
+            - { tag: "moondream:1.8b", size: 1.7 GB, window: "2K" }
+        - names: ["granite3.2-vision", "deepseek-ocr"]
+          about: "Specialists: IBM's document VLM and DeepSeek's OCR-focused model"
+          tags:
+            - { tag: "granite3.2-vision:2b", size: 2.4 GB, window: "16K" }
+            - { tag: "deepseek-ocr", size: 6.7 GB, window: "8K" }
+    - id: audio
+      label: Audio
+      models:
+        - names: ["gemma4"]
+          about: "Audio plus vision plus text in one model; the simplest way to add speech input"
+          tags:
+            - { tag: "gemma4:e4b", size: 6.6 GB, window: "128K", score: 33.8 }
+            - { tag: "gemma4:12b", size: 7.7 GB, window: "256K", score: 27.3 }
+            - { tag: "gemma4:26b", size: 16 GB, window: "256K" }
+            - { tag: "gemma4:31b", size: 19 GB, window: "256K", score: 44.9 }
+        - names: ["nemotron3"]
+          about: "NVIDIA's omni model: video, audio, image and text understanding together"
+          tags:
+            - { tag: "nemotron3:33b", size: 21 GB, window: "128K" }
+        - names: ["medgemma2"]
+          about: "Google's clinical model with audio and image input for health workflows"
+          tags:
+            - { tag: "medgemma2:e4b", size: 6.6 GB, window: "128K" }
+            - { tag: "medgemma2:26b", size: 18 GB, window: "256K" }
+        - names: ["nemotron-3.5-bolt"]
+          about: "Small audio-capable model for laptops and always-on devices"
+          tags:
+            - { tag: "nemotron-3.5-bolt:e2b", size: 4.0 GB, window: "128K" }
+            - { tag: "nemotron-3.5-bolt:e4b", size: 7.2 GB, window: "128K" }
+        - names: ["lfm3-omni"]
+          about: "End-to-end model: text, images, video and audio in, text and speech out"
+          tags:
+            - { tag: "lfm3-omni:2b", size: 2.0 GB, window: "125K" }
+        - names: ["lfm3-audio"]
+          about: "Liquid AI's compact audio model for on-device voice features"
+          tags:
+            - { tag: "lfm3-audio:2b", size: 1.7 GB, window: "125K" }
+        - names: ["d1-omni"]
+          about: "Multimodal decision model that also takes audio — routing on spoken input"
+          tags:
+            - { tag: "d1-omni:600m", size: 850 MB, window: "125K" }
+            - { tag: "d1-omni:2b", size: 4.4 GB, window: "125K" }
+        - names: ["embeddinggemma-2"]
+          about: "Embeddings for text, images and audio — audio search without a second stack"
+          tags:
+            - { tag: "embeddinggemma-2:440m", size: 671 MB, window: "8K" }
+            - { tag: "embeddinggemma-2:740m", size: 1.3 GB, window: "8K" }
+        - names: ["embeddinggemma-biomed"]
+          about: "Medical text, image and audio embeddings for clinical retrieval"
+          tags:
+            - { tag: "embeddinggemma-biomed:740m", size: 1.3 GB, window: "8K" }
+    - id: embeddings
+      label: Embeddings
+      models:
+        - names: ["qwen3-embedding"]
+          about: "Best retrieval quality in the library, 100+ languages; 0.6b is the cheap default"
+          tags:
+            - { tag: "qwen3-embedding:0.6b", size: 639 MB, window: "32K" }
+            - { tag: "qwen3-embedding:4b", size: 2.5 GB, window: "40K" }
+            - { tag: "qwen3-embedding:8b", size: 4.7 GB, window: "40K" }
+        - names: ["embeddinggemma-2"]
+          about: "Google's 2026 family; 440m and 740m also embed images and audio"
+          tags:
+            - { tag: "embeddinggemma-2:270m", size: 304 MB, window: "8K" }
+            - { tag: "embeddinggemma-2:440m", size: 671 MB, window: "8K" }
+            - { tag: "embeddinggemma-2:570m", size: 918 MB, window: "8K" }
+            - { tag: "embeddinggemma-2:740m", size: 1.3 GB, window: "8K" }
+        - names: ["bge-m3"]
+          about: "Dense, sparse and multi-vector retrieval in one model; strong multilingual coverage"
+          tags:
+            - { tag: "bge-m3", size: 1.2 GB, window: "8K" }
+        - names: ["snowflake-arctic-embed2"]
+          about: "Long-context retrieval tuned for enterprise search"
+          tags:
+            - { tag: "snowflake-arctic-embed2:568m", size: 1.2 GB, window: "8K" }
+        - names: ["nomic-embed-text-v2-moe"]
+          about: "Multilingual successor to v1.5 with a 512-token window; reindex before you switch"
+          tags:
+            - { tag: "nomic-embed-text-v2-moe", size: 958 MB, window: "512" }
+        - names: ["mxbai-embed-large"]
+          about: "1024 dims, high quality for English; short 512-token window"
+          tags:
+            - { tag: "mxbai-embed-large:335m", size: 670 MB, window: "512" }
+        - names: ["embeddinggemma"]
+          about: "The 2025 Gemma embedder; superseded by embeddinggemma-2 but widely used"
+          tags:
+            - { tag: "embeddinggemma:300m", size: 622 MB, window: "2K" }
+        - names: ["nomic-embed-text"]
+          about: "The de-facto default: 768 dims, tiny, well supported by every vector DB"
+          tags:
+            - { tag: "nomic-embed-text:v1.5", size: 274 MB, window: "2K" }
+        - names: ["bge-large", "snowflake-arctic-embed"]
+          about: "Older but still reliable English embedders in every size"
+          tags:
+            - { tag: "snowflake-arctic-embed:335m", size: 669 MB, window: "512" }
+            - { tag: "bge-large:335m", size: 671 MB, window: "512" }
+        - names: ["paraphrase-multilingual"]
+          about: "Sentence-transformers classic; 50+ languages, good for Indic text"
+          tags:
+            - { tag: "paraphrase-multilingual:278m", size: 563 MB, window: "512" }
+        - names: ["granite-embedding"]
+          about: "IBM's small embedders; the 30m is the cheapest useful option"
+          tags:
+            - { tag: "granite-embedding:30m", size: 63 MB, window: "512" }
+            - { tag: "granite-embedding:278m", size: 563 MB, window: "512" }
+        - names: ["all-minilm"]
+          about: "Fastest option; fine for autocomplete-style semantic search"
+          tags:
+            - { tag: "all-minilm:22m", size: 46 MB, window: "512" }
+            - { tag: "all-minilm:33m", size: 67 MB, window: "512" }
+    - id: small
+      label: Small and edge
+      models:
+        - names: ["gemma4"]
+          about: "Best small multimodal pair in the library — text, images and audio"
+          tags:
+            - { tag: "gemma4:e2b", size: 4.6 GB, window: "128K", score: 33.9 }
+            - { tag: "gemma4:e4b", size: 6.6 GB, window: "128K", score: 33.8 }
+        - names: ["qwen3.5"]
+          about: "Newest small Qwen; the 4b is close to 2024's 30B quality"
+          tags:
+            - { tag: "qwen3.5:0.8b", size: 1.2 GB, window: "256K" }
+            - { tag: "qwen3.5:2b", size: 2.7 GB, window: "256K" }
+            - { tag: "qwen3.5:4b", size: 3.3 GB, window: "256K" }
+        - names: ["qwen3"]
+          about: "Thinking switchable per request; 4b is the best 8 GB laptop choice of 2025"
+          tags:
+            - { tag: "qwen3:0.6b", size: 523 MB, window: "40K" }
+            - { tag: "qwen3:1.7b", size: 1.4 GB, window: "40K" }
+            - { tag: "qwen3:4b", size: 2.5 GB, window: "256K" }
+        - names: ["gemma3"]
+          about: "Vision at 4b, and a 270m that fits in a browser tab"
+          tags:
+            - { tag: "gemma3:270m", size: 292 MB, window: "32K" }
+            - { tag: "gemma3:1b", size: 806 MB, window: "32K" }
+            - { tag: "gemma3:4b", size: 3.4 GB, window: "128K" }
+        - names: ["phi4-mini"]
+          about: "Maths and reasoning at 3.8B, with a 128K window"
+          tags:
+            - { tag: "phi4-mini:3.8b", size: 2.5 GB, window: "128K" }
+        - names: ["qwen2.5"]
+          about: "Proven small ladder, 29 languages, runs on a Raspberry Pi"
+          tags:
+            - { tag: "qwen2.5:0.5b", size: 398 MB, window: "32K" }
+            - { tag: "qwen2.5:1.5b", size: 986 MB, window: "32K" }
+            - { tag: "qwen2.5:3b", size: 1.9 GB, window: "32K" }
+        - names: ["llama3.2"]
+          about: "Tools-capable tiny models; the usual choice for mobile demos"
+          tags:
+            - { tag: "llama3.2:1b", size: 1.3 GB, window: "128K" }
+            - { tag: "llama3.2:3b", size: 2.0 GB, window: "128K" }
+        - names: ["granite4.2"]
+          about: "IBM's enterprise small model; Apache 2.0 and very stable formatting"
+          tags:
+            - { tag: "granite4.2:3b", size: 2.2 GB, window: "128K" }
+        - names: ["lfm3"]
+          about: "Tri-hybrid architecture built for local agents and tool loops"
+          tags:
+            - { tag: "lfm3:1.7b", size: 1.1 GB, window: "256K", score: 32.8 }
+        - names: ["lfm2"]
+          about: "Liquid's edge family. The library now holds only the 24B; for a small one, take lfm2.5:8b"
+          tags:
+            - { tag: "lfm2:24b", size: 14 GB, window: "32K" }
+        - names: ["bonsai-2"]
+          about: "Ternary weights: tiny download, vision included"
+          tags:
+            - { tag: "bonsai-2:2b", size: 911 MB, window: "256K" }
+            - { tag: "bonsai-2:4b", size: 1.6 GB, window: "256K" }
+        - names: ["smollm2"]
+          about: "Hugging Face's tiny family for tests and on-device toys"
+          tags:
+            - { tag: "smollm2:135m", size: 271 MB, window: "8K" }
+            - { tag: "smollm2:360m", size: 726 MB, window: "8K" }
+            - { tag: "smollm2:1.7b", size: 1.8 GB, window: "8K" }
+        - names: ["moondream", "tinyllama"]
+          about: "The classic single-purpose tiny models: image Q&A and plain chat"
+          tags:
+            - { tag: "tinyllama:1.1b", size: 638 MB, window: "2K" }
+            - { tag: "moondream:1.8b", size: 1.7 GB, window: "2K" }
+        - names: ["functiongemma", "tev1"]
+          about: "Specialists for routing and classification in front of a bigger model"
+          tags:
+            - { tag: "functiongemma:270m", size: 301 MB, window: "32K" }
+            - { tag: "tev1:0.8b", size: 834 MB, window: "256K" }
+    - id: safety
+      label: Safety
+      models:
+        - names: ["gpt-oss-safeguard"]
+          about: "OpenAI's safety-reasoning models; explain why content was flagged"
+          tags:
+            - { tag: "gpt-oss-safeguard:20b", size: 14 GB, window: "128K" }
+            - { tag: "gpt-oss-safeguard:120b", size: 65 GB, window: "128K" }
+        - names: ["granite4.1-guardian"]
+          about: "IBM's harm and judging model for prompts and responses, with policy names"
+          tags:
+            - { tag: "granite4.1-guardian:8b", size: 6.9 GB, window: "128K" }
+        - names: ["llama-guard3"]
+          about: "Meta's content-safety classifier; the 1b is fast enough for every request"
+          tags:
+            - { tag: "llama-guard3:1b", size: 1.6 GB, window: "128K" }
+            - { tag: "llama-guard3:8b", size: 4.9 GB, window: "128K" }
+        - names: ["shieldgemma"]
+          about: "Google's safety evaluators for input and output against defined policies"
+          tags:
+            - { tag: "shieldgemma:2b", size: 1.7 GB, window: "8K" }
+            - { tag: "shieldgemma:9b", size: 5.8 GB, window: "8K" }
+            - { tag: "shieldgemma:27b", size: 17 GB, window: "8K" }
+        - names: ["clef", "clef-flash"]
+          about: "Cloudflare's typed-question decision models for state plus schema"
+          tags:
+            - { tag: "clef-flash:9b", size: 11 GB, window: "256K" }
+            - { tag: "clef:27b", size: 18 GB, window: "256K" }
+        - names: ["pplx-decider", "pplx-decider-flash"]
+          about: "Perplexity's decision models, built on Qwen3.8-27B"
+          tags:
+            - { tag: "pplx-decider-flash:4b", size: 5.6 GB, window: "256K" }
+            - { tag: "pplx-decider:27b", size: 17 GB, window: "256K" }
+        - names: ["d3", "d3.1-nano"]
+          about: "Turn text, structured data and images into scored choices and ratings"
+          tags:
+            - { tag: "d3.1-nano:2b", size: 2.6 GB, window: "256K" }
+            - { tag: "d3:2b", size: 3.1 GB, window: "256K" }
+            - { tag: "d3:4b", size: 5.6 GB, window: "256K" }
+            - { tag: "d3:9b", size: 10 GB, window: "256K" }
+            - { tag: "d3:27b", size: 29 GB, window: "256K" }
+        - names: ["nimble-v3", "nimble"]
+          about: "Bespoke Labs: fast typed classification and routing"
+          tags:
+            - { tag: "nimble-v3:9b", size: 9.3 GB, window: "32K" }
+            - { tag: "nimble:9b", size: 9.3 GB, window: "256K" }
+        - names: ["autotrust-jev"]
+          about: "AutoTrust's decision models with probabilities and ratings"
+          tags:
+            - { tag: "autotrust-jev:9b", size: 11 GB, window: "256K" }
+            - { tag: "autotrust-jev:35b", size: 26 GB, window: "256K" }
+        - names: ["nemotron-3.5-decision"]
+          about: "NVIDIA's decision model: choices, yes/no probabilities and scores"
+          tags:
+            - { tag: "nemotron-3.5-decision:8b", size: 7.2 GB, window: "128K" }
+        - names: ["d1", "d1-omni"]
+          about: "Liquid AI's small decision models, the omni one takes audio too"
+          tags:
+            - { tag: "d1:3b", size: 3.7 GB, window: "32K" }
+            - { tag: "d1:2b", size: 3.9 GB, window: "125K" }
+            - { tag: "d1-omni:2b", size: 4.4 GB, window: "125K" }
+        - names: ["bespoke-minicheck"]
+          about: "Fact-checking: does this document support this claim? Excellent for RAG grounding"
+          tags:
+            - { tag: "bespoke-minicheck:7b", size: 4.7 GB, window: "32K" }
+        - names: ["granite3-guardian"]
+          about: "The previous IBM guardian generation; still widely deployed"
+          tags:
+            - { tag: "granite3-guardian:2b", size: 2.7 GB, window: "8K" }
+            - { tag: "granite3-guardian:8b", size: 5.8 GB, window: "8K" }
+        - names: ["tev1", "strands-decider", "laya"]
+          about: "Tiny decision models for classification, routing and scoring at the edge"
+          tags:
+            - { tag: "tev1:0.8b", size: 834 MB, window: "256K" }
+            - { tag: "laya", size: 844 MB, window: "8K" }
+            - { tag: "strands-decider:2b", size: 2.0 GB, window: "4K" }
+            - { tag: "tev1:4b", size: 4.4 GB, window: "256K" }
+    - id: translation
+      label: Translation
+      models:
+        - names: ["translategemma"]
+          about: "Purpose-built translation over 55 languages, built on Gemma 3 — the first stop for documents"
+          tags:
+            - { tag: "translategemma:4b", size: 3.3 GB, window: "128K" }
+            - { tag: "translategemma:12b", size: 8.1 GB, window: "128K" }
+            - { tag: "translategemma:27b", size: 17 GB, window: "128K" }
+        - names: ["gemma4"]
+          about: "Widest everyday multilingual coverage, with audio for spoken-language work"
+          tags:
+            - { tag: "gemma4:12b", size: 7.7 GB, window: "256K", score: 27.3 }
+            - { tag: "gemma4:26b", size: 16 GB, window: "256K" }
+            - { tag: "gemma4:31b", size: 19 GB, window: "256K", score: 44.9 }
+        - names: ["qwen3.5", "qwen3"]
+          about: "Strong across 100+ languages, including Indic scripts"
+          tags:
+            - { tag: "qwen3.5:4b", size: 3.3 GB, window: "256K" }
+            - { tag: "qwen3.5:9b", size: 6.6 GB, window: "256K" }
+            - { tag: "qwen3.5:27b", size: 17 GB, window: "256K", score: 41.3 }
+            - { tag: "qwen3:32b", size: 20 GB, window: "40K" }
+        - names: ["aya-expanse"]
+          about: "Cohere's multilingual family, 23 languages, tuned for cross-lingual tasks"
+          tags:
+            - { tag: "aya-expanse:8b", size: 5.1 GB, window: "8K" }
+            - { tag: "aya-expanse:32b", size: 20 GB, window: "8K" }
+        - names: ["aya"]
+          about: "The original 101-language Aya; still the best for low-resource pairs"
+          tags:
+            - { tag: "aya:8b", size: 4.8 GB, window: "8K" }
+            - { tag: "aya:35b", size: 20 GB, window: "8K" }
+        - names: ["exaone3.5"]
+          about: "LG's bilingual Korean/English models; unusually good small sizes"
+          tags:
+            - { tag: "exaone3.5:2.4b", size: 1.6 GB, window: "32K" }
+            - { tag: "exaone3.5:7.8b", size: 4.8 GB, window: "32K" }
+            - { tag: "exaone3.5:32b", size: 19 GB, window: "32K" }
+        - names: ["granite4.2"]
+          about: "IBM's enterprise multilingual family, 12+ languages, Apache 2.0"
+          tags:
+            - { tag: "granite4.2:3b", size: 2.2 GB, window: "128K" }
+            - { tag: "granite4.2:8b", size: 5.3 GB, window: "128K", score: 31 }
+            - { tag: "granite4.2:30b", size: 18 GB, window: "128K" }
+        - names: ["yi", "glm4", "llama2-chinese"]
+          about: "Chinese-first families; yi-34b is the strongest open bilingual at its size"
+          tags:
+            - { tag: "yi:6b", size: 3.5 GB, window: "4K" }
+            - { tag: "glm4:9b", size: 5.5 GB, window: "128K" }
+            - { tag: "llama2-chinese:13b", size: 7.4 GB, window: "4K" }
+            - { tag: "yi:34b", size: 19 GB, window: "4K" }
+        - names: ["command-r7b-arabic"]
+          about: "Cohere's Arabic-tuned 7B; strong on Modern Standard Arabic"
+          tags:
+            - { tag: "command-r7b-arabic:7b", size: 5.1 GB, window: "16K" }
+        - names: ["sailor2"]
+          about: "Sea AI Lab's Southeast Asian family (Thai, Vietnamese, Indonesian, Malay)"
+          tags:
+            - { tag: "sailor2:1b", size: 1.1 GB, window: "32K" }
+            - { tag: "sailor2:8b", size: 5.2 GB, window: "32K" }
+            - { tag: "sailor2:20b", size: 12 GB, window: "32K" }
+        - names: ["paraphrase-multilingual"]
+          about: "Multilingual embeddings for cross-language search and dedup"
+          tags:
+            - { tag: "paraphrase-multilingual:278m", size: 563 MB, window: "512" }
+    - id: domain
+      label: Specialists
+      models:
+        - names: ["medgemma2"]
+          about: "Google's clinical model: radiology images, medical text and audio, health workflows"
+          tags:
+            - { tag: "medgemma2:e4b", size: 6.6 GB, window: "128K" }
+            - { tag: "medgemma2:26b", size: 18 GB, window: "256K" }
+        - names: ["medgemma", "medgemma1.5"]
+          about: "The previous clinical generation; still the most-used open medical VLM"
+          tags:
+            - { tag: "medgemma:4b", size: 3.3 GB, window: "128K" }
+            - { tag: "medgemma1.5", size: 3.3 GB, window: "128K" }
+            - { tag: "medgemma:27b", size: 17 GB, window: "128K" }
+        - names: ["meditron", "medllama2"]
+          about: "Llama-2-based medical models; good for exam-style and guideline questions"
+          tags:
+            - { tag: "meditron:7b", size: 3.8 GB, window: "2K" }
+            - { tag: "medllama2:7b", size: 3.8 GB, window: "4K" }
+            - { tag: "meditron:70b", size: 39 GB, window: "4K" }
+        - names: ["sqlcoder", "duckdb-nsql"]
+          about: "Text-to-SQL specialists; far more reliable than a chat model on schemas"
+          tags:
+            - { tag: "duckdb-nsql:7b", size: 3.8 GB, window: "16K" }
+            - { tag: "sqlcoder:7b", size: 4.1 GB, window: "32K" }
+            - { tag: "sqlcoder:15b", size: 9.0 GB, window: "8K" }
+        - names: ["rnj-1"]
+          about: "Essential AI; trained from scratch for code and STEM, MIT licence"
+          tags:
+            - { tag: "rnj-1:8b", size: 5.1 GB, window: "32K" }
+        - names: ["nuextract"]
+          about: "Schema-constrained extraction into JSON; its window is short, so split long documents"
+          tags:
+            - { tag: "nuextract:3.8b", size: 2.2 GB, window: "4K" }
+        - names: ["reader-lm"]
+          about: "Jina's HTML-to-Markdown model — the cleanest way to prep web pages for RAG"
+          tags:
+            - { tag: "reader-lm:0.5b", size: 352 MB, window: "250K" }
+            - { tag: "reader-lm:1.5b", size: 935 MB, window: "250K" }
+        - names: ["granite4.2"]
+          about: "Enterprise RAG: citation-friendly answers, multilingual, Apache 2.0"
+          tags:
+            - { tag: "granite4.2:8b", size: 5.3 GB, window: "128K", score: 31 }
+            - { tag: "granite4.2:30b", size: 18 GB, window: "128K" }
+        - names: ["embeddinggemma-biomed"]
+          about: "Medical embeddings for clinical retrieval and de-duplication"
+          tags:
+            - { tag: "embeddinggemma-biomed:740m", size: 1.3 GB, window: "8K" }
+  rest:
+    - { name: "gemma2", can: "", sizes: "2b, 9b, 27b", pulls: "38.4M" }
+    - { name: "mistral", can: "tools", sizes: "7b", pulls: "34.5M" }
+    - { name: "llama3", can: "", sizes: "8b, 70b", pulls: "26.2M" }
+    - { name: "phi3", can: "", sizes: "3.8b, 14b", pulls: "18.5M" }
+    - { name: "llava", can: "vision", sizes: "7b, 13b, 34b", pulls: "15.6M" }
+    - { name: "codellama", can: "", sizes: "7b, 13b, 34b, 70b", pulls: "8.9M" }
+    - { name: "qwen", can: "", sizes: "0.5b, 1.8b, 4b, 7b, 14b, 32b, 72b, 110b", pulls: "8.6M" }
+    - { name: "gemma", can: "", sizes: "2b, 7b", pulls: "8.6M" }
+    - { name: "llama2", can: "", sizes: "7b, 13b, 70b", pulls: "7.7M" }
+    - { name: "qwen2", can: "tools", sizes: "0.5b, 1.5b, 7b, 72b", pulls: "6.5M" }
+    - { name: "minicpm-v", can: "vision", sizes: "8b", pulls: "5.9M" }
+    - { name: "deepseek-coder", can: "", sizes: "1.3b, 6.7b, 33b", pulls: "5.1M" }
+    - { name: "dolphin3", can: "", sizes: "8b", pulls: "4.3M" }
+    - { name: "deepseek-v3", can: "", sizes: "671b", pulls: "3.9M" }
+    - { name: "olmo2", can: "", sizes: "7b, 13b", pulls: "3.8M" }
+    - { name: "deepseek-coder-v2", can: "", sizes: "16b, 236b", pulls: "3.5M" }
+    - { name: "codegemma", can: "", sizes: "2b, 7b", pulls: "3.4M" }
+    - { name: "orca-mini", can: "", sizes: "3b, 7b, 13b, 70b", pulls: "3.3M" }
+    - { name: "mistral-small", can: "tools", sizes: "22b, 24b", pulls: "3.2M" }
+    - { name: "starcoder2", can: "", sizes: "3b, 7b, 15b", pulls: "3.2M" }
+    - { name: "nemotron-3-super", can: "tools, thinking", sizes: "120b", pulls: "3.1M" }
+    - { name: "granite3.1-moe", can: "tools", sizes: "1b, 3b", pulls: "3.1M" }
+    - { name: "mixtral", can: "tools", sizes: "8x7b, 8x22b", pulls: "3M" }
+    - { name: "llama2-uncensored", can: "", sizes: "7b, 70b", pulls: "2.8M" }
+    - { name: "gemma3n", can: "vision", sizes: "e2b, e4b", pulls: "2.7M" }
+    - { name: "falcon3", can: "", sizes: "1b, 3b, 7b, 10b", pulls: "2.7M" }
+    - { name: "smollm", can: "", sizes: "135m, 360m, 1.7b", pulls: "2.7M" }
+    - { name: "llava-llama3", can: "vision", sizes: "8b", pulls: "2.4M" }
+    - { name: "dolphin-llama3", can: "", sizes: "8b, 70b", pulls: "2.3M" }
+    - { name: "starcoder", can: "", sizes: "1b, 3b, 7b, 15b", pulls: "2.3M" }
+    - { name: "cogito", can: "tools", sizes: "3b, 8b, 14b, 32b, 70b", pulls: "2.2M" }
+    - { name: "wizardcoder", can: "", sizes: "33b", pulls: "2.2M" }
+    - { name: "openhermes", can: "", sizes: "", pulls: "2.1M" }
+    - { name: "dolphin-mixtral", can: "", sizes: "8x7b, 8x22b", pulls: "2.1M" }
+    - { name: "dolphin-mistral", can: "", sizes: "7b", pulls: "2M" }
+    - { name: "llama4", can: "vision, tools", sizes: "16x17b, 128x17b", pulls: "2M" }
+    - { name: "granite-code", can: "", sizes: "3b, 8b, 20b, 34b", pulls: "1.8M" }
+    - { name: "granite4", can: "tools", sizes: "350m, 1b, 3b", pulls: "1.7M" }
+    - { name: "dolphin-phi", can: "", sizes: "2.7b", pulls: "1.7M" }
+    - { name: "mistral-openorca", can: "", sizes: "7b", pulls: "1.6M" }
+    - { name: "phi", can: "", sizes: "2.7b", pulls: "1.6M" }
+    - { name: "openchat", can: "", sizes: "7b", pulls: "1.5M" }
+    - { name: "falcon", can: "", sizes: "7b, 40b, 180b", pulls: "1.4M" }
+    - { name: "codestral", can: "", sizes: "22b", pulls: "1.4M" }
+    - { name: "vicuna", can: "", sizes: "7b, 13b, 33b", pulls: "1.4M" }
+    - { name: "wizard-vicuna-uncensored", can: "", sizes: "7b, 13b, 30b", pulls: "1.4M" }
+    - { name: "deepseek-llm", can: "", sizes: "7b, 67b", pulls: "1.4M" }
+    - { name: "mistral-large", can: "tools", sizes: "123b", pulls: "1.4M" }
+    - { name: "llava-phi3", can: "vision", sizes: "3.8b", pulls: "1.4M" }
+    - { name: "zephyr", can: "", sizes: "7b, 141b", pulls: "1.4M" }
+    - { name: "nous-hermes", can: "", sizes: "7b, 13b", pulls: "1.3M" }
+    - { name: "neural-chat", can: "", sizes: "7b", pulls: "1.3M" }
+    - { name: "deepseek-v2", can: "", sizes: "16b, 236b", pulls: "1.3M" }
+    - { name: "wizardlm2", can: "", sizes: "7b, 8x22b", pulls: "1.3M" }
+    - { name: "lfm2.5-thinking", can: "tools, thinking", sizes: "1.2b", pulls: "1.3M" }
+    - { name: "granite3.3", can: "tools", sizes: "2b, 8b", pulls: "1.2M" }
+    - { name: "codeqwen", can: "", sizes: "7b", pulls: "1.2M" }
+    - { name: "stable-code", can: "", sizes: "3b", pulls: "1.2M" }
+    - { name: "yi-coder", can: "", sizes: "1.5b, 9b", pulls: "1.2M" }
+    - { name: "nous-hermes2", can: "", sizes: "10.7b, 34b", pulls: "1.2M" }
+    - { name: "internlm2", can: "", sizes: "1m, 1.8b, 7b, 20b", pulls: "1.2M" }
+    - { name: "stablelm2", can: "", sizes: "1.6b, 12b", pulls: "1.2M" }
+    - { name: "wizard-math", can: "", sizes: "7b, 13b, 70b", pulls: "1.2M" }
+    - { name: "xwinlm", can: "", sizes: "7b, 13b", pulls: "1.1M" }
+    - { name: "dolphincoder", can: "", sizes: "7b, 15b", pulls: "1.1M" }
+    - { name: "phi3.5", can: "", sizes: "3.8b", pulls: "1.1M" }
+    - { name: "mistral-small3.1", can: "vision, tools", sizes: "24b", pulls: "1.1M" }
+    - { name: "samantha-mistral", can: "", sizes: "7b", pulls: "1.1M" }
+    - { name: "llama3-chatqa", can: "", sizes: "8b, 70b", pulls: "1.1M" }
+    - { name: "yarn-llama2", can: "", sizes: "7b, 13b", pulls: "1.1M" }
+    - { name: "llama3-gradient", can: "", sizes: "8b, 70b", pulls: "1.1M" }
+    - { name: "phind-codellama", can: "", sizes: "34b", pulls: "1.1M" }
+    - { name: "starling-lm", can: "", sizes: "7b", pulls: "1.1M" }
+    - { name: "solar", can: "", sizes: "10.7b", pulls: "1.1M" }
+    - { name: "granite3-dense", can: "tools", sizes: "2b, 8b", pulls: "1.1M" }
+    - { name: "nemotron-3-nano", can: "tools, thinking", sizes: "4b, 30b", pulls: "1.1M" }
+    - { name: "granite3.1-dense", can: "tools", sizes: "2b, 8b", pulls: "1.1M" }
+    - { name: "stable-beluga", can: "", sizes: "7b, 13b, 70b", pulls: "1M" }
+    - { name: "wizardlm", can: "", sizes: "", pulls: "1M" }
+    - { name: "orca2", can: "", sizes: "7b, 13b", pulls: "1M" }
+    - { name: "deepcoder", can: "", sizes: "1.5b, 14b", pulls: "1M" }
+    - { name: "granite3-moe", can: "tools", sizes: "1b, 3b", pulls: "1M" }
+    - { name: "llama-pro", can: "", sizes: "", pulls: "990.5K" }
+    - { name: "yarn-mistral", can: "", sizes: "7b", pulls: "972.5K" }
+    - { name: "nexusraven", can: "", sizes: "13b", pulls: "966.5K" }
+    - { name: "bakllava", can: "vision", sizes: "7b", pulls: "961.8K" }
+    - { name: "ornith", can: "tools, thinking", sizes: "9b, 35b", pulls: "883.1K" }
+    - { name: "granite4.1", can: "tools", sizes: "3b, 8b, 30b", pulls: "788.8K" }
+    - { name: "tinydolphin", can: "", sizes: "1.1b", pulls: "780.3K" }
+    - { name: "nemotron-mini", can: "tools", sizes: "4b", pulls: "770.4K" }
+    - { name: "codegeex4", can: "", sizes: "9b", pulls: "742.6K" }
+    - { name: "opencoder", can: "", sizes: "1.5b, 8b", pulls: "727.4K" }
+    - { name: "wizardlm-uncensored", can: "", sizes: "13b", pulls: "694.7K" }
+    - { name: "nemotron", can: "tools", sizes: "70b", pulls: "673.8K" }
+    - { name: "reflection", can: "", sizes: "70b", pulls: "658K" }
+    - { name: "codeup", can: "", sizes: "13b", pulls: "645.1K" }
+    - { name: "qwen3-next", can: "tools, thinking", sizes: "80b", pulls: "643.2K" }
+    - { name: "athene-v2", can: "tools", sizes: "72b", pulls: "638.5K" }
+    - { name: "nous-hermes2-mixtral", can: "", sizes: "8x7b", pulls: "635K" }
+    - { name: "everythinglm", can: "", sizes: "13b", pulls: "615.3K" }
+    - { name: "megadolphin", can: "", sizes: "120b", pulls: "613.2K" }
+    - { name: "solar-pro", can: "", sizes: "22b", pulls: "605.7K" }
+    - { name: "magicoder", can: "", sizes: "7b", pulls: "601.3K" }
+    - { name: "stablelm-zephyr", can: "", sizes: "3b", pulls: "589.1K" }
+    - { name: "notus", can: "", sizes: "7b", pulls: "588.5K" }
+    - { name: "falcon2", can: "", sizes: "11b", pulls: "584.3K" }
+    - { name: "notux", can: "", sizes: "8x7b", pulls: "583.4K" }
+    - { name: "firefunction-v2", can: "tools", sizes: "70b", pulls: "567.6K" }
+    - { name: "mistrallite", can: "", sizes: "7b", pulls: "566.3K" }
+    - { name: "wizard-vicuna", can: "", sizes: "13b", pulls: "559.3K" }
+    - { name: "open-orca-platypus2", can: "", sizes: "13b", pulls: "551.8K" }
+    - { name: "codebooga", can: "", sizes: "34b", pulls: "547.1K" }
+    - { name: "goliath", can: "", sizes: "", pulls: "539.8K" }
+    - { name: "olmo-3", can: "tools, thinking", sizes: "7b, 32b", pulls: "521K" }
+    - { name: "granite3.2", can: "tools", sizes: "2b, 8b", pulls: "506.4K" }
+    - { name: "mistral-medium-3.5", can: "vision, tools, thinking", sizes: "128b", pulls: "463.8K" }
+    - { name: "devstral-2", can: "tools", sizes: "123b", pulls: "452.5K" }
+    - { name: "r1-1776", can: "", sizes: "70b, 671b", pulls: "452.5K" }
+    - { name: "tulu3", can: "", sizes: "8b, 70b", pulls: "448.5K" }
+    - { name: "dbrx", can: "", sizes: "132b", pulls: "406.8K" }
+    - { name: "alfred", can: "", sizes: "40b", pulls: "380.6K" }
+    - { name: "phi4-mini-reasoning", can: "", sizes: "3.8b", pulls: "351.2K" }
+    - { name: "qwen3.8-flash-next", can: "vision, tools, thinking", sizes: "", pulls: "349.4K" }
+    - { name: "olmo-3.1", can: "tools, thinking", sizes: "32b", pulls: "344.5K" }
+    - { name: "deepseek-v2.5", can: "", sizes: "236b", pulls: "333K" }
+    - { name: "command-a", can: "tools", sizes: "111b", pulls: "269.8K" }
+    - { name: "cogito-2.1", can: "", sizes: "671b", pulls: "267.7K" }
+    - { name: "marco-o1", can: "", sizes: "7b", pulls: "244.7K" }
+    - { name: "laguna-s-2.1", can: "tools, thinking", sizes: "", pulls: "232.6K" }
+    - { name: "nemotron-cascade-2", can: "tools, thinking", sizes: "30b", pulls: "220.4K" }
+    - { name: "phonon", can: "", sizes: "", pulls: "217.9K" }
+    - { name: "flint", can: "tools, thinking", sizes: "40b", pulls: "161K" }
+    - { name: "lfm3-vl", can: "vision, tools, thinking", sizes: "2b", pulls: "110.6K" }
+    - { name: "kev", can: "decision", sizes: "", pulls: "80.4K" }
+    - { name: "laguna-xs.2", can: "tools, thinking", sizes: "", pulls: "70.8K" }
+    - { name: "muse-glimmer-1.5", can: "vision, tools, thinking", sizes: "30b", pulls: "50.7K" }

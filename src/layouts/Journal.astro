@@ -5,7 +5,8 @@
 // own widths, and edition.js loads the page again when the width crosses 900 px. The design's
 // page router, last as in the design, turns to the next page's address by fetching its file
 // and placing its page next to this one. The site's own scripts follow it: the archives'
-// filters and order (archive.js) and the episode page's player (player.js, with player.css).
+// filters and order (archive.js), the episode page's player (player.js, with player.css) and the
+// model finder (models.js; its stylesheet travels with the page that has one, Guide.astro).
 import wrapperCss from '../styles/wrapper.css?raw';
 import editionCss from '../styles/edition.css?raw';
 import playerCss from '../styles/player.css?raw';
@@ -20,6 +21,7 @@ import routerJs from '../scripts/router.js?url';
 import archiveJs from '../scripts/archive.js?url';
 import searchJs from '../scripts/search.js?url';
 import playerJs from '../scripts/player.js?url';
+import modelsJs from '../scripts/models.js?url';
 import Frame from '../components/Frame.astro';
 import Tabs from '../components/Tabs.astro';
 import Dock from '../components/Dock.astro';
@@ -115,5 +117,6 @@ const record = item?.schema ?? schema;
 <script is:inline src={archiveJs}></script>
 <script is:inline src={searchJs}></script>
 <script is:inline src={playerJs}></script>
+<script is:inline src={modelsJs}></script>
 </body>
 </html>

@@ -55,6 +55,8 @@ Ideas outside the agreed scope. Nothing here is built unless you pick it.
 - A check that fetches the live site after a deploy — the seven pages, the three files for machines, the `www` redirect and `http://` being sent on. Everything in the suite today reads `dist/` or a local preview, so nothing would catch the live domain regressing; it needs somewhere to run that is not this laptop.
 - `public/_redirects` is read by Workers' static assets, so if an address ever moves, old addresses can be kept alive from the repository rather than the dashboard. Nothing has moved yet, and a file name is a page address that never changes after publishing.
 - Cloudflare's *Bot Preference Sync* is on for the zone. It is doing nothing while the site serves its own `robots.txt`, but it is a setting that can write one, so it is worth a look if the live file ever stops matching the build's.
+- Every page but the guide to local models names itself with an `h2`, as the design does. An `h1` drawn the same way would tell search engines and screen readers which heading is the page's; it changes the reference's markup.
+- The sizes, windows and scores in `src/data/models.yaml` are as of 2026-12-22 and do not follow Ollama's library. A script that checks them against the tag pages would show what has changed.
 
 ## Found in the design files
 
