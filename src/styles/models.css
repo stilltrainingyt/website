@@ -69,7 +69,15 @@
    to start, its flip cards for the jobs, its note and clip (ideas.css) on the sunk leaf for the
    board, and its field, which its menus follow. */
 :root:has(#board){overflow-anchor:none} /* models.js keeps the thing pressed in its place itself */
-#board h2,#catalogue h2{scroll-margin-top:var(--space-72px); outline:none}
+#shelf h2,#board h2,#catalogue h2{scroll-margin-top:var(--space-72px)}
+#models-start h2,#shelf h2,#board h2,#catalogue h2{outline:none}
+/* The ways around the page (step 37): the design's field and small buttons. */
+.mlook{display:flex; flex-wrap:nowrap; gap:var(--space-12px)}
+.mlook input{flex:1 1 auto; min-width:0}
+.mways{display:flex; flex-wrap:wrap; gap:var(--space-12px)}
+.mhead{display:flex; align-items:flex-start; justify-content:space-between; gap:var(--space-14px)}
+.mhead h2{flex:1 1 auto; min-width:0}
+.mtop{flex:0 0 auto; align-self:flex-start}
 .mstart{gap:var(--space-10px); padding-bottom:var(--space-16px)}
 .mstart p{color:var(--ink-2)}
 .mstart .mini{align-self:flex-start; margin-top:auto}
@@ -77,6 +85,9 @@
 .mdeck .card{gap:var(--space-10px); padding:var(--space-18px)}
 .mdeck .card p{color:var(--ink-2); font-size:var(--font-size-15_5px)}
 .mdeck .card .small{font-size:var(--font-size-12_5px)}
+.mfirst{display:flex; flex-direction:column; gap:var(--space-2px)}
+.mdeck .mfirst b{color:var(--ink); font-family:var(--mono); font-size:var(--font-size-14px); overflow-wrap:anywhere}
+.mdeck .back .muse{display:none}
 .mdeck .foot{display:flex; flex-wrap:wrap; gap:var(--space-10px); margin-top:auto}
 .mdeck .foot .mini{padding-inline:var(--space-10px)}
 .mputs{display:flex; flex-wrap:wrap; gap:var(--space-10px)}
@@ -113,11 +124,18 @@
 }
 @media not all and (min-width:900px){
   .leaf h1::after{width:96px; margin-top:var(--space-14px)}
-  /* On a phone the jobs' cards stand two deep in the design's rail, swiped sideways. */
-  .mdeck{display:grid; grid-template-columns:none; grid-template-rows:repeat(2,auto); grid-auto-flow:column; grid-auto-columns:78%; gap:var(--space-22px) var(--space-16px);
-    overflow-x:auto; scroll-snap-type:x mandatory; margin-inline:var(--space-minus-20px); padding:var(--space-6px) var(--space-20px) var(--space-16px); scroll-padding-inline:var(--space-20px); scrollbar-width:none}
-  .mdeck::-webkit-scrollbar{display:none}
-  .mdeck .flipcard{scroll-snap-align:start}
+  /* On a phone the jobs' cards stand two across, and each is only as tall as the side it shows:
+     what the job is moves to the back, and the side turned away is laid over, not under. */
+  .mdeck{display:grid; grid-template-columns:repeat(auto-fill,minmax(max(var(--size-120px),40%),1fr)); gap:var(--space-18px) var(--space-14px)}
+  .mdeck .card{gap:var(--space-8px); padding:var(--space-12px)}
+  .mdeck h3{font-size:var(--font-size-18px); overflow-wrap:anywhere}
+  .mdeck .front .muse{display:none}
+  .mdeck .back .muse{display:block; font-size:var(--font-size-14px)}
+  .mdeck .foot .mini{width:100%; letter-spacing:0}
+  .mdeck:has(.flipped) .flipcard{align-self:start}
+  .mways{flex-wrap:nowrap; gap:var(--space-10px)}
+  .mways .mini{flex:1 1 auto; padding-inline:var(--space-4px); letter-spacing:0}
+  .mdeck .flipcard:not(.flipped) .back,.mdeck .flipped .front{position:absolute; inset:0; overflow:hidden}
   .mboard{grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-34px) var(--space-16px)}
   /* Two models fit a phone: each line's name stands over its values, and stays as they are swiped. */
   .mbeside tr{display:grid; grid-template-columns:repeat(var(--beside,1),minmax(50cqw,1fr))}

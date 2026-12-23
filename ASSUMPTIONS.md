@@ -549,3 +549,15 @@ You approved the three new screens as drawn on 2026-11-11: the episode page's no
 | A shared comparison opens at the board, and a name sent from the home page opens at the list | They are now below other sheets | The end of `finderParts` in `src/scripts/models.js` |
 | The comparison's table is drawn just after the press that adds a model, not within it | At 4x that press took up to 232 ms; now 80 at most | — |
 | The suites on 2026-12-24: `site`, `fixtures` and `behaviour` in one run, 381 passed, 30 skipped, none flaky. `test:site-speed`, which measures the home page, missed the turn away from it (pocket 317 ms, desktop 502) and the press on desktop (208 against 200); `main` missed the turn as widely on the same machine that night (349 to 502). This page at 4x, three runs: largest paint 1908 ms at most, layout shift 0.006, a press or key within 168 ms | The misses are the home page's: see `PARKING_LOT.md` | — |
+
+## Step 37, ways around the models page
+
+| Assumption | Why | To overrule |
+| --- | --- | --- |
+| The top of the page has a search by name and a button to each section below, and each section has a button back to the top. You approved the three changes on 2026-12-24 | The list's own search stood four screens down, and nothing led from one section to another | `ways:` in `src/data/models.yaml` |
+| No bar of links stays on the screen while the page scrolls | A phone already has the site's bar, and the comparison's once a model is picked | — |
+| A search from the top looks through every model: it clears the job, family and abilities chosen in the list, and keeps the computer, memory and order | Someone who types a name wants that model, not that model within an earlier choice | `[data-look]` in `src/scripts/models.js` |
+| A card's front names the job's best model, or its most downloaded where the job has no ranking (maths and science) | A card had to be turned before it named any model | `first:` and `popular:` in `src/data/models.yaml` |
+| On a phone the cards stand two across, one below about 340 px, and each is as tall as the side it shows, so turning one makes it taller. The line on what the job is stands on the back there | The rail hid most of the twelve cards to the side; both sides' height at once would make the section twice as long | The end of `src/styles/models.css` |
+| The jump buttons leave the address as it is | The site's router owns the address, and Back should leave the page, not step through its sections | `[data-way]` in `src/scripts/models.js` |
+| The suites on 2026-12-24: `site`, `fixtures` and `behaviour` in one run, 384 passed, 30 skipped, none flaky. `test:site-speed`, which measures the home page, missed only the turn away from it (pocket 220 ms, desktop 302, against 200). This page at 4x, the last three runs: largest paint 1560 ms at most, layout shift 0.007, a press or key within 192 ms. Two earlier desktop runs, on a busy machine, were twice as slow on every press, up to 408 ms | The turn is the home page's: see `PARKING_LOT.md` | — |
