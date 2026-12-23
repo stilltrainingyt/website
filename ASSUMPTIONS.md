@@ -511,3 +511,18 @@ You approved the three new screens as drawn on 2026-11-11: the episode page's no
 | An idea is a file in `src/content/ideas/`: a title of 40 characters at most and a line of 90, to fit its note, then its text | "Clip ideas on a sticker size small rectangle note" | Copy `templates/idea.md` |
 | A pressed note grows over the window for 0.42 s, then fades to its page. This is a new animation, of transform and opacity only | "On clicking it can expand as a full page" | Remove `src/scripts/ideas.js`; the note is still a link |
 | The six ideas there now are samples, named so | The board needs some to be seen | Replace them before the site goes live |
+
+## Step 34, families and models side by side
+
+| Assumption | Why | To overrule |
+| --- | --- | --- |
+| Your workbook's 262 models are the ones the catalogue already listed, so they are not listed again. What it adds is on each: its family, every job its sheets list it under (with Maths and science, a new one), its abilities and its downloads | "List these models", "families ... on the basis of work like in this excel sheet" (your request) | Edit `library:` in `src/data/models.yaml` |
+| Families are the workbook's, but for `qwen2.5vl` (Qwen), `gemma3n` (Gemma) and `d3.1-nano` (D3), which it lists as families of their own. That makes 125, not 128. Three are respelled: GPT-OSS, QwQ, All-MiniLM | They are generations of the same family | Edit `family:` |
+| Ranked jobs keep their places; Translation and Specialists stay, though the workbook has no sheet for them | They hold ranked models | Remove their groups |
+| The workbook has no download sizes, so each model's were read from its own page on Ollama on 2026-12-23, one for each size it is published in. The memory filter now covers all 262 models, where it left out 136. A model whose page names no plain size has the one its bare name fetches | A memory filter that hides half the library misleads | Edit `tags:` |
+| Where one tag is a different download on a Mac and on other computers, both are shown and the larger has to fit | "The file size vs. runtime VRAM trap" (your notes) | Remove `most:` |
+| Up to four models side by side, each at a size the visitor can change; it starts at the largest that fits the chosen memory, or 16 GB. The choice is in the address, so it can be shared. On a phone two are on the screen and the rest are swiped to | "Compare different models side by side" | `MOST` and `USUAL` in `src/scripts/models.js` |
+| Abilities are Ollama's own labels and the page says so. Nothing is called verified, and there are no speeds or known quirks, as nobody has measured them here | An invented figure would mislead | See `PARKING_LOT.md` |
+| New pieces: the comparison's table, the bar of chosen models and the family link, in `src/styles/models.css`, from the design's tokens. The bar is fixed to the screen, outside the leaf, since nothing can stick inside it | Waiting for your approval | Name another look |
+| The catalogue shows 12 models at first, not 20 | Each row holds more, and a press took up to 304 ms at 4x with 20 | `data-first` in `Catalogue.astro` |
+| The suites on 2026-12-23: `site`, `fixtures` and `behaviour` in one run, 374 passed, 30 skipped, 1 flaky (a page turn's screenshot, writing to projects). `test:site-speed` missed one budget, the turn away from the home page, in all three runs with this step (pocket 264, 252, 204 ms; desktop 332, 266, 336) and in both on `main` (244, 248; 235, 354). The catalogue at 4x: largest paint 656 ms at most and layout shift 0.004, measured before its presses were lightened; after, a press or key within 184 ms in five runs of six, and up to 496 in the other, on desktop | The miss is step 33's, in `PARKING_LOT.md` | — |

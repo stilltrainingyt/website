@@ -1,8 +1,11 @@
 # The model finder on the local models article (step 24): its words, then every ranked model by
-# job, best first, then the rest of Ollama's library. An article shows it when its file says
-# finder: true.
+# job, best first, then the whole of Ollama's library that runs locally. An article shows it when
+# its file says finder: true.
 #
-# Each family in rest: names the jobs it is listed under in the library (in:), for the catalogue.
+# Each model in library: has the family it belongs to, the jobs the library lists it under (in:),
+# what it can do and its downloads, from the workbook of catalogues (snapshot:), and every size
+# it is published in, read from its own tags page on the checked date. A size with most: is a
+# different download on a Mac and on other computers, and most: is the larger. A ranked model's sizes above stand before these.
 #
 # A model's place is its order in its group. Each tag is one that `ollama run` accepts, with the
 # download size and context window its own page gave on the checked date, and its BenchLM score
@@ -10,6 +13,7 @@
 # readme states, not the 256K of their tags page.
 models:
   checked: 2026-12-22
+  snapshot: 2026-12-21
   eyebrow: Model finder
   title: What runs on your machine?
   lede: Pick your memory and the job. Tap any size to copy the command that installs it.
@@ -50,17 +54,64 @@ models:
   catalogue:
     eyebrow: Models catalogue
     title: Every Ollama model you can run locally
-    lede: "{count} model families from Ollama's library, by what they are good at. Pick a category, set your memory and choose an order, then tap a size to copy its command."
-    category: Category
+    lede: "{count} models in {families} families from Ollama's library, by what they are good at. Pick a job and your memory, then compare up to four side by side."
+    category: What is it for?
     all: All
     name: Name
-    count: "{shown} of {total} families"
-    counted: "{shown} of {total} families have a size for {memory} GB"
-    hint: Choosing a memory shows ranked families only, as the others have no checked download size.
-    none: Nothing here fits. Try more memory or another category.
+    count: "{shown} of {total} models"
+    counted: "{shown} of {total} models have a size for {memory} GB"
+    none: Nothing here matches. Try more memory, or clear your choices.
     rank: "No. {place} {job}"
     unranked: Not ranked
     guide: Read how they were ranked
+    source: "Families, jobs, abilities and download counts as Ollama's library listed them on {date}. Abilities are Ollama's own labels, not tests of ours."
+    # Jobs the library lists models under that have no ranking.
+    jobs:
+      - { id: maths, label: Maths and science }
+    family:
+      label: Family
+      open: "Browse the {count} families"
+      all: All families
+      of: "{family} family"
+    can:
+      label: It must
+      tools: Use tools
+      vision: See images
+      thinking: Think first
+      audio: Hear audio
+      embedding: Make embeddings
+      decision: Score decisions
+    pulls: Most downloaded
+    clear: Clear my choices
+    range: Where a size is a range, the download differs between Macs and other computers, and the larger one is counted.
+    compare:
+      pick: Compare
+      name: "Compare {name}"
+      title: Side by side
+      hint: Each model starts at its largest size that fits your memory, or 16 GB if you have not picked one. Press another size to change it.
+      one: "{names}. Pick one more to compare."
+      some: "{names}"
+      full: Four at a time. Remove one to add another.
+      see: Compare them
+      drop: Clear
+      remove: Remove
+      share: Copy a link to this
+      linked: Link copied. Paste it anywhere.
+      unlinked: "Copy this link: {command}"
+      need: "About {need} GB"
+      none: None listed
+      lines:
+        size: Size
+        download: Download
+        need: Memory to plan for
+        window: Longest context
+        score: Benchmark score
+        jobs: Good for
+        can: It can
+        pulls: Downloads
+        about: In short
+        command: Install it
+      best: { need: Lightest, window: Longest, score: Highest }
   # The laptop check (step 29), /laptop/, and a page to share for each of its sizes, such as
   # /laptop/16-gb/. Its counts and picks are worked out from the ranked models below, by the
   # finder's rule: a model fits when its download plus 20% is within the memory.
@@ -828,140 +879,266 @@ models:
           about: "Medical embeddings for clinical retrieval and de-duplication"
           tags:
             - { tag: "embeddinggemma-biomed:740m", size: 1.3 GB, window: "8K" }
-  rest:
-    - { name: "gemma2", in: [chat, small], can: "", sizes: "2b, 9b, 27b", pulls: "38.4M" }
-    - { name: "mistral", in: [chat, agents], can: "tools", sizes: "7b", pulls: "34.5M" }
-    - { name: "llama3", in: [chat], can: "", sizes: "8b, 70b", pulls: "26.2M" }
-    - { name: "phi3", in: [chat, small], can: "", sizes: "3.8b, 14b", pulls: "18.5M" }
-    - { name: "llava", in: [vision], can: "vision", sizes: "7b, 13b, 34b", pulls: "15.6M" }
-    - { name: "codellama", in: [chat, coding], can: "", sizes: "7b, 13b, 34b, 70b", pulls: "8.9M" }
-    - { name: "qwen", in: [chat, small], can: "", sizes: "0.5b, 1.8b, 4b, 7b, 14b, 32b, 72b, 110b", pulls: "8.6M" }
-    - { name: "gemma", in: [chat, small], can: "", sizes: "2b, 7b", pulls: "8.6M" }
-    - { name: "llama2", in: [chat], can: "", sizes: "7b, 13b, 70b", pulls: "7.7M" }
-    - { name: "qwen2", in: [chat, agents, small], can: "tools", sizes: "0.5b, 1.5b, 7b, 72b", pulls: "6.5M" }
-    - { name: "minicpm-v", in: [vision, small], can: "vision", sizes: "8b", pulls: "5.9M" }
-    - { name: "deepseek-coder", in: [coding, small], can: "", sizes: "1.3b, 6.7b, 33b", pulls: "5.1M" }
-    - { name: "dolphin3", in: [chat, coding, agents, reasoning], can: "", sizes: "8b", pulls: "4.3M" }
-    - { name: "deepseek-v3", in: [chat], can: "", sizes: "671b", pulls: "3.9M" }
-    - { name: "olmo2", in: [chat], can: "", sizes: "7b, 13b", pulls: "3.8M" }
-    - { name: "deepseek-coder-v2", in: [coding], can: "", sizes: "16b, 236b", pulls: "3.5M" }
-    - { name: "codegemma", in: [chat, coding, reasoning, small], can: "", sizes: "2b, 7b", pulls: "3.4M" }
-    - { name: "orca-mini", in: [small], can: "", sizes: "3b, 7b, 13b, 70b", pulls: "3.3M" }
-    - { name: "mistral-small", in: [chat, agents], can: "tools", sizes: "22b, 24b", pulls: "3.2M" }
-    - { name: "starcoder2", in: [coding, small], can: "", sizes: "3b, 7b, 15b", pulls: "3.2M" }
-    - { name: "nemotron-3-super", in: [agents, reasoning], can: "tools, thinking", sizes: "120b", pulls: "3.1M" }
-    - { name: "granite3.1-moe", in: [agents, small], can: "tools", sizes: "1b, 3b", pulls: "3.1M" }
-    - { name: "mixtral", in: [chat, agents], can: "tools", sizes: "8x7b, 8x22b", pulls: "3M" }
-    - { name: "llama2-uncensored", in: [chat], can: "", sizes: "7b, 70b", pulls: "2.8M" }
-    - { name: "gemma3n", in: [chat, vision], can: "vision", sizes: "e2b, e4b", pulls: "2.7M" }
-    - { name: "falcon3", in: [coding, reasoning, small], can: "", sizes: "1b, 3b, 7b, 10b", pulls: "2.7M" }
-    - { name: "smollm", in: [small], can: "", sizes: "135m, 360m, 1.7b", pulls: "2.7M" }
-    - { name: "llava-llama3", in: [chat, vision], can: "vision", sizes: "8b", pulls: "2.4M" }
-    - { name: "dolphin-llama3", in: [chat, coding], can: "", sizes: "8b, 70b", pulls: "2.3M" }
-    - { name: "starcoder", in: [coding, small], can: "", sizes: "1b, 3b, 7b, 15b", pulls: "2.3M" }
-    - { name: "cogito", in: [chat, agents, reasoning, small], can: "tools", sizes: "3b, 8b, 14b, 32b, 70b", pulls: "2.2M" }
-    - { name: "wizardcoder", in: [coding], can: "", sizes: "33b", pulls: "2.2M" }
-    - { name: "openhermes", in: [chat], can: "", sizes: "", pulls: "2.1M" }
-    - { name: "dolphin-mixtral", in: [chat, coding], can: "", sizes: "8x7b, 8x22b", pulls: "2.1M" }
-    - { name: "dolphin-mistral", in: [chat, coding], can: "", sizes: "7b", pulls: "2M" }
-    - { name: "llama4", in: [chat, agents, vision], can: "vision, tools", sizes: "16x17b, 128x17b", pulls: "2M" }
-    - { name: "granite-code", in: [coding, small], can: "", sizes: "3b, 8b, 20b, 34b", pulls: "1.8M" }
-    - { name: "granite4", in: [chat, agents, small], can: "tools", sizes: "350m, 1b, 3b", pulls: "1.7M" }
-    - { name: "dolphin-phi", in: [chat, small], can: "", sizes: "2.7b", pulls: "1.7M" }
-    - { name: "mistral-openorca", in: [chat], can: "", sizes: "7b", pulls: "1.6M" }
-    - { name: "phi", in: [chat, reasoning, small], can: "", sizes: "2.7b", pulls: "1.6M" }
-    - { name: "openchat", in: [chat], can: "", sizes: "7b", pulls: "1.5M" }
-    - { name: "falcon", in: [chat], can: "", sizes: "7b, 40b, 180b", pulls: "1.4M" }
-    - { name: "codestral", in: [chat, coding], can: "", sizes: "22b", pulls: "1.4M" }
-    - { name: "vicuna", in: [chat], can: "", sizes: "7b, 13b, 33b", pulls: "1.4M" }
-    - { name: "wizard-vicuna-uncensored", in: [chat], can: "", sizes: "7b, 13b, 30b", pulls: "1.4M" }
-    - { name: "deepseek-llm", in: [chat], can: "", sizes: "7b, 67b", pulls: "1.4M" }
-    - { name: "mistral-large", in: [chat, coding, agents, reasoning], can: "tools", sizes: "123b", pulls: "1.4M" }
-    - { name: "llava-phi3", in: [chat, vision, small], can: "vision", sizes: "3.8b", pulls: "1.4M" }
-    - { name: "zephyr", in: [chat], can: "", sizes: "7b, 141b", pulls: "1.4M" }
-    - { name: "nous-hermes", in: [chat], can: "", sizes: "7b, 13b", pulls: "1.3M" }
-    - { name: "neural-chat", in: [chat], can: "", sizes: "7b", pulls: "1.3M" }
-    - { name: "deepseek-v2", in: [chat], can: "", sizes: "16b, 236b", pulls: "1.3M" }
-    - { name: "wizardlm2", in: [chat, reasoning], can: "", sizes: "7b, 8x22b", pulls: "1.3M" }
-    - { name: "lfm2.5-thinking", in: [agents, reasoning, small], can: "tools, thinking", sizes: "1.2b", pulls: "1.3M" }
-    - { name: "granite3.3", in: [chat, agents, reasoning, small], can: "tools", sizes: "2b, 8b", pulls: "1.2M" }
-    - { name: "codeqwen", in: [chat, coding], can: "", sizes: "7b", pulls: "1.2M" }
-    - { name: "stable-code", in: [chat, coding, small], can: "", sizes: "3b", pulls: "1.2M" }
-    - { name: "yi-coder", in: [coding, small], can: "", sizes: "1.5b, 9b", pulls: "1.2M" }
-    - { name: "nous-hermes2", in: [coding, reasoning], can: "", sizes: "10.7b, 34b", pulls: "1.2M" }
-    - { name: "internlm2", in: [reasoning, small], can: "", sizes: "1m, 1.8b, 7b, 20b", pulls: "1.2M" }
-    - { name: "stablelm2", in: [small], can: "", sizes: "1.6b, 12b", pulls: "1.2M" }
-    - { name: "wizard-math", in: [reasoning], can: "", sizes: "7b, 13b, 70b", pulls: "1.2M" }
-    - { name: "xwinlm", in: [chat], can: "", sizes: "7b, 13b", pulls: "1.1M" }
-    - { name: "dolphincoder", in: [chat, coding], can: "", sizes: "7b, 15b", pulls: "1.1M" }
-    - { name: "phi3.5", in: [chat, small], can: "", sizes: "3.8b", pulls: "1.1M" }
-    - { name: "mistral-small3.1", in: [chat, agents, vision], can: "vision, tools", sizes: "24b", pulls: "1.1M" }
-    - { name: "samantha-mistral", in: [chat], can: "", sizes: "7b", pulls: "1.1M" }
-    - { name: "llama3-chatqa", in: [chat], can: "", sizes: "8b, 70b", pulls: "1.1M" }
-    - { name: "yarn-llama2", in: [chat], can: "", sizes: "7b, 13b", pulls: "1.1M" }
-    - { name: "llama3-gradient", in: [chat], can: "", sizes: "8b, 70b", pulls: "1.1M" }
-    - { name: "phind-codellama", in: [chat, coding], can: "", sizes: "34b", pulls: "1.1M" }
-    - { name: "starling-lm", in: [chat], can: "", sizes: "7b", pulls: "1.1M" }
-    - { name: "solar", in: [chat], can: "", sizes: "10.7b", pulls: "1.1M" }
-    - { name: "granite3-dense", in: [coding, agents, small], can: "tools", sizes: "2b, 8b", pulls: "1.1M" }
-    - { name: "nemotron-3-nano", in: [agents, reasoning, small], can: "tools, thinking", sizes: "4b, 30b", pulls: "1.1M" }
-    - { name: "granite3.1-dense", in: [agents, small], can: "tools", sizes: "2b, 8b", pulls: "1.1M" }
-    - { name: "stable-beluga", in: [chat], can: "", sizes: "7b, 13b, 70b", pulls: "1M" }
-    - { name: "wizardlm", in: [chat], can: "", sizes: "", pulls: "1M" }
-    - { name: "orca2", in: [chat, reasoning], can: "", sizes: "7b, 13b", pulls: "1M" }
-    - { name: "deepcoder", in: [coding, small], can: "", sizes: "1.5b, 14b", pulls: "1M" }
-    - { name: "granite3-moe", in: [agents, small], can: "tools", sizes: "1b, 3b", pulls: "1M" }
-    - { name: "llama-pro", in: [chat, coding, reasoning], can: "", sizes: "", pulls: "990.5K" }
-    - { name: "yarn-mistral", in: [chat], can: "", sizes: "7b", pulls: "972.5K" }
-    - { name: "nexusraven", in: [chat, agents], can: "", sizes: "13b", pulls: "966.5K" }
-    - { name: "bakllava", in: [chat, vision], can: "vision", sizes: "7b", pulls: "961.8K" }
-    - { name: "ornith", in: [coding, agents, reasoning], can: "tools, thinking", sizes: "9b, 35b", pulls: "883.1K" }
-    - { name: "granite4.1", in: [coding, agents, small], can: "tools", sizes: "3b, 8b, 30b", pulls: "788.8K" }
-    - { name: "tinydolphin", in: [chat, small], can: "", sizes: "1.1b", pulls: "780.3K" }
-    - { name: "nemotron-mini", in: [agents, small], can: "tools", sizes: "4b", pulls: "770.4K" }
-    - { name: "codegeex4", in: [coding], can: "", sizes: "9b", pulls: "742.6K" }
-    - { name: "opencoder", in: [chat, coding, small], can: "", sizes: "1.5b, 8b", pulls: "727.4K" }
-    - { name: "wizardlm-uncensored", in: [chat], can: "", sizes: "13b", pulls: "694.7K" }
-    - { name: "nemotron", in: [chat, agents], can: "tools", sizes: "70b", pulls: "673.8K" }
-    - { name: "reflection", in: [reasoning], can: "", sizes: "70b", pulls: "658K" }
-    - { name: "codeup", in: [chat, coding], can: "", sizes: "13b", pulls: "645.1K" }
-    - { name: "qwen3-next", in: [chat, agents, reasoning], can: "tools, thinking", sizes: "80b", pulls: "643.2K" }
-    - { name: "athene-v2", in: [coding, agents, reasoning], can: "tools", sizes: "72b", pulls: "638.5K" }
-    - { name: "nous-hermes2-mixtral", in: [chat], can: "", sizes: "8x7b", pulls: "635K" }
-    - { name: "everythinglm", in: [chat], can: "", sizes: "13b", pulls: "615.3K" }
-    - { name: "megadolphin", in: [chat], can: "", sizes: "120b", pulls: "613.2K" }
-    - { name: "solar-pro", in: [chat], can: "", sizes: "22b", pulls: "605.7K" }
-    - { name: "magicoder", in: [chat, coding], can: "", sizes: "7b", pulls: "601.3K" }
-    - { name: "stablelm-zephyr", in: [chat, small], can: "", sizes: "3b", pulls: "589.1K" }
-    - { name: "notus", in: [chat], can: "", sizes: "7b", pulls: "588.5K" }
-    - { name: "falcon2", in: [chat], can: "", sizes: "11b", pulls: "584.3K" }
-    - { name: "notux", in: [chat], can: "", sizes: "8x7b", pulls: "583.4K" }
-    - { name: "firefunction-v2", in: [chat, agents], can: "tools", sizes: "70b", pulls: "567.6K" }
-    - { name: "mistrallite", in: [chat], can: "", sizes: "7b", pulls: "566.3K" }
-    - { name: "wizard-vicuna", in: [chat], can: "", sizes: "13b", pulls: "559.3K" }
-    - { name: "open-orca-platypus2", in: [chat, coding], can: "", sizes: "13b", pulls: "551.8K" }
-    - { name: "codebooga", in: [chat, coding], can: "", sizes: "34b", pulls: "547.1K" }
-    - { name: "goliath", in: [chat], can: "", sizes: "", pulls: "539.8K" }
-    - { name: "olmo-3", in: [agents, reasoning], can: "tools, thinking", sizes: "7b, 32b", pulls: "521K" }
-    - { name: "granite3.2", in: [agents, reasoning, small], can: "tools", sizes: "2b, 8b", pulls: "506.4K" }
-    - { name: "mistral-medium-3.5", in: [chat, coding, agents, reasoning, vision], can: "vision, tools, thinking", sizes: "128b", pulls: "463.8K" }
-    - { name: "devstral-2", in: [coding, agents], can: "tools", sizes: "123b", pulls: "452.5K" }
-    - { name: "r1-1776", in: [reasoning], can: "", sizes: "70b, 671b", pulls: "452.5K" }
-    - { name: "tulu3", in: [chat, coding], can: "", sizes: "8b, 70b", pulls: "448.5K" }
-    - { name: "dbrx", in: [chat], can: "", sizes: "132b", pulls: "406.8K" }
-    - { name: "alfred", in: [chat], can: "", sizes: "40b", pulls: "380.6K" }
-    - { name: "phi4-mini-reasoning", in: [chat, reasoning, small], can: "", sizes: "3.8b", pulls: "351.2K" }
-    - { name: "qwen3.8-flash-next", in: [chat, agents, reasoning, vision], can: "vision, tools, thinking", sizes: "", pulls: "349.4K" }
-    - { name: "olmo-3.1", in: [agents, reasoning], can: "tools, thinking", sizes: "32b", pulls: "344.5K" }
-    - { name: "deepseek-v2.5", in: [chat, coding], can: "", sizes: "236b", pulls: "333K" }
-    - { name: "command-a", in: [agents], can: "tools", sizes: "111b", pulls: "269.8K" }
-    - { name: "cogito-2.1", in: [chat], can: "", sizes: "671b", pulls: "267.7K" }
-    - { name: "marco-o1", in: [reasoning], can: "", sizes: "7b", pulls: "244.7K" }
-    - { name: "laguna-s-2.1", in: [agents, reasoning], can: "tools, thinking", sizes: "", pulls: "232.6K" }
-    - { name: "nemotron-cascade-2", in: [agents, reasoning], can: "tools, thinking", sizes: "30b", pulls: "220.4K" }
-    - { name: "phonon", in: [chat, audio], can: "", sizes: "", pulls: "217.9K" }
-    - { name: "flint", in: [coding, agents, reasoning], can: "tools, thinking", sizes: "40b", pulls: "161K" }
-    - { name: "lfm3-vl", in: [agents, reasoning, vision, small], can: "vision, tools, thinking", sizes: "2b", pulls: "110.6K" }
-    - { name: "kev", in: [safety], can: "decision", sizes: "", pulls: "80.4K" }
-    - { name: "laguna-xs.2", in: [coding, agents, reasoning], can: "tools, thinking", sizes: "", pulls: "70.8K" }
-    - { name: "muse-glimmer-1.5", in: [coding, agents, reasoning, vision], can: "vision, tools, thinking", sizes: "30b", pulls: "50.7K" }
+  library:
+    - { name: "llama3.1", family: "Llama", in: [chat, agents], can: "tools", pulls: "122M", tags: [{ tag: "llama3.1:8b", size: 4.9 GB, window: "128K" }, { tag: "llama3.1:70b", size: 43 GB, window: "128K" }, { tag: "llama3.1:405b", size: 243 GB, window: "128K" }] }
+    - { name: "nomic-embed-text", family: "Nomic", in: [embeddings], can: "embedding", pulls: "101.4M", tags: [{ tag: "nomic-embed-text:v1.5", size: 274 MB, window: "2K" }] }
+    - { name: "deepseek-r1", family: "DeepSeek", in: [reasoning, agents, small], can: "tools, thinking", pulls: "96.1M", tags: [{ tag: "deepseek-r1:8b", size: 5.2 GB, window: "128K" }, { tag: "deepseek-r1:32b", size: 20 GB, window: "128K" }, { tag: "deepseek-r1:70b", size: 43 GB, window: "128K" }, { tag: "deepseek-r1:671b", size: 404 GB, window: "160K" }, { tag: "deepseek-r1:1.5b", size: 1.1 GB, window: "128K" }, { tag: "deepseek-r1:7b", size: 4.7 GB, window: "128K" }, { tag: "deepseek-r1:14b", size: 9.0 GB, window: "128K" }] }
+    - { name: "llama3.2", family: "Llama", in: [chat, agents, small], can: "tools", pulls: "90.1M", tags: [{ tag: "llama3.2:1b", size: 1.3 GB, window: "128K" }, { tag: "llama3.2:3b", size: 2.0 GB, window: "128K" }] }
+    - { name: "qwen2.5", family: "Qwen", in: [chat, agents, small], can: "tools", pulls: "52M", tags: [{ tag: "qwen2.5:0.5b", size: 398 MB, window: "32K" }, { tag: "qwen2.5:1.5b", size: 986 MB, window: "32K" }, { tag: "qwen2.5:3b", size: 1.9 GB, window: "32K" }, { tag: "qwen2.5:7b", size: 4.7 GB, window: "32K" }, { tag: "qwen2.5:14b", size: 9.0 GB, window: "32K" }, { tag: "qwen2.5:32b", size: 20 GB, window: "32K" }, { tag: "qwen2.5:72b", size: 47 GB, window: "32K" }] }
+    - { name: "qwen3", family: "Qwen", in: [chat, reasoning, agents, small], can: "tools, thinking", pulls: "48.5M", tags: [{ tag: "qwen3:30b-a3b", size: 19 GB, window: "256K" }, { tag: "qwen3:235b-a22b", size: 142 GB, window: "256K" }, { tag: "qwen3:4b", size: 2.5 GB, window: "256K" }, { tag: "qwen3:0.6b", size: 523 MB, window: "40K" }, { tag: "qwen3:1.7b", size: 1.4 GB, window: "40K" }, { tag: "qwen3:32b", size: 20 GB, window: "40K" }, { tag: "qwen3:8b", size: 5.2 GB, window: "40K" }, { tag: "qwen3:14b", size: 9.3 GB, window: "40K" }] }
+    - { name: "gemma3", family: "Gemma", in: [chat, vision, small], can: "vision", pulls: "42.8M", tags: [{ tag: "gemma3:4b", size: 3.4 GB, window: "128K" }, { tag: "gemma3:12b", size: 8.2 GB, window: "128K" }, { tag: "gemma3:27b", size: 17 GB, window: "128K" }, { tag: "gemma3:270m", size: 292 MB, window: "32K" }, { tag: "gemma3:1b", size: 806 MB, window: "32K" }] }
+    - { name: "gemma2", family: "Gemma", in: [chat, small], can: "", pulls: "38.4M", tags: [{ tag: "gemma2:2b", size: 1.6 GB, window: "8K" }, { tag: "gemma2:9b", size: 5.4 GB, window: "8K" }, { tag: "gemma2:27b", size: 16 GB, window: "8K" }] }
+    - { name: "mistral", family: "Mistral", in: [chat, agents], can: "tools", pulls: "34.5M", tags: [{ tag: "mistral:7b", size: 4.4 GB, window: "32K" }] }
+    - { name: "gemma4", family: "Gemma", in: [chat, coding, reasoning, vision, agents, audio], can: "vision, tools, thinking, audio", pulls: "31.8M", tags: [{ tag: "gemma4:31b", size: 19 GB, most: 20 GB, window: "256K" }, { tag: "gemma4:e2b", size: 4.6 GB, most: 7.5 GB, window: "128K" }, { tag: "gemma4:e4b", size: 6.6 GB, most: 9.5 GB, window: "128K" }, { tag: "gemma4:12b", size: 7.7 GB, most: 8.0 GB, window: "256K" }, { tag: "gemma4:26b", size: 16 GB, most: 19 GB, window: "256K" }] }
+    - { name: "qwen3.5", family: "Qwen", in: [chat, reasoning, vision, agents, small], can: "vision, tools, thinking", pulls: "30.6M", tags: [{ tag: "qwen3.5:27b", size: 17 GB, most: 20 GB, window: "256K" }, { tag: "qwen3.5:35b-a3b", size: 22 GB, window: "256K" }, { tag: "qwen3.5:122b-a10b", size: 81 GB, window: "256K" }, { tag: "qwen3.5:2b", size: 2.7 GB, most: 3.1 GB, window: "256K" }, { tag: "qwen3.5:4b", size: 3.3 GB, most: 4.0 GB, window: "256K" }, { tag: "qwen3.5:9b", size: 6.6 GB, most: 7.6 GB, window: "256K" }, { tag: "qwen3.5:0.8b", size: 1.2 GB, most: 1.3 GB, window: "256K" }] }
+    - { name: "llama3", family: "Llama", in: [chat], can: "", pulls: "26.2M", tags: [{ tag: "llama3:8b", size: 4.7 GB, window: "8K" }, { tag: "llama3:70b", size: 40 GB, window: "8K" }] }
+    - { name: "qwen2.5-coder", family: "Qwen", in: [chat, coding, reasoning, agents, small], can: "tools", pulls: "25.5M", tags: [{ tag: "qwen2.5-coder:3b", size: 1.9 GB, window: "32K" }, { tag: "qwen2.5-coder:7b", size: 4.7 GB, window: "32K" }, { tag: "qwen2.5-coder:14b", size: 9.0 GB, window: "32K" }, { tag: "qwen2.5-coder:32b", size: 20 GB, window: "32K" }, { tag: "qwen2.5-coder:0.5b", size: 398 MB, window: "32K" }, { tag: "qwen2.5-coder:1.5b", size: 986 MB, window: "32K" }] }
+    - { name: "phi3", family: "Phi", in: [chat, small], can: "", pulls: "18.5M", tags: [{ tag: "phi3:3.8b", size: 2.2 GB, window: "128K" }, { tag: "phi3:14b", size: 7.9 GB, window: "128K" }] }
+    - { name: "mxbai-embed-large", family: "Mxbai", in: [embeddings], can: "embedding", pulls: "18.3M", tags: [{ tag: "mxbai-embed-large:335m", size: 670 MB, window: "512" }] }
+    - { name: "gpt-oss", family: "GPT-OSS", in: [reasoning, agents], can: "tools, thinking", pulls: "16.7M", tags: [{ tag: "gpt-oss:20b", size: 14 GB, window: "128K" }, { tag: "gpt-oss:120b", size: 65 GB, window: "128K" }] }
+    - { name: "llava", family: "LLaVA", in: [vision], can: "vision", pulls: "15.6M", tags: [{ tag: "llava:7b", size: 4.7 GB, window: "32K" }, { tag: "llava:13b", size: 8.0 GB, window: "4K" }, { tag: "llava:34b", size: 20 GB, window: "4K" }] }
+    - { name: "qwen3-coder", family: "Qwen", in: [chat, coding, agents], can: "tools", pulls: "12.2M", tags: [{ tag: "qwen3-coder:30b", size: 19 GB, window: "256K" }, { tag: "qwen3-coder:480b", size: 290 GB, window: "256K" }] }
+    - { name: "bge-m3", family: "BGE", in: [embeddings], can: "embedding", pulls: "9.8M", tags: [{ tag: "bge-m3", size: 1.2 GB, window: "8K" }] }
+    - { name: "glm-ocr", family: "GLM", in: [vision, agents], can: "vision, tools", pulls: "9.7M", tags: [{ tag: "glm-ocr", size: 2.7 GB, window: "128K" }] }
+    - { name: "qwen3.8", family: "Qwen", in: [chat, coding, reasoning, vision, agents], can: "vision, tools, thinking", pulls: "9.3M", tags: [{ tag: "qwen3.8:27b", size: 18 GB, most: 19 GB, window: "256K" }] }
+    - { name: "codellama", family: "CodeLlama", in: [chat, coding], can: "", pulls: "8.9M", tags: [{ tag: "codellama:7b", size: 3.8 GB, window: "16K" }, { tag: "codellama:13b", size: 7.4 GB, window: "16K" }, { tag: "codellama:34b", size: 19 GB, window: "16K" }, { tag: "codellama:70b", size: 39 GB, window: "2K" }] }
+    - { name: "gemma", family: "Gemma", in: [chat, small], can: "", pulls: "8.6M", tags: [{ tag: "gemma:2b", size: 1.7 GB, window: "8K" }, { tag: "gemma:7b", size: 5.0 GB, window: "8K" }] }
+    - { name: "qwen", family: "Qwen", in: [chat, small], can: "", pulls: "8.6M", tags: [{ tag: "qwen:0.5b", size: 395 MB, window: "32K" }, { tag: "qwen:1.8b", size: 1.1 GB, window: "32K" }, { tag: "qwen:4b", size: 2.3 GB, window: "32K" }, { tag: "qwen:7b", size: 4.5 GB, window: "32K" }, { tag: "qwen:14b", size: 8.2 GB, window: "32K" }, { tag: "qwen:32b", size: 18 GB, window: "32K" }, { tag: "qwen:72b", size: 41 GB, window: "32K" }, { tag: "qwen:110b", size: 63 GB, window: "32K" }] }
+    - { name: "qwen3.6", family: "Qwen", in: [chat, coding, reasoning, vision, agents], can: "vision, tools, thinking", pulls: "8.3M", tags: [{ tag: "qwen3.6:27b", size: 18 GB, most: 19 GB, window: "256K" }, { tag: "qwen3.6:35b-a3b", size: 23 GB, window: "256K" }, { tag: "qwen3.6:27b-coding", size: 18 GB, most: 19 GB, window: "256K" }, { tag: "qwen3.6:35b-coding", size: 23 GB, most: 24 GB, window: "256K" }] }
+    - { name: "qwen3-vl", family: "Qwen", in: [chat, reasoning, vision, agents, small], can: "vision, tools, thinking", pulls: "8.3M", tags: [{ tag: "qwen3-vl:2b", size: 1.9 GB, window: "256K" }, { tag: "qwen3-vl:4b", size: 3.3 GB, window: "256K" }, { tag: "qwen3-vl:8b", size: 6.2 GB, window: "256K" }, { tag: "qwen3-vl:32b", size: 21 GB, window: "256K" }, { tag: "qwen3-vl:235b", size: 143 GB, window: "256K" }, { tag: "qwen3-vl:30b", size: 20 GB, window: "256K" }] }
+    - { name: "phi4", family: "Phi", in: [chat], can: "", pulls: "7.9M", tags: [{ tag: "phi4:14b", size: 9.1 GB, window: "16K" }] }
+    - { name: "llama2", family: "Llama", in: [chat], can: "", pulls: "7.7M", tags: [{ tag: "llama2:7b", size: 3.8 GB, window: "4K" }, { tag: "llama2:13b", size: 7.4 GB, window: "4K" }, { tag: "llama2:70b", size: 39 GB, window: "4K" }] }
+    - { name: "qwen2.5vl", family: "Qwen", in: [chat, vision, small], can: "vision", pulls: "7.2M", tags: [{ tag: "qwen2.5vl:3b", size: 3.2 GB, window: "125K" }, { tag: "qwen2.5vl:7b", size: 6.0 GB, window: "125K" }, { tag: "qwen2.5vl:32b", size: 21 GB, window: "125K" }, { tag: "qwen2.5vl:72b", size: 49 GB, window: "125K" }] }
+    - { name: "tinyllama", family: "TinyLlama", in: [chat, small], can: "", pulls: "7.1M", tags: [{ tag: "tinyllama:1.1b", size: 638 MB, window: "2K" }] }
+    - { name: "qwen2", family: "Qwen", in: [chat, agents, small], can: "tools", pulls: "6.5M", tags: [{ tag: "qwen2:0.5b", size: 352 MB, window: "32K" }, { tag: "qwen2:1.5b", size: 935 MB, window: "32K" }, { tag: "qwen2:7b", size: 4.4 GB, window: "32K" }, { tag: "qwen2:72b", size: 41 GB, window: "32K" }] }
+    - { name: "mistral-nemo", family: "Mistral", in: [chat, agents], can: "tools", pulls: "5.9M", tags: [{ tag: "mistral-nemo:12b", size: 7.1 GB, window: "1000K" }] }
+    - { name: "minicpm-v", family: "MiniCPM", in: [vision, small], can: "vision", pulls: "5.9M", tags: [{ tag: "minicpm-v:8b", size: 5.5 GB, window: "32K" }] }
+    - { name: "llama3.2-vision", family: "Llama", in: [chat, reasoning, vision], can: "vision", pulls: "5.8M", tags: [{ tag: "llama3.2-vision:11b", size: 7.8 GB, window: "128K" }, { tag: "llama3.2-vision:90b", size: 55 GB, window: "128K" }] }
+    - { name: "qwen3-embedding", family: "Qwen", in: [embeddings], can: "embedding", pulls: "5.3M", tags: [{ tag: "qwen3-embedding:0.6b", size: 639 MB, window: "32K" }, { tag: "qwen3-embedding:4b", size: 2.5 GB, window: "40K" }, { tag: "qwen3-embedding:8b", size: 4.7 GB, window: "40K" }] }
+    - { name: "deepseek-coder", family: "DeepSeek", in: [coding, small], can: "", pulls: "5.1M", tags: [{ tag: "deepseek-coder:1.3b", size: 776 MB, window: "16K" }, { tag: "deepseek-coder:6.7b", size: 3.8 GB, window: "16K" }, { tag: "deepseek-coder:33b", size: 19 GB, window: "16K" }] }
+    - { name: "llama3.3", family: "Llama", in: [chat, agents], can: "tools", pulls: "4.6M", tags: [{ tag: "llama3.3:70b", size: 43 GB, window: "128K" }] }
+    - { name: "dolphin3", family: "Dolphin", in: [chat, coding, agents, maths], can: "", pulls: "4.3M", tags: [{ tag: "dolphin3:8b", size: 4.9 GB, window: "128K" }] }
+    - { name: "smollm2", family: "SmolLM", in: [agents, small], can: "tools", pulls: "4.3M", tags: [{ tag: "smollm2:135m", size: 271 MB, window: "8K" }, { tag: "smollm2:360m", size: 726 MB, window: "8K" }, { tag: "smollm2:1.7b", size: 1.8 GB, window: "8K" }] }
+    - { name: "all-minilm", family: "All-MiniLM", in: [embeddings], can: "embedding", pulls: "4.1M", tags: [{ tag: "all-minilm:22m", size: 46 MB, window: "512" }, { tag: "all-minilm:33m", size: 67 MB, window: "512" }] }
+    - { name: "deepseek-v3", family: "DeepSeek", in: [chat], can: "", pulls: "3.9M", tags: [{ tag: "deepseek-v3:671b", size: 404 GB, window: "160K" }] }
+    - { name: "olmo2", family: "OLMo", in: [chat], can: "", pulls: "3.8M", tags: [{ tag: "olmo2:7b", size: 4.5 GB, window: "4K" }, { tag: "olmo2:13b", size: 8.4 GB, window: "4K" }] }
+    - { name: "deepseek-coder-v2", family: "DeepSeek", in: [coding], can: "", pulls: "3.5M", tags: [{ tag: "deepseek-coder-v2:16b", size: 8.9 GB, window: "160K" }, { tag: "deepseek-coder-v2:236b", size: 133 GB, window: "4K" }] }
+    - { name: "codegemma", family: "CodeGemma", in: [chat, coding, reasoning, small], can: "", pulls: "3.4M", tags: [{ tag: "codegemma:2b", size: 1.6 GB, window: "8K" }, { tag: "codegemma:7b", size: 5.0 GB, window: "8K" }] }
+    - { name: "orca-mini", family: "Orca", in: [small], can: "", pulls: "3.3M", tags: [{ tag: "orca-mini:3b", size: 2.0 GB, window: "2K" }, { tag: "orca-mini:7b", size: 3.8 GB, window: "4K" }, { tag: "orca-mini:13b", size: 7.4 GB, window: "4K" }, { tag: "orca-mini:70b", size: 39 GB, window: "4K" }] }
+    - { name: "embeddinggemma", family: "EmbeddingGemma", in: [embeddings], can: "embedding", pulls: "3.3M", tags: [{ tag: "embeddinggemma:300m", size: 622 MB, window: "2K" }] }
+    - { name: "snowflake-arctic-embed", family: "Snowflake", in: [embeddings], can: "embedding", pulls: "3.3M", tags: [{ tag: "snowflake-arctic-embed:335m", size: 669 MB, window: "512" }, { tag: "snowflake-arctic-embed:22m", size: 46 MB, window: "512" }, { tag: "snowflake-arctic-embed:33m", size: 67 MB, window: "512" }, { tag: "snowflake-arctic-embed:110m", size: 219 MB, window: "512" }, { tag: "snowflake-arctic-embed:137m", size: 274 MB, window: "2K" }] }
+    - { name: "mistral-small", family: "Mistral", in: [chat, agents], can: "tools", pulls: "3.2M", tags: [{ tag: "mistral-small:22b", size: 13 GB, window: "128K" }, { tag: "mistral-small:24b", size: 14 GB, window: "32K" }] }
+    - { name: "starcoder2", family: "StarCoder", in: [coding, small], can: "", pulls: "3.2M", tags: [{ tag: "starcoder2:3b", size: 1.7 GB, window: "16K" }, { tag: "starcoder2:7b", size: 4.0 GB, window: "16K" }, { tag: "starcoder2:15b", size: 9.1 GB, window: "16K" }] }
+    - { name: "translategemma", family: "Translategemma", in: [chat, vision, small], can: "vision", pulls: "3.1M", tags: [{ tag: "translategemma:4b", size: 3.3 GB, window: "128K" }, { tag: "translategemma:12b", size: 8.1 GB, window: "128K" }, { tag: "translategemma:27b", size: 17 GB, window: "128K" }] }
+    - { name: "nemotron-3-super", family: "Nemotron", in: [reasoning, agents], can: "tools, thinking", pulls: "3.1M", tags: [{ tag: "nemotron-3-super:120b", size: 87 GB, window: "256K" }] }
+    - { name: "granite3.1-moe", family: "Granite", in: [agents, small], can: "tools", pulls: "3.1M", tags: [{ tag: "granite3.1-moe:1b", size: 1.4 GB, window: "128K" }, { tag: "granite3.1-moe:3b", size: 2.0 GB, window: "128K" }] }
+    - { name: "mixtral", family: "Mixtral", in: [chat, agents], can: "tools", pulls: "3M", tags: [{ tag: "mixtral:8x7b", size: 26 GB, window: "32K" }, { tag: "mixtral:8x22b", size: 80 GB, window: "64K" }] }
+    - { name: "devstral-small-2", family: "Devstral", in: [coding, vision, agents], can: "vision, tools", pulls: "3M", tags: [{ tag: "devstral-small-2:24b", size: 15 GB, window: "384K" }] }
+    - { name: "llama2-uncensored", family: "Llama", in: [chat], can: "", pulls: "2.8M", tags: [{ tag: "llama2-uncensored:7b", size: 3.8 GB, window: "2K" }, { tag: "llama2-uncensored:70b", size: 39 GB, window: "2K" }] }
+    - { name: "gemma3n", family: "Gemma", in: [chat, vision], can: "vision", pulls: "2.7M", tags: [{ tag: "gemma3n:e2b", size: 7.8 GB, window: "32K" }, { tag: "gemma3n:e4b", size: 9.8 GB, window: "32K" }] }
+    - { name: "falcon3", family: "Falcon", in: [coding, small, maths], can: "", pulls: "2.7M", tags: [{ tag: "falcon3:1b", size: 1.8 GB, window: "8K" }, { tag: "falcon3:3b", size: 2.0 GB, window: "32K" }, { tag: "falcon3:7b", size: 4.6 GB, window: "32K" }, { tag: "falcon3:10b", size: 6.3 GB, window: "32K" }] }
+    - { name: "smollm", family: "SmolLM", in: [small], can: "", pulls: "2.7M", tags: [{ tag: "smollm:135m", size: 92 MB, window: "2K" }, { tag: "smollm:360m", size: 229 MB, window: "2K" }, { tag: "smollm:1.7b", size: 991 MB, window: "2K" }] }
+    - { name: "mistral-small3.2", family: "Mistral", in: [chat, vision, agents], can: "vision, tools", pulls: "2.6M", tags: [{ tag: "mistral-small3.2:24b", size: 15 GB, window: "128K" }] }
+    - { name: "sqlcoder", family: "Sqlcoder", in: [coding], can: "", pulls: "2.6M", tags: [{ tag: "sqlcoder:7b", size: 4.1 GB, window: "32K" }, { tag: "sqlcoder:15b", size: 9.0 GB, window: "8K" }] }
+    - { name: "llava-llama3", family: "LLaVA", in: [chat, vision], can: "vision", pulls: "2.4M", tags: [{ tag: "llava-llama3:8b", size: 5.5 GB, window: "8K" }] }
+    - { name: "moondream", family: "Moondream", in: [vision, small], can: "vision", pulls: "2.4M", tags: [{ tag: "moondream:1.8b", size: 1.7 GB, window: "2K" }] }
+    - { name: "dolphin-llama3", family: "Dolphin", in: [chat, coding], can: "", pulls: "2.3M", tags: [{ tag: "dolphin-llama3:8b", size: 4.7 GB, window: "8K" }, { tag: "dolphin-llama3:70b", size: 40 GB, window: "8K" }] }
+    - { name: "qwen3-coder-next", family: "Qwen", in: [chat, coding, agents], can: "tools", pulls: "2.3M", tags: [{ tag: "qwen3-coder-next", size: 52 GB, window: "256K" }] }
+    - { name: "qwq", family: "QwQ", in: [chat, reasoning, agents], can: "tools", pulls: "2.3M", tags: [{ tag: "qwq:32b", size: 20 GB, window: "40K" }] }
+    - { name: "starcoder", family: "StarCoder", in: [coding, small], can: "", pulls: "2.3M", tags: [{ tag: "starcoder:1b", size: 726 MB, window: "8K" }, { tag: "starcoder:3b", size: 1.8 GB, window: "8K" }, { tag: "starcoder:7b", size: 4.3 GB, window: "8K" }, { tag: "starcoder:15b", size: 9.0 GB, window: "8K" }] }
+    - { name: "glm-4.7-flash", family: "GLM", in: [reasoning, agents], can: "tools, thinking", pulls: "2.3M", tags: [{ tag: "glm-4.7-flash", size: 19 GB, window: "198K" }] }
+    - { name: "cogito", family: "Cogito", in: [chat, reasoning, agents, small], can: "tools", pulls: "2.2M", tags: [{ tag: "cogito:3b", size: 2.2 GB, window: "128K" }, { tag: "cogito:8b", size: 4.9 GB, window: "128K" }, { tag: "cogito:14b", size: 9.0 GB, window: "128K" }, { tag: "cogito:32b", size: 20 GB, window: "128K" }, { tag: "cogito:70b", size: 43 GB, window: "128K" }] }
+    - { name: "wizardcoder", family: "Wizardcoder", in: [coding], can: "", pulls: "2.2M", tags: [{ tag: "wizardcoder:33b", size: 19 GB, window: "16K" }] }
+    - { name: "dolphin-mixtral", family: "Dolphin", in: [chat, coding], can: "", pulls: "2.1M", tags: [{ tag: "dolphin-mixtral:8x7b", size: 26 GB, window: "32K" }, { tag: "dolphin-mixtral:8x22b", size: 80 GB, window: "64K" }] }
+    - { name: "openhermes", family: "Openhermes", in: [chat], can: "", pulls: "2.1M", tags: [{ tag: "openhermes", size: 4.1 GB, window: "32K" }] }
+    - { name: "phi4-mini", family: "Phi", in: [chat, reasoning, agents, small, maths], can: "tools", pulls: "2.1M", tags: [{ tag: "phi4-mini:3.8b", size: 2.5 GB, window: "128K" }] }
+    - { name: "dolphin-mistral", family: "Dolphin", in: [chat, coding], can: "", pulls: "2M", tags: [{ tag: "dolphin-mistral:7b", size: 4.1 GB, window: "32K" }] }
+    - { name: "llama4", family: "Llama", in: [chat, vision, agents], can: "vision, tools", pulls: "2M", tags: [{ tag: "llama4:16x17b", size: 67 GB, window: "10M" }, { tag: "llama4:128x17b", size: 245 GB, window: "1M" }] }
+    - { name: "hermes3", family: "Hermes", in: [agents, small], can: "tools", pulls: "1.9M", tags: [{ tag: "hermes3:8b", size: 4.7 GB, window: "128K" }, { tag: "hermes3:70b", size: 40 GB, window: "128K" }, { tag: "hermes3:3b", size: 2.0 GB, window: "128K" }, { tag: "hermes3:405b", size: 229 GB, window: "128K" }] }
+    - { name: "phi4-reasoning", family: "Phi", in: [chat, reasoning], can: "", pulls: "1.8M", tags: [{ tag: "phi4-reasoning:14b", size: 11 GB, window: "32K" }] }
+    - { name: "qwen4", family: "Qwen", in: [chat, coding, reasoning, vision, agents], can: "vision, tools, thinking", pulls: "1.8M", tags: [{ tag: "qwen4:35b-a3b", size: 37 GB, window: "1M" }] }
+    - { name: "granite-code", family: "Granite", in: [coding, small], can: "", pulls: "1.8M", tags: [{ tag: "granite-code:3b", size: 2.0 GB, window: "125K" }, { tag: "granite-code:8b", size: 4.6 GB, window: "125K" }, { tag: "granite-code:20b", size: 12 GB, window: "8K" }, { tag: "granite-code:34b", size: 19 GB, window: "8K" }] }
+    - { name: "ministral-3", family: "Ministral", in: [vision, agents, small], can: "vision, tools", pulls: "1.8M", tags: [{ tag: "ministral-3:3b", size: 3.0 GB, window: "256K" }, { tag: "ministral-3:8b", size: 6.0 GB, window: "256K" }, { tag: "ministral-3:14b", size: 9.1 GB, window: "256K" }] }
+    - { name: "dolphin-phi", family: "Dolphin", in: [chat, small], can: "", pulls: "1.7M", tags: [{ tag: "dolphin-phi:2.7b", size: 1.6 GB, window: "2K" }] }
+    - { name: "granite4", family: "Granite", in: [chat, agents, small], can: "tools", pulls: "1.7M", tags: [{ tag: "granite4:350m", size: 708 MB, window: "32K" }, { tag: "granite4:1b", size: 3.3 GB, window: "128K" }, { tag: "granite4:3b", size: 2.1 GB, window: "128K" }] }
+    - { name: "yi", family: "Yi", in: [chat], can: "", pulls: "1.7M", tags: [{ tag: "yi:6b", size: 3.5 GB, window: "4K" }, { tag: "yi:34b", size: 19 GB, window: "4K" }, { tag: "yi:9b", size: 5.0 GB, window: "4K" }] }
+    - { name: "mistral-openorca", family: "Mistral", in: [chat], can: "", pulls: "1.6M", tags: [{ tag: "mistral-openorca:7b", size: 4.1 GB, window: "32K" }] }
+    - { name: "phi", family: "Phi", in: [chat, reasoning, small], can: "", pulls: "1.6M", tags: [{ tag: "phi:2.7b", size: 1.6 GB, window: "2K" }] }
+    - { name: "command-r", family: "Command", in: [agents], can: "tools", pulls: "1.6M", tags: [{ tag: "command-r", size: 19 GB, window: "128K" }] }
+    - { name: "openchat", family: "OpenChat", in: [chat], can: "", pulls: "1.5M", tags: [{ tag: "openchat:7b", size: 4.1 GB, window: "8K" }] }
+    - { name: "magistral", family: "Magistral", in: [reasoning, agents], can: "tools, thinking", pulls: "1.5M", tags: [{ tag: "magistral:24b", size: 14 GB, window: "39K" }] }
+    - { name: "nomic-embed-text-v2-moe", family: "Nomic", in: [embeddings], can: "embedding", pulls: "1.5M", tags: [{ tag: "nomic-embed-text-v2-moe", size: 958 MB, window: "512" }] }
+    - { name: "codestral", family: "Codestral", in: [chat, coding], can: "", pulls: "1.4M", tags: [{ tag: "codestral:22b", size: 13 GB, window: "32K" }] }
+    - { name: "deepseek-llm", family: "DeepSeek", in: [chat], can: "", pulls: "1.4M", tags: [{ tag: "deepseek-llm:7b", size: 4.0 GB, window: "4K" }, { tag: "deepseek-llm:67b", size: 38 GB, window: "4K" }] }
+    - { name: "falcon", family: "Falcon", in: [chat], can: "", pulls: "1.4M", tags: [{ tag: "falcon:7b", size: 4.2 GB, window: "2K" }, { tag: "falcon:40b", size: 24 GB, window: "2K" }, { tag: "falcon:180b", size: 101 GB, window: "2K" }] }
+    - { name: "glm4", family: "GLM", in: [chat], can: "", pulls: "1.4M", tags: [{ tag: "glm4:9b", size: 5.5 GB, window: "128K" }] }
+    - { name: "llava-phi3", family: "LLaVA", in: [chat, vision, small], can: "vision", pulls: "1.4M", tags: [{ tag: "llava-phi3:3.8b", size: 2.9 GB, window: "4K" }] }
+    - { name: "mistral-large", family: "Mistral", in: [chat, coding, reasoning, agents, maths], can: "tools", pulls: "1.4M", tags: [{ tag: "mistral-large:123b", size: 73 GB, window: "128K" }] }
+    - { name: "vicuna", family: "Vicuna", in: [chat], can: "", pulls: "1.4M", tags: [{ tag: "vicuna:7b", size: 3.8 GB, window: "4K" }, { tag: "vicuna:13b", size: 7.4 GB, window: "4K" }, { tag: "vicuna:33b", size: 18 GB, window: "2K" }] }
+    - { name: "wizard-vicuna-uncensored", family: "Wizard", in: [chat], can: "", pulls: "1.4M", tags: [{ tag: "wizard-vicuna-uncensored:7b", size: 3.8 GB, window: "2K" }, { tag: "wizard-vicuna-uncensored:13b", size: 7.4 GB, window: "2K" }, { tag: "wizard-vicuna-uncensored:30b", size: 18 GB, window: "2K" }] }
+    - { name: "zephyr", family: "Zephyr", in: [chat], can: "", pulls: "1.4M", tags: [{ tag: "zephyr:7b", size: 4.1 GB, window: "32K" }, { tag: "zephyr:141b", size: 80 GB, window: "64K" }] }
+    - { name: "deepseek-v2", family: "DeepSeek", in: [chat], can: "", pulls: "1.3M", tags: [{ tag: "deepseek-v2:16b", size: 8.9 GB, window: "160K" }, { tag: "deepseek-v2:236b", size: 133 GB, window: "4K" }] }
+    - { name: "deepscaler", family: "Deepscaler", in: [chat, reasoning, small, maths], can: "", pulls: "1.3M", tags: [{ tag: "deepscaler:1.5b", size: 3.6 GB, window: "128K" }] }
+    - { name: "llama2-chinese", family: "Llama", in: [chat], can: "", pulls: "1.3M", tags: [{ tag: "llama2-chinese:13b", size: 7.4 GB, window: "4K" }, { tag: "llama2-chinese:7b", size: 3.8 GB, window: "4K" }] }
+    - { name: "neural-chat", family: "Neural", in: [chat], can: "", pulls: "1.3M", tags: [{ tag: "neural-chat:7b", size: 4.1 GB, window: "32K" }] }
+    - { name: "nous-hermes", family: "Nous", in: [chat], can: "", pulls: "1.3M", tags: [{ tag: "nous-hermes:7b", size: 3.8 GB, window: "4K" }, { tag: "nous-hermes:13b", size: 7.4 GB, window: "4K" }] }
+    - { name: "wizardlm2", family: "Wizardlm", in: [chat, reasoning], can: "", pulls: "1.3M", tags: [{ tag: "wizardlm2:7b", size: 4.1 GB, window: "32K" }, { tag: "wizardlm2:8x22b", size: 80 GB, window: "64K" }] }
+    - { name: "lfm2.5-thinking", family: "LFM", in: [reasoning, agents, small], can: "tools, thinking", pulls: "1.3M", tags: [{ tag: "lfm2.5-thinking:1.2b", size: 731 MB, window: "125K" }] }
+    - { name: "aya", family: "Aya", in: [chat], can: "", pulls: "1.2M", tags: [{ tag: "aya:8b", size: 4.8 GB, window: "8K" }, { tag: "aya:35b", size: 20 GB, window: "8K" }] }
+    - { name: "codeqwen", family: "CodeQwen", in: [chat, coding], can: "", pulls: "1.2M", tags: [{ tag: "codeqwen:7b", size: 4.2 GB, window: "64K" }] }
+    - { name: "granite3.3", family: "Granite", in: [chat, reasoning, agents, small], can: "tools", pulls: "1.2M", tags: [{ tag: "granite3.3:2b", size: 1.5 GB, window: "128K" }, { tag: "granite3.3:8b", size: 4.9 GB, window: "128K" }] }
+    - { name: "qwen2-math", family: "Qwen", in: [chat, small, maths], can: "", pulls: "1.2M", tags: [{ tag: "qwen2-math:7b", size: 4.4 GB, window: "4K" }, { tag: "qwen2-math:72b", size: 41 GB, window: "4K" }, { tag: "qwen2-math:1.5b", size: 935 MB, window: "4K" }] }
+    - { name: "stable-code", family: "Stable", in: [chat, coding, small], can: "", pulls: "1.2M", tags: [{ tag: "stable-code:3b", size: 1.6 GB, window: "16K" }] }
+    - { name: "devstral", family: "Devstral", in: [coding, agents], can: "tools", pulls: "1.2M", tags: [{ tag: "devstral:24b", size: 14 GB, window: "128K" }] }
+    - { name: "nous-hermes2", family: "Nous", in: [coding, maths], can: "", pulls: "1.2M", tags: [{ tag: "nous-hermes2:10.7b", size: 6.1 GB, window: "4K" }, { tag: "nous-hermes2:34b", size: 19 GB, window: "4K" }] }
+    - { name: "yi-coder", family: "Yi", in: [coding, small], can: "", pulls: "1.2M", tags: [{ tag: "yi-coder:1.5b", size: 866 MB, window: "128K" }, { tag: "yi-coder:9b", size: 5.0 GB, window: "128K" }] }
+    - { name: "internlm2", family: "InternLM", in: [reasoning, small], can: "", pulls: "1.2M", tags: [{ tag: "internlm2:1m", size: 4.5 GB, window: "256K" }, { tag: "internlm2:1.8b", size: 1.1 GB, window: "32K" }, { tag: "internlm2:7b", size: 4.5 GB, window: "32K" }, { tag: "internlm2:20b", size: 11 GB, window: "32K" }] }
+    - { name: "openthinker", family: "Openthinker", in: [reasoning], can: "", pulls: "1.2M", tags: [{ tag: "openthinker:7b", size: 4.7 GB, window: "32K" }, { tag: "openthinker:32b", size: 20 GB, window: "32K" }] }
+    - { name: "aya-expanse", family: "Aya", in: [agents], can: "tools", pulls: "1.2M", tags: [{ tag: "aya-expanse:8b", size: 5.1 GB, window: "8K" }, { tag: "aya-expanse:32b", size: 20 GB, window: "8K" }] }
+    - { name: "lfm2", family: "LFM", in: [agents], can: "tools", pulls: "1.2M", tags: [{ tag: "lfm2:24b", size: 14 GB, window: "32K" }] }
+    - { name: "llama-guard3", family: "Llama", in: [small, safety], can: "", pulls: "1.2M", tags: [{ tag: "llama-guard3:1b", size: 1.6 GB, window: "128K" }, { tag: "llama-guard3:8b", size: 4.9 GB, window: "128K" }] }
+    - { name: "stablelm2", family: "StableLM", in: [small], can: "", pulls: "1.2M", tags: [{ tag: "stablelm2:1.6b", size: 983 MB, window: "4K" }, { tag: "stablelm2:12b", size: 7.0 GB, window: "4K" }] }
+    - { name: "wizard-math", family: "Wizard", in: [maths], can: "", pulls: "1.2M", tags: [{ tag: "wizard-math:7b", size: 4.1 GB, window: "32K" }, { tag: "wizard-math:13b", size: 7.4 GB, window: "4K" }, { tag: "wizard-math:70b", size: 39 GB, window: "2K" }] }
+    - { name: "dolphincoder", family: "Dolphincoder", in: [chat, coding], can: "", pulls: "1.1M", tags: [{ tag: "dolphincoder:7b", size: 4.2 GB, window: "16K" }, { tag: "dolphincoder:15b", size: 9.1 GB, window: "16K" }] }
+    - { name: "granite3.2-vision", family: "Granite", in: [chat, vision, agents, small], can: "vision, tools", pulls: "1.1M", tags: [{ tag: "granite3.2-vision:2b", size: 2.4 GB, window: "16K" }] }
+    - { name: "llama3-chatqa", family: "Llama", in: [chat], can: "", pulls: "1.1M", tags: [{ tag: "llama3-chatqa:8b", size: 4.7 GB, window: "8K" }, { tag: "llama3-chatqa:70b", size: 40 GB, window: "8K" }] }
+    - { name: "llama3-gradient", family: "Llama", in: [chat], can: "", pulls: "1.1M", tags: [{ tag: "llama3-gradient:8b", size: 4.7 GB, window: "1M" }, { tag: "llama3-gradient:70b", size: 40 GB, window: "1M" }] }
+    - { name: "llama3-groq-tool-use", family: "Llama", in: [chat, agents], can: "tools", pulls: "1.1M", tags: [{ tag: "llama3-groq-tool-use:8b", size: 4.7 GB, window: "8K" }, { tag: "llama3-groq-tool-use:70b", size: 40 GB, window: "8K" }] }
+    - { name: "mistral-small3.1", family: "Mistral", in: [chat, vision, agents], can: "vision, tools", pulls: "1.1M", tags: [{ tag: "mistral-small3.1:24b", size: 15 GB, window: "128K" }] }
+    - { name: "phi3.5", family: "Phi", in: [chat, small], can: "", pulls: "1.1M", tags: [{ tag: "phi3.5:3.8b", size: 2.2 GB, window: "128K" }] }
+    - { name: "phind-codellama", family: "Phind", in: [chat, coding], can: "", pulls: "1.1M", tags: [{ tag: "phind-codellama:34b", size: 19 GB, window: "16K" }] }
+    - { name: "samantha-mistral", family: "Samantha", in: [chat], can: "", pulls: "1.1M", tags: [{ tag: "samantha-mistral:7b", size: 4.1 GB, window: "32K" }] }
+    - { name: "solar", family: "Solar", in: [chat], can: "", pulls: "1.1M", tags: [{ tag: "solar:10.7b", size: 6.1 GB, window: "4K" }] }
+    - { name: "starling-lm", family: "Starling", in: [chat], can: "", pulls: "1.1M", tags: [{ tag: "starling-lm:7b", size: 4.1 GB, window: "8K" }] }
+    - { name: "xwinlm", family: "Xwinlm", in: [chat], can: "", pulls: "1.1M", tags: [{ tag: "xwinlm:7b", size: 3.8 GB, window: "4K" }, { tag: "xwinlm:13b", size: 7.4 GB, window: "4K" }] }
+    - { name: "yarn-llama2", family: "Yarn", in: [chat], can: "", pulls: "1.1M", tags: [{ tag: "yarn-llama2:7b", size: 3.8 GB, window: "64K" }, { tag: "yarn-llama2:13b", size: 7.4 GB, window: "64K" }] }
+    - { name: "granite3-dense", family: "Granite", in: [coding, agents, small], can: "tools", pulls: "1.1M", tags: [{ tag: "granite3-dense:2b", size: 1.6 GB, window: "4K" }, { tag: "granite3-dense:8b", size: 4.9 GB, window: "4K" }] }
+    - { name: "nemotron-3-nano", family: "Nemotron", in: [reasoning, agents, small], can: "tools, thinking", pulls: "1.1M", tags: [{ tag: "nemotron-3-nano:4b", size: 2.8 GB, most: 2.9 GB, window: "256K" }, { tag: "nemotron-3-nano:30b", size: 18 GB, most: 24 GB, window: "1M" }] }
+    - { name: "granite3.1-dense", family: "Granite", in: [agents, small], can: "tools", pulls: "1.1M", tags: [{ tag: "granite3.1-dense:2b", size: 1.6 GB, window: "128K" }, { tag: "granite3.1-dense:8b", size: 5.0 GB, window: "128K" }] }
+    - { name: "orca2", family: "Orca", in: [chat, reasoning], can: "", pulls: "1M", tags: [{ tag: "orca2:7b", size: 3.8 GB, window: "4K" }, { tag: "orca2:13b", size: 7.4 GB, window: "4K" }] }
+    - { name: "stable-beluga", family: "Stable", in: [chat], can: "", pulls: "1M", tags: [{ tag: "stable-beluga:7b", size: 3.8 GB, window: "4K" }, { tag: "stable-beluga:13b", size: 7.4 GB, window: "4K" }, { tag: "stable-beluga:70b", size: 39 GB, window: "4K" }] }
+    - { name: "wizardlm", family: "Wizardlm", in: [chat], can: "", pulls: "1M", tags: [{ tag: "wizardlm:7b-q4_0", size: 3.8 GB, window: "2K" }] }
+    - { name: "deepcoder", family: "DeepCoder", in: [coding, small], can: "", pulls: "1M", tags: [{ tag: "deepcoder:1.5b", size: 1.1 GB, window: "128K" }, { tag: "deepcoder:14b", size: 9.0 GB, window: "128K" }] }
+    - { name: "nemotron-3.5-lightning", family: "Nemotron", in: [reasoning, agents], can: "tools, thinking", pulls: "1M", tags: [{ tag: "nemotron-3.5-lightning:30b-a3b", size: 19 GB, most: 25 GB, window: "1M" }] }
+    - { name: "granite3-moe", family: "Granite", in: [agents, small], can: "tools", pulls: "1M", tags: [{ tag: "granite3-moe:1b", size: 822 MB, window: "4K" }, { tag: "granite3-moe:3b", size: 2.1 GB, window: "4K" }] }
+    - { name: "reader-lm", family: "Reader", in: [small], can: "", pulls: "1M", tags: [{ tag: "reader-lm:0.5b", size: 352 MB, window: "250K" }, { tag: "reader-lm:1.5b", size: 935 MB, window: "250K" }] }
+    - { name: "shieldgemma", family: "Shieldgemma", in: [small, safety], can: "", pulls: "1M", tags: [{ tag: "shieldgemma:2b", size: 1.7 GB, window: "8K" }, { tag: "shieldgemma:9b", size: 5.8 GB, window: "8K" }, { tag: "shieldgemma:27b", size: 17 GB, window: "8K" }] }
+    - { name: "paraphrase-multilingual", family: "Paraphrase", in: [embeddings], can: "embedding", pulls: "994.6K", tags: [{ tag: "paraphrase-multilingual:278m", size: 563 MB, window: "512" }] }
+    - { name: "meditron", family: "Meditron", in: [chat, maths], can: "", pulls: "991K", tags: [{ tag: "meditron:7b", size: 3.8 GB, window: "2K" }, { tag: "meditron:70b", size: 39 GB, window: "4K" }] }
+    - { name: "llama-pro", family: "Llama", in: [chat, coding, maths], can: "", pulls: "990.5K", tags: [{ tag: "llama-pro", size: 4.7 GB, window: "4K" }] }
+    - { name: "yarn-mistral", family: "Yarn", in: [chat], can: "", pulls: "972.5K", tags: [{ tag: "yarn-mistral:7b", size: 4.1 GB, window: "32K" }] }
+    - { name: "nexusraven", family: "Nexusraven", in: [chat, agents], can: "", pulls: "966.5K", tags: [{ tag: "nexusraven:13b", size: 7.4 GB, window: "16K" }] }
+    - { name: "bakllava", family: "Bakllava", in: [chat, vision], can: "vision", pulls: "961.8K", tags: [{ tag: "bakllava:7b", size: 4.7 GB, window: "32K" }] }
+    - { name: "ornith", family: "Ornith", in: [coding, reasoning, agents], can: "tools, thinking", pulls: "883.1K", tags: [{ tag: "ornith:9b", size: 5.6 GB, window: "256K" }, { tag: "ornith:35b", size: 21 GB, window: "256K" }] }
+    - { name: "command-r-plus", family: "Command", in: [agents], can: "tools", pulls: "874.8K", tags: [{ tag: "command-r-plus", size: 59 GB, window: "128K" }] }
+    - { name: "exaone-deep", family: "EXAONE", in: [coding, reasoning, small, maths], can: "", pulls: "821.8K", tags: [{ tag: "exaone-deep:2.4b", size: 1.6 GB, window: "32K" }, { tag: "exaone-deep:7.8b", size: 4.8 GB, window: "32K" }, { tag: "exaone-deep:32b", size: 19 GB, window: "32K" }] }
+    - { name: "nemotron3", family: "Nemotron", in: [reasoning, vision, agents, audio], can: "vision, tools, thinking, audio", pulls: "811.8K", tags: [{ tag: "nemotron3:33b", size: 21 GB, most: 28 GB, window: "128K" }] }
+    - { name: "granite4.1", family: "Granite", in: [coding, agents, small], can: "tools", pulls: "788.8K", tags: [{ tag: "granite4.1:3b", size: 2.1 GB, window: "128K" }, { tag: "granite4.1:8b", size: 5.3 GB, window: "128K" }, { tag: "granite4.1:30b", size: 17 GB, window: "128K" }] }
+    - { name: "medllama2", family: "Medllama", in: [chat, maths], can: "", pulls: "786.1K", tags: [{ tag: "medllama2:7b", size: 3.8 GB, window: "4K" }] }
+    - { name: "deepseek-v3.1", family: "DeepSeek", in: [reasoning, agents], can: "tools, thinking", pulls: "784.2K", tags: [{ tag: "deepseek-v3.1:671b", size: 404 GB, window: "160K" }] }
+    - { name: "tinydolphin", family: "Tinydolphin", in: [chat, small], can: "", pulls: "780.3K", tags: [{ tag: "tinydolphin:1.1b", size: 637 MB, window: "4K" }] }
+    - { name: "nemotron-mini", family: "Nemotron", in: [agents, small], can: "tools", pulls: "770.4K", tags: [{ tag: "nemotron-mini:4b", size: 2.7 GB, window: "4K" }] }
+    - { name: "deepseek-ocr", family: "DeepSeek", in: [vision, small], can: "vision", pulls: "756.4K", tags: [{ tag: "deepseek-ocr", size: 6.7 GB, window: "8K" }] }
+    - { name: "codegeex4", family: "CodeGeeX", in: [coding], can: "", pulls: "742.6K", tags: [{ tag: "codegeex4:9b", size: 5.5 GB, window: "128K" }] }
+    - { name: "opencoder", family: "Opencoder", in: [chat, coding, small], can: "", pulls: "727.4K", tags: [{ tag: "opencoder:1.5b", size: 1.4 GB, window: "4K" }, { tag: "opencoder:8b", size: 4.7 GB, window: "8K" }] }
+    - { name: "wizardlm-uncensored", family: "Wizardlm", in: [chat], can: "", pulls: "694.7K", tags: [{ tag: "wizardlm-uncensored:13b", size: 7.4 GB, window: "4K" }] }
+    - { name: "nemotron", family: "Nemotron", in: [chat, agents], can: "tools", pulls: "673.8K", tags: [{ tag: "nemotron:70b", size: 43 GB, window: "128K" }] }
+    - { name: "exaone3.5", family: "EXAONE", in: [chat, small], can: "", pulls: "658.8K", tags: [{ tag: "exaone3.5:2.4b", size: 1.6 GB, window: "32K" }, { tag: "exaone3.5:7.8b", size: 4.8 GB, window: "32K" }, { tag: "exaone3.5:32b", size: 19 GB, window: "32K" }] }
+    - { name: "reflection", family: "Reflection", in: [reasoning], can: "", pulls: "658K", tags: [{ tag: "reflection:70b", size: 40 GB, window: "128K" }] }
+    - { name: "codeup", family: "Codeup", in: [chat, coding], can: "", pulls: "645.1K", tags: [{ tag: "codeup:13b", size: 7.4 GB, window: "4K" }] }
+    - { name: "qwen3-next", family: "Qwen", in: [chat, reasoning, agents], can: "tools, thinking", pulls: "643.2K", tags: [{ tag: "qwen3-next:80b", size: 50 GB, window: "256K" }] }
+    - { name: "athene-v2", family: "Athene", in: [coding, agents, maths], can: "tools", pulls: "638.5K", tags: [{ tag: "athene-v2:72b", size: 47 GB, window: "32K" }] }
+    - { name: "nous-hermes2-mixtral", family: "Nous", in: [chat], can: "", pulls: "635K", tags: [{ tag: "nous-hermes2-mixtral:8x7b", size: 26 GB, window: "32K" }] }
+    - { name: "ornith-1.5", family: "Ornith", in: [reasoning, vision, agents], can: "vision, tools, thinking", pulls: "624.8K", tags: [{ tag: "ornith-1.5:397b", size: 242 GB, window: "256K" }, { tag: "ornith-1.5:9b", size: 6.6 GB, window: "256K" }, { tag: "ornith-1.5:35b", size: 23 GB, window: "256K" }, { tag: "ornith-1.5:122b", size: 73 GB, most: 77 GB, window: "256K" }] }
+    - { name: "nuextract", family: "Nuextract", in: [chat, small], can: "", pulls: "616.5K", tags: [{ tag: "nuextract:3.8b", size: 2.2 GB, window: "4K" }] }
+    - { name: "everythinglm", family: "Everythinglm", in: [chat], can: "", pulls: "615.3K", tags: [{ tag: "everythinglm:13b", size: 7.4 GB, window: "16K" }] }
+    - { name: "megadolphin", family: "Megadolphin", in: [chat], can: "", pulls: "613.2K", tags: [{ tag: "megadolphin:120b", size: 68 GB, window: "4K" }] }
+    - { name: "mathstral", family: "Mathstral", in: [chat, reasoning, maths], can: "", pulls: "610.6K", tags: [{ tag: "mathstral:7b", size: 4.1 GB, window: "32K" }] }
+    - { name: "solar-pro", family: "Solar", in: [chat], can: "", pulls: "605.7K", tags: [{ tag: "solar-pro:22b", size: 13 GB, window: "4K" }] }
+    - { name: "magicoder", family: "Magicoder", in: [chat, coding], can: "", pulls: "601.3K", tags: [{ tag: "magicoder:7b", size: 3.8 GB, window: "16K" }] }
+    - { name: "inkling-2-mini", family: "Inkling", in: [reasoning, vision, agents, small], can: "vision, tools, thinking", pulls: "596.8K", tags: [{ tag: "inkling-2-mini:26b-a5b", size: 19 GB, most: 20 GB, window: "1M" }] }
+    - { name: "stablelm-zephyr", family: "StableLM", in: [chat, small], can: "", pulls: "589.1K", tags: [{ tag: "stablelm-zephyr:3b", size: 1.6 GB, window: "4K" }] }
+    - { name: "notus", family: "Notus", in: [chat], can: "", pulls: "588.5K", tags: [{ tag: "notus:7b", size: 4.1 GB, window: "32K" }] }
+    - { name: "falcon2", family: "Falcon", in: [chat], can: "", pulls: "584.3K", tags: [{ tag: "falcon2:11b", size: 6.4 GB, window: "2K" }] }
+    - { name: "notux", family: "Notux", in: [chat], can: "", pulls: "583.4K", tags: [{ tag: "notux:8x7b", size: 26 GB, window: "32K" }] }
+    - { name: "bespoke-minicheck", family: "Bespoke", in: [small, safety], can: "", pulls: "580.1K", tags: [{ tag: "bespoke-minicheck:7b", size: 4.7 GB, window: "32K" }] }
+    - { name: "duckdb-nsql", family: "Duckdb", in: [coding], can: "", pulls: "573K", tags: [{ tag: "duckdb-nsql:7b", size: 3.8 GB, window: "16K" }] }
+    - { name: "firefunction-v2", family: "Firefunction", in: [chat, agents], can: "tools", pulls: "567.6K", tags: [{ tag: "firefunction-v2:70b", size: 40 GB, window: "8K" }] }
+    - { name: "mistrallite", family: "Mistrallite", in: [chat], can: "", pulls: "566.3K", tags: [{ tag: "mistrallite:7b", size: 4.1 GB, window: "32K" }] }
+    - { name: "rnj-1", family: "Rnj", in: [coding, agents], can: "tools", pulls: "562.7K", tags: [{ tag: "rnj-1:8b", size: 5.1 GB, window: "32K" }] }
+    - { name: "wizard-vicuna", family: "Wizard", in: [chat], can: "", pulls: "559.3K", tags: [{ tag: "wizard-vicuna:13b", size: 7.4 GB, window: "2K" }] }
+    - { name: "open-orca-platypus2", family: "Open", in: [chat, coding], can: "", pulls: "551.8K", tags: [{ tag: "open-orca-platypus2:13b", size: 7.4 GB, window: "4K" }] }
+    - { name: "muse-glimmer", family: "Muse", in: [reasoning, vision, agents], can: "vision, tools, thinking", pulls: "548.7K", tags: [{ tag: "muse-glimmer:30b", size: 18 GB, window: "128K" }] }
+    - { name: "codebooga", family: "Codebooga", in: [chat, coding], can: "", pulls: "547.1K", tags: [{ tag: "codebooga:34b", size: 19 GB, window: "16K" }] }
+    - { name: "snowflake-arctic-embed2", family: "Snowflake", in: [embeddings], can: "embedding", pulls: "540.1K", tags: [{ tag: "snowflake-arctic-embed2:568m", size: 1.2 GB, window: "8K" }] }
+    - { name: "goliath", family: "Goliath", in: [chat], can: "", pulls: "539.8K", tags: [{ tag: "goliath", size: 66 GB, window: "4K" }] }
+    - { name: "medgemma", family: "MedGemma", in: [chat, vision, small, maths], can: "vision", pulls: "538.6K", tags: [{ tag: "medgemma:4b", size: 3.3 GB, window: "128K" }, { tag: "medgemma:27b", size: 17 GB, window: "128K" }] }
+    - { name: "olmo-3", family: "OLMo", in: [reasoning, agents, maths], can: "tools, thinking", pulls: "521K", tags: [{ tag: "olmo-3:7b", size: 4.5 GB, window: "64K" }, { tag: "olmo-3:32b", size: 19 GB, window: "64K" }] }
+    - { name: "granite3.2", family: "Granite", in: [reasoning, agents, small], can: "tools", pulls: "506.4K", tags: [{ tag: "granite3.2:2b", size: 1.5 GB, window: "128K" }, { tag: "granite3.2:8b", size: 4.9 GB, window: "128K" }] }
+    - { name: "granite-embedding", family: "Granite", in: [embeddings], can: "embedding", pulls: "479.7K", tags: [{ tag: "granite-embedding:30m", size: 63 MB, window: "512" }, { tag: "granite-embedding:278m", size: 563 MB, window: "512" }] }
+    - { name: "lfm2.5", family: "LFM", in: [reasoning, agents], can: "tools, thinking", pulls: "470.3K", tags: [{ tag: "lfm2.5:8b", size: 5.2 GB, window: "125K" }, { tag: "lfm2.5:24b", size: 15 GB, window: "128K" }] }
+    - { name: "mistral-medium-3.5", family: "Mistral", in: [chat, coding, reasoning, vision, agents], can: "vision, tools, thinking", pulls: "463.8K", tags: [{ tag: "mistral-medium-3.5:128b", size: 80 GB, window: "256K" }] }
+    - { name: "sailor2", family: "Sailor", in: [small], can: "", pulls: "461.5K", tags: [{ tag: "sailor2:1b", size: 1.1 GB, window: "32K" }, { tag: "sailor2:8b", size: 5.2 GB, window: "32K" }, { tag: "sailor2:20b", size: 12 GB, window: "32K" }] }
+    - { name: "devstral-2", family: "Devstral", in: [coding, agents], can: "tools", pulls: "452.5K", tags: [{ tag: "devstral-2:123b", size: 75 GB, window: "256K" }] }
+    - { name: "r1-1776", family: "R1", in: [reasoning], can: "", pulls: "452.5K", tags: [{ tag: "r1-1776:70b", size: 43 GB, window: "128K" }, { tag: "r1-1776:671b", size: 404 GB, window: "4K" }] }
+    - { name: "tulu3", family: "Tulu", in: [chat, coding], can: "", pulls: "448.5K", tags: [{ tag: "tulu3:8b", size: 4.9 GB, window: "128K" }, { tag: "tulu3:70b", size: 43 GB, window: "128K" }] }
+    - { name: "granite4.2", family: "Granite", in: [coding, reasoning, small], can: "", pulls: "428.7K", tags: [{ tag: "granite4.2:3b", size: 2.2 GB, window: "128K" }, { tag: "granite4.2:8b", size: 5.3 GB, window: "128K" }, { tag: "granite4.2:30b", size: 18 GB, window: "128K" }] }
+    - { name: "dbrx", family: "DBRX", in: [chat], can: "", pulls: "406.8K", tags: [{ tag: "dbrx:132b", size: 74 GB, window: "32K" }] }
+    - { name: "command-r7b", family: "Command", in: [agents], can: "tools", pulls: "381.2K", tags: [{ tag: "command-r7b", size: 5.1 GB, window: "8K" }] }
+    - { name: "alfred", family: "Alfred", in: [chat], can: "", pulls: "380.6K", tags: [{ tag: "alfred:40b", size: 24 GB, window: "2K" }] }
+    - { name: "granite3-guardian", family: "Granite", in: [small, safety], can: "", pulls: "372.9K", tags: [{ tag: "granite3-guardian:2b", size: 2.7 GB, window: "8K" }, { tag: "granite3-guardian:8b", size: 5.8 GB, window: "8K" }] }
+    - { name: "embeddinggemma-2", family: "EmbeddingGemma", in: [vision, embeddings, audio], can: "vision, embedding, audio", pulls: "368.6K", tags: [{ tag: "embeddinggemma-2:440m", size: 671 MB, most: 714 MB, window: "256K" }, { tag: "embeddinggemma-2:740m", size: 1.3 GB, window: "256K" }, { tag: "embeddinggemma-2:270m", size: 304 MB, most: 378 MB, window: "256K" }, { tag: "embeddinggemma-2:570m", size: 918 MB, most: 990 MB, window: "256K" }] }
+    - { name: "phi4-mini-reasoning", family: "Phi", in: [chat, reasoning, small], can: "", pulls: "351.2K", tags: [{ tag: "phi4-mini-reasoning:3.8b", size: 3.2 GB, window: "128K" }] }
+    - { name: "qwen3.8-flash-next", family: "Qwen", in: [chat, reasoning, vision, agents], can: "vision, tools, thinking", pulls: "349.4K", tags: [{ tag: "qwen3.8-flash-next:125b-a6b-q4_K_M", size: 120 GB, window: "256K" }] }
+    - { name: "olmo-3.1", family: "OLMo", in: [reasoning, agents, maths], can: "tools, thinking", pulls: "344.5K", tags: [{ tag: "olmo-3.1:32b", size: 19 GB, window: "64K" }] }
+    - { name: "deepseek-v2.5", family: "DeepSeek", in: [chat, coding], can: "", pulls: "333K", tags: [{ tag: "deepseek-v2.5:236b", size: 133 GB, window: "4K" }] }
+    - { name: "bge-large", family: "BGE", in: [embeddings], can: "embedding", pulls: "327.7K", tags: [{ tag: "bge-large:335m", size: 671 MB, window: "512" }] }
+    - { name: "bonsai-2", family: "Bonsai", in: [reasoning, vision, agents, small], can: "vision, tools, thinking", pulls: "318K", tags: [{ tag: "bonsai-2:2b", size: 911 MB, window: "256K" }, { tag: "bonsai-2:4b", size: 1.6 GB, window: "256K" }, { tag: "bonsai-2:9b", size: 3.2 GB, window: "256K" }, { tag: "bonsai-2:27b", size: 8.3 GB, window: "256K" }] }
+    - { name: "smallthinker", family: "Smallthinker", in: [chat, reasoning, small], can: "", pulls: "294.4K", tags: [{ tag: "smallthinker:3b", size: 3.6 GB, window: "32K" }] }
+    - { name: "command-a", family: "Command", in: [agents], can: "tools", pulls: "269.8K", tags: [{ tag: "command-a:111b", size: 67 GB, window: "16K" }] }
+    - { name: "mimo-v2.6", family: "Mimo", in: [chat, coding, reasoning, vision, agents], can: "vision, tools, thinking", pulls: "269.5K", tags: [{ tag: "mimo-v2.6:9b", size: 6.6 GB, most: 8.7 GB, window: "256K" }] }
+    - { name: "medgemma1.5", family: "MedGemma", in: [chat, vision, small], can: "vision", pulls: "269K", tags: [{ tag: "medgemma1.5", size: 3.3 GB, window: "128K" }] }
+    - { name: "cogito-2.1", family: "Cogito", in: [chat], can: "", pulls: "267.7K", tags: [{ tag: "cogito-2.1:671b", size: 1300 GB, window: "160K" }] }
+    - { name: "functiongemma", family: "Functiongemma", in: [chat, agents, small], can: "tools", pulls: "257.3K", tags: [{ tag: "functiongemma:270m", size: 301 MB, window: "32K" }] }
+    - { name: "tev1", family: "Tev", in: [reasoning, agents, small, safety], can: "tools, decision, thinking", pulls: "256.5K", tags: [{ tag: "tev1:0.8b", size: 834 MB, most: 1.5 GB, window: "256K" }, { tag: "tev1:4b", size: 4.4 GB, most: 4.6 GB, window: "256K" }] }
+    - { name: "d3", family: "D3", in: [vision, small, safety], can: "vision, decision", pulls: "251.7K", tags: [{ tag: "d3:2b", size: 3.1 GB, most: 3.2 GB, window: "256K" }, { tag: "d3:4b", size: 5.6 GB, most: 5.8 GB, window: "256K" }, { tag: "d3:9b", size: 10 GB, window: "256K" }, { tag: "d3:27b", size: 29 GB, most: 30 GB, window: "256K" }] }
+    - { name: "marco-o1", family: "Marco", in: [reasoning], can: "", pulls: "244.7K", tags: [{ tag: "marco-o1:7b", size: 4.7 GB, window: "32K" }] }
+    - { name: "ripple-preview", family: "Ripple", in: [coding, reasoning, agents], can: "tools, thinking", pulls: "240.2K", tags: [{ tag: "ripple-preview:65b", size: 39 GB, most: 46 GB, window: "2M" }] }
+    - { name: "laguna-s-2.1", family: "Laguna", in: [reasoning, agents], can: "tools, thinking", pulls: "232.6K", tags: [{ tag: "laguna-s-2.1", size: 96 GB, window: "256K" }] }
+    - { name: "command-r7b-arabic", family: "Command", in: [agents], can: "tools", pulls: "227.1K", tags: [{ tag: "command-r7b-arabic:7b", size: 5.1 GB, window: "16K" }] }
+    - { name: "nemotron-cascade-2", family: "Nemotron", in: [reasoning, agents], can: "tools, thinking", pulls: "220.4K", tags: [{ tag: "nemotron-cascade-2:30b", size: 18 GB, most: 24 GB, window: "256K" }] }
+    - { name: "phonon", family: "Phonon", in: [chat, audio], can: "", pulls: "217.9K", tags: [{ tag: "phonon", size: 113 MB, window: "8K" }] }
+    - { name: "laguna-xs-2.1", family: "Laguna", in: [coding, reasoning, agents], can: "tools, thinking", pulls: "200K", tags: [{ tag: "laguna-xs-2.1", size: 20 GB, window: "256K" }] }
+    - { name: "gpt-oss-safeguard", family: "GPT-OSS", in: [reasoning, agents, safety], can: "tools, thinking", pulls: "198.7K", tags: [{ tag: "gpt-oss-safeguard:20b", size: 14 GB, window: "128K" }, { tag: "gpt-oss-safeguard:120b", size: 65 GB, window: "128K" }] }
+    - { name: "clef", family: "Clef", in: [vision, safety], can: "vision, decision", pulls: "194.1K", tags: [{ tag: "clef:27b", size: 18 GB, most: 20 GB, window: "256K" }] }
+    - { name: "lfm3", family: "LFM", in: [reasoning, agents, small], can: "tools, thinking", pulls: "188.9K", tags: [{ tag: "lfm3:1.7b", size: 1.1 GB, most: 1.7 GB, window: "256K" }] }
+    - { name: "d1", family: "D1", in: [vision, small, safety], can: "vision, decision", pulls: "166.2K", tags: [{ tag: "d1:3b", size: 3.7 GB, window: "32K" }, { tag: "d1:2b", size: 3.9 GB, window: "125K" }] }
+    - { name: "nimble", family: "Nimble", in: [reasoning, agents, safety], can: "tools, decision, thinking", pulls: "163.6K", tags: [{ tag: "nimble:9b", size: 9.3 GB, most: 9.5 GB, window: "256K" }] }
+    - { name: "nemotron-3.5-bolt", family: "Nemotron", in: [coding, reasoning, vision, agents, audio], can: "vision, tools, thinking, audio", pulls: "161.9K", tags: [{ tag: "nemotron-3.5-bolt:74b-a9b", size: 25 GB, window: "256K" }, { tag: "nemotron-3.5-bolt:e2b", size: 4.0 GB, most: 4.1 GB, window: "128K" }, { tag: "nemotron-3.5-bolt:e4b", size: 7.2 GB, most: 7.9 GB, window: "128K" }] }
+    - { name: "flint", family: "Flint", in: [coding, reasoning, agents], can: "tools, thinking", pulls: "161K", tags: [{ tag: "flint:40b", size: 23 GB, window: "256K" }] }
+    - { name: "strands-decider", family: "Strands", in: [small, safety], can: "decision", pulls: "157.1K", tags: [{ tag: "strands-decider:2b", size: 2.0 GB, window: "4K" }] }
+    - { name: "clef-flash", family: "Clef", in: [vision, safety], can: "vision, decision", pulls: "154.1K", tags: [{ tag: "clef-flash:9b", size: 11 GB, most: 12 GB, window: "256K" }] }
+    - { name: "minicpm-v4.6", family: "MiniCPM", in: [vision, small], can: "vision", pulls: "141.5K", tags: [{ tag: "minicpm-v4.6", size: 1.6 GB, window: "256K" }] }
+    - { name: "autotrust-jev", family: "Autotrust", in: [vision, safety], can: "vision, decision", pulls: "135.5K", tags: [{ tag: "autotrust-jev:9b", size: 11 GB, window: "256K" }, { tag: "autotrust-jev:35b", size: 26 GB, window: "256K" }] }
+    - { name: "d1-omni", family: "D1", in: [vision, small, safety, audio], can: "vision, decision, audio", pulls: "134.4K", tags: [{ tag: "d1-omni:600m", size: 850 MB, window: "125K" }, { tag: "d1-omni:2b", size: 4.4 GB, window: "125K" }] }
+    - { name: "lfm3-omni", family: "LFM", in: [vision, agents, small, audio], can: "vision, tools, audio", pulls: "130.7K", tags: [{ tag: "lfm3-omni:2b", size: 2.0 GB, most: 2.4 GB, window: "125K" }] }
+    - { name: "molmo3", family: "Molmo", in: [vision, small], can: "vision", pulls: "129.7K", tags: [{ tag: "molmo3:4b", size: 4.5 GB, window: "16K" }, { tag: "molmo3:8b", size: 7.4 GB, window: "16K" }] }
+    - { name: "north-mini-code-1.0", family: "North", in: [coding, reasoning, agents, small], can: "tools, thinking", pulls: "119.2K", tags: [{ tag: "north-mini-code-1.0", size: 19 GB, window: "488K" }] }
+    - { name: "lfm3-vl", family: "LFM", in: [reasoning, vision, agents, small], can: "vision, tools, thinking", pulls: "110.6K", tags: [{ tag: "lfm3-vl:2b", size: 1.5 GB, most: 1.7 GB, window: "125K" }] }
+    - { name: "minicpm-v4.5", family: "MiniCPM", in: [vision, small], can: "vision", pulls: "108.6K", tags: [{ tag: "minicpm-v4.5:8b", size: 6.1 GB, window: "40K" }] }
+    - { name: "pplx-decider", family: "Pplx", in: [vision, safety], can: "vision, decision", pulls: "95.2K", tags: [{ tag: "pplx-decider:27b", size: 17 GB, window: "256K" }] }
+    - { name: "pplx-decider-flash", family: "Pplx", in: [vision, small, safety], can: "vision, decision", pulls: "93.7K", tags: [{ tag: "pplx-decider-flash:4b", size: 5.6 GB, window: "256K" }] }
+    - { name: "lfm3-audio", family: "LFM", in: [vision, agents, small, audio], can: "vision, tools, audio", pulls: "93.1K", tags: [{ tag: "lfm3-audio:2b", size: 1.7 GB, most: 2.1 GB, window: "125K" }] }
+    - { name: "nemotron-3.5-super", family: "Nemotron", in: [coding, reasoning, vision, agents], can: "vision, tools, thinking", pulls: "83.5K", tags: [{ tag: "nemotron-3.5-super:120b", size: 80 GB, most: 90 GB, window: "1M" }] }
+    - { name: "kev", family: "Kev", in: [safety], can: "decision", pulls: "80.4K", tags: [{ tag: "kev", size: 5.6 GB, most: 6.7 GB, window: "256K" }] }
+    - { name: "medgemma2", family: "MedGemma", in: [chat, reasoning, vision, agents, audio], can: "vision, tools, thinking, audio", pulls: "79.9K", tags: [{ tag: "medgemma2:e4b", size: 6.6 GB, most: 7.5 GB, window: "128K" }, { tag: "medgemma2:26b", size: 18 GB, most: 19 GB, window: "256K" }] }
+    - { name: "laya", family: "Laya", in: [embeddings, safety], can: "embedding, decision", pulls: "78.9K", tags: [{ tag: "laya", size: 844 MB, most: 846 MB, window: "8K" }] }
+    - { name: "granite4.1-guardian", family: "Granite", in: [reasoning, agents, safety], can: "tools, thinking", pulls: "74.6K", tags: [{ tag: "granite4.1-guardian:8b", size: 6.9 GB, window: "128K" }] }
+    - { name: "laguna-xs.2", family: "Laguna", in: [coding, reasoning, agents], can: "tools, thinking", pulls: "70.8K", tags: [{ tag: "laguna-xs.2", size: 23 GB, window: "128K" }] }
+    - { name: "nimble-v3", family: "Nimble", in: [reasoning, agents, safety], can: "tools, decision, thinking", pulls: "66.1K", tags: [{ tag: "nimble-v3:9b", size: 9.3 GB, most: 9.5 GB, window: "32K" }] }
+    - { name: "muse-glimmer-1.5", family: "Muse", in: [coding, reasoning, vision, agents], can: "vision, tools, thinking", pulls: "50.7K", tags: [{ tag: "muse-glimmer-1.5:30b", size: 19 GB, window: "1M" }] }
+    - { name: "flint-1.1", family: "Flint", in: [coding, reasoning, agents], can: "tools, thinking", pulls: "44.5K", tags: [{ tag: "flint-1.1", size: 24 GB, window: "256K" }] }
+    - { name: "nemotron-3.5-decision", family: "Nemotron", in: [safety], can: "decision", pulls: "32.7K", tags: [{ tag: "nemotron-3.5-decision:8b", size: 7.2 GB, most: 8.9 GB, window: "128K" }] }
+    - { name: "molmoweb2", family: "MolmoWeb", in: [vision, small], can: "vision", pulls: "13.3K", tags: [{ tag: "molmoweb2:2b", size: 2.0 GB, most: 2.6 GB, window: "256K" }, { tag: "molmoweb2:4b", size: 3.4 GB, most: 4.4 GB, window: "256K" }, { tag: "molmoweb2:9b", size: 6.6 GB, most: 9.8 GB, window: "256K" }, { tag: "molmoweb2:27b", size: 18 GB, most: 23 GB, window: "256K" }] }
+    - { name: "embeddinggemma-biomed", family: "EmbeddingGemma", in: [vision, embeddings, maths, audio], can: "vision, embedding, audio", pulls: "8,933", tags: [{ tag: "embeddinggemma-biomed:740m", size: 1.3 GB, most: 1.4 GB, window: "256K" }] }
+    - { name: "d3.1-nano", family: "D3", in: [vision, small, safety], can: "vision, decision", pulls: "7,482", tags: [{ tag: "d3.1-nano:2b", size: 2.6 GB, window: "256K" }] }

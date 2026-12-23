@@ -1,11 +1,12 @@
 ---
-// The models catalogue (step 26): every model family once, in the model finder's own list and
-// controls (Finder.astro, models.css), chosen by category, memory, order or name by the finder's
-// script (models.js). A ranked family shows its sizes as buttons that copy their command; one
-// that is not ranked shows what the library says of it, as its sizes have not been checked.
+// The models catalogue (step 26): every model once, in the model finder's own list and controls
+// (Finder.astro, models.css), chosen by name, job, family, memory, ability and order by the
+// finder's script (models.js). A model shows its sizes as buttons that copy their command, and
+// can be put beside up to three others (step 34): the script fills the comparison's table from
+// the rows, so the page carries each fact once.
 //
 // Drawn once for both editions, as the finder is, and written whole into the page, so visitors
-// without scripts and search engines read every family. The controls are drawn from the start, so
+// without scripts and search engines read every model. The controls are drawn from the start, so
 // nothing moves as the page loads, and are left out only where scripts are off (models.css): a
 // <noscript> would hide them after a page turn too, as router.js parses the page without scripts.
 import modelsCss from '../styles/models.css?raw';
@@ -13,46 +14,68 @@ import { getCollection } from 'astro:content';
 import type { CatalogueContent } from './models';
 
 interface Props { catalogue: CatalogueContent }
-const { copy, families, jobs, lede, checked, guide } = Astro.props.catalogue;
+const { copy, models, families, jobs, lede, checked, snapshot, guide } = Astro.props.catalogue;
 const words = copy.catalogue;
+const compare = words.compare;
 // The size study (step 31), where the site has it.
 const [study] = await getCollection('study');
 const fill = (pattern: string, values: Record<string, string | number>) => Object.entries(values).reduce((line, [name, value]) => line.replaceAll(`{${name}}`, String(value)), pattern);
 const sorts = [
-  { id: 'place', label: copy.sort.place }, { id: 'name', label: words.name }, { id: 'size', label: copy.sort.size },
-  { id: 'window', label: copy.sort.window }, { id: 'score', label: copy.sort.score },
+  { id: 'place', label: copy.sort.place }, { id: 'pulls', label: words.pulls }, { id: 'name', label: words.name }, { id: 'family', label: words.family.label },
+  { id: 'size', label: copy.sort.size }, { id: 'window', label: copy.sort.window }, { id: 'score', label: copy.sort.score },
 ];
+// Embeddings and safety scoring are jobs of their own, so these four are the ones to ask for.
+const abilities = ['tools', 'vision', 'thinking', 'audio'] as const;
+const lines = Object.entries(compare.lines).map(([id, label]) => ({ id, label, best: (compare.best as Record<string, string>)[id] }));
 ---
 <style is:inline set:html={modelsCss}></style>
+<div data-finder data-first="12" data-count={words.count} data-counted={words.counted} data-copied={copy.copied} data-uncopied={copy.uncopied} data-fits={copy.fits} data-tight={copy.tight}>
 <div class="stage">
 <section class="leaf gridded" id="catalogue" data-leaf>
-<div class="stack" data-finder data-count={words.count} data-counted={words.counted} data-copied={copy.copied} data-uncopied={copy.uncopied} data-fits={copy.fits} data-tight={copy.tight}>
+<div class="stack">
   <p class="eyebrow">{words.eyebrow}</p>
   <h2>{words.title}</h2>
   <p class="lede">{lede}</p>
   <div class="mpick" data-controls>
+    <div class="field"><input id="catalogue-name" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder={copy.find.placeholder} aria-label={copy.find.label} data-find></div>
     <p class="lab" id="catalogue-job">{words.category}</p>
     <div class="cats" role="group" aria-labelledby="catalogue-job"><button class="mini" type="button" data-job="all" aria-pressed="true">{words.all}</button>{jobs.map((job) => <button class="mini" type="button" data-job={job.id} aria-pressed="false">{job.label}</button>)}</div>
+    <details>
+      <summary class="mini">{fill(words.family.open, { count: families.length })} &#8595;</summary>
+      <div class="mkins" role="group" aria-label={words.family.label}><button class="mini" type="button" data-family="" aria-pressed="true">{words.family.all}</button>{families.map((family) => <button class="mini" type="button" data-family={family.name} aria-pressed="false">{family.name} <span data-size>{family.size}</span></button>)}</div>
+    </details>
     <p class="lab" id="catalogue-memory">{copy.memory.label}</p>
     <div class="cats" role="group" aria-labelledby="catalogue-memory"><button class="mini" type="button" data-memory="0" aria-pressed="true">{copy.memory.any}</button>{copy.memory.sizes.map((size) => <button class="mini" type="button" data-memory={size} aria-pressed="false">{size} GB</button>)}</div>
-    <p class="small">{copy.hint} {words.hint}</p>
+    <p class="small">{copy.hint}</p>
+    <p class="lab" id="catalogue-can">{words.can.label}</p>
+    <div class="cats" role="group" aria-labelledby="catalogue-can">{abilities.map((id) => <button class="mini" type="button" data-can={id} aria-pressed="false">{words.can[id]}</button>)}</div>
     <p class="lab" id="catalogue-sort">{copy.sort.label}</p>
     <div class="cats" role="group" aria-labelledby="catalogue-sort">{sorts.map((sort) => <button class="mini" type="button" data-order={sort.id} aria-pressed={String(sort.id === 'place')}>{sort.label}</button>)}</div>
-    <div class="field"><input id="catalogue-name" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder={copy.find.placeholder} aria-label={copy.find.label} data-find></div>
   </div>
-  <div class="row between"><span class="count" role="status" data-shown></span><div class="row"><a class="mini" href="/laptop/" data-route="laptop">{copy.laptop.link} &#8594;</a>{study && <a class="mini" href="/bigger-or-better/" data-route="study">{study.data.title} &#8594;</a>}{guide && <a class="mini" href={guide} data-route="article">{words.guide} &#8594;</a>}</div></div>
-  <ol class="mlist" data-models>{families.map((family) => (
-    <li class="mrow" data-in={family.jobs.map((job) => (job.place ? `${job.id}:${job.place}` : job.id)).join(' ')} data-best={family.best ?? ''}>
-      <span class="mplace">{family.best ?? '–'}</span>
-      <div class="mwho"><p class="small">{family.jobs.map((job) => (job.place ? fill(words.rank, { place: job.place, job: job.label }) : job.label)).join(' · ')}</p><h3><a href={`https://ollama.com/library/${family.name}`} target="_blank" rel="noopener">{family.name}</a></h3><p>{family.about || words.unranked}</p></div>
-      <div class="mtags">{family.facts && <p class="small">{family.facts}</p>}{family.tags.map((tag) => <button class="mtag" type="button" data-gb={tag.gb} data-k={tag.k} data-score={tag.score} data-copy={tag.command}><b>{tag.tag}</b><span>{tag.size} · {fill(copy.window, { window: tag.window })}{tag.score && ` · ${fill(copy.score, { score: tag.score })}`}</span></button>)}</div>
+  <section class="mside" aria-labelledby="compare" data-compare data-full={compare.full} data-one={compare.one} data-some={compare.some} data-need={compare.need} data-remove={compare.remove} data-none={compare.none} data-linked={compare.linked} data-unlinked={compare.unlinked} hidden>
+    <h3 id="compare" tabindex="-1">{compare.title}</h3>
+    <p class="small">{compare.hint}</p>
+    <div class="mbeside" role="region" aria-labelledby="compare" tabindex="0"><table>
+      <thead><tr data-line="name"><td></td></tr></thead>
+      <tbody>{lines.map((line) => <tr data-line={line.id} data-best={line.best}><th scope="row">{line.label}</th></tr>)}</tbody>
+    </table></div>
+    <div class="row"><button class="mini" type="button" data-share>{compare.share}</button><button class="mini" type="button" data-drop>{compare.drop}</button></div>
+  </section>
+  <div class="row between"><span class="count" role="status" data-shown></span><div class="row"><button class="mini" type="button" data-clear hidden>{words.clear}</button><a class="mini" href="/laptop/" data-route="laptop">{copy.laptop.link} &#8594;</a>{study && <a class="mini" href="/bigger-or-better/" data-route="study">{study.data.title} &#8594;</a>}{guide && <a class="mini" href={guide} data-route="article">{words.guide} &#8594;</a>}</div></div>
+  <ol class="mlist" data-models>{models.map((model) => (
+    <li class="mrow" data-in={model.jobs.map((job) => (job.place ? `${job.id}:${job.place}` : job.id)).join(' ')} data-best={model.best ?? ''} data-of={model.family} data-does={model.can.join(' ')} data-pulls={model.downloads}>
+      <span class="mplace">{model.best ?? '–'}</span>
+      <div class="mwho"><p class="small" data-jobs>{model.jobs.map((job) => (job.place ? fill(words.rank, { place: job.place, job: job.label }) : job.label)).join(' · ')}</p><h3><a href={`https://ollama.com/library/${model.name}`} target="_blank" rel="noopener">{model.name}</a></h3><p data-about>{model.about || words.unranked}</p><p class="small"><button class="mkin" type="button" data-kin={model.family}>{fill(words.family.of, { family: model.family })}</button>{model.can.length > 0 && <Fragment> · <span data-abilities>{model.can.map((id) => words.can[id]).join(', ')}</span></Fragment>} · {fill(copy.others.pulls, { pulls: model.pulls })}</p><button class="mini" type="button" data-pick aria-pressed="false" aria-label={fill(compare.name, { name: model.name })}>{compare.pick}</button></div>
+      <div class="mtags">{model.tags.map((tag) => <button class="mtag" type="button" data-gb={tag.most} data-k={tag.k} data-score={tag.score} data-copy={tag.command}><b>{tag.tag}</b><span>{tag.shown} · {fill(copy.window, { window: tag.window })}{tag.score && ` · ${fill(copy.score, { score: tag.score })}`}</span></button>)}</div>
     </li>
   ))}</ol>
   <p class="hand" data-none hidden>{words.none}</p>
   <button class="btn ghost" type="button" data-more hidden><span class="lbl">{copy.more}</span><span class="arrow">&#8595;</span></button>
-  <p class="small">{copy.key}</p>
-  <p class="small">{fill(copy.source, { date: checked })}</p>
-  <p class="msaid" role="status" data-said hidden></p>
+  <p class="small">{copy.key} {words.range}</p>
+  <p class="small">{fill(copy.source, { date: checked })} {fill(words.source, { date: snapshot })}</p>
 </div>
 </section>
+</div>
+{/* Fixed to the screen, so outside the stage, whose tilt would carry it along. */}
+<div class="mfoot"><p class="msaid" role="status" data-said hidden></p><div class="mtray" data-tray hidden><span role="status" data-chosen></span><div class="row"><button class="mini" type="button" data-see>{compare.see}</button><button class="mini" type="button" data-drop>{compare.drop}</button></div></div></div>
 </div>

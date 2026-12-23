@@ -9,17 +9,29 @@ import { day } from './writing';
 export const gigabytes = (size: string): number => (size.endsWith('MB') ? parseFloat(size) / 1000 : parseFloat(size));
 export const thousands = (window: string): number => (window.endsWith('M') ? parseFloat(window) * 1000 : window.endsWith('K') ? parseFloat(window) : parseFloat(window) / 1000);
 
+// 38.4M downloads as a number, to order by.
+const downloads = (pulls: string): number => parseFloat(pulls.replaceAll(',', '')) * ({ K: 1e3, M: 1e6, B: 1e9 }[pulls.slice(-1)] ?? 1);
+
+// A tag with its numbers, and its command: an embedding model answers no prompt, so it is fetched
+// rather than run.
+const measured = <T extends { tag: string; size: string; window: string }>(tag: T, embeds: boolean) => ({
+  ...tag, gb: gigabytes(tag.size), k: thousands(tag.window), command: `ollama ${embeds || /embed/.test(tag.tag) ? 'pull' : 'run'} ${tag.tag}`,
+});
+
 // The id a chapter of the article has: Astro's own, from the heading's words. Each job's chapter
 // is the heading that opens with the job's number, found by Guide.astro in the article's text.
 export async function finderContent() {
   const entry = await getEntry('models', 'models');
   if (!entry) throw new Error(`an article asks for the model finder, but there is no ${ROOT}/data/models.yaml`);
-  const { groups, rest, ...copy } = entry.data;
+  const { groups, library, ...copy } = entry.data;
+  const ranked = new Set(groups.flatMap((group) => group.models.flatMap((model) => model.names)));
   return {
     copy,
     checked: day(copy.checked),
     total: groups.reduce((sum, group) => sum + group.models.length, 0),
-    rest,
+    library,
+    // The models that are not ranked, the most downloaded first, as the library is.
+    rest: library.filter((model) => !ranked.has(model.name)).map((model) => ({ ...model, sizes: model.tags.flatMap((tag) => tag.tag.split(':').slice(1)).join(', ') })),
     groups: groups.map((group, i) => ({
       ...group,
       // Where the page writes about this job: Guide.astro gives each numbered chapter this id.
@@ -28,13 +40,7 @@ export async function finderContent() {
       models: group.models.map((model, at) => ({
         ...model,
         place: at + 1,
-        tags: model.tags.map((tag) => ({
-          ...tag,
-          gb: gigabytes(tag.size),
-          k: thousands(tag.window),
-          // An embedding model answers no prompt, so it is fetched rather than run.
-          command: `ollama ${group.id === 'embeddings' || /embed/.test(tag.tag) ? 'pull' : 'run'} ${tag.tag}`,
-        })),
+        tags: model.tags.map((tag) => measured(tag, group.id === 'embeddings')),
       })),
     })),
   };
@@ -42,49 +48,60 @@ export async function finderContent() {
 
 export type FinderContent = Awaited<ReturnType<typeof finderContent>>;
 
-// The models catalogue (step 26), /models/: the same file read by family rather than by ranked
-// place. A family ranked for several jobs is one entry holding every job it is ranked for and
-// every size the finder gives it. Catalogue.astro draws it; the finder's script filters it.
+// The models catalogue (step 26), /models/: the same file read by model rather than by ranked
+// place. A model ranked for several jobs is one entry holding every job it is ranked for and
+// every size the finder gives it. Since step 34 each also has what the library says of it: its
+// family, the other jobs it is listed under, what it can do, its downloads and its other sizes.
+// Catalogue.astro draws it; the finder's script filters it.
 //
 // Only a site with src/data/models.yaml has the page and its entry in the navigation, so a
 // design sample, which has none, keeps the design's six entries.
 export const hasCatalogue = async (): Promise<boolean> => (await getCollection('models')).length > 0;
 
 export async function catalogueContent() {
-  const { copy, groups, rest, checked } = await finderContent();
-  type Tag = (typeof groups)[number]['models'][number]['tags'][number];
-  type Family = { name: string; about: string; best?: number; jobs: { id: string; label: string; place?: number }[]; tags: Tag[]; facts: string };
-  const families = new Map<string, Family>();
-  for (const { id, label, models } of groups) {
-    for (const { names, about, place, tags } of models) {
-      for (const name of names) {
-        const family = families.get(name) ?? { name, about, best: place, jobs: [], tags: [], facts: '' };
-        families.set(name, family);
-        // Its description is the one of its best place. A family may hold two places in one job.
-        if (place < family.best!) Object.assign(family, { about, best: place });
-        if (!family.jobs.some((job) => job.id === id)) family.jobs.push({ id, label, place });
-        for (const tag of tags.filter((t) => t.tag.split(':')[0] === name)) {
-          const known = family.tags.findIndex((t) => t.tag === tag.tag);
-          if (known < 0) family.tags.push(tag);
-          // An embedding model is fetched, not run, whichever job lists it.
-          else if (tag.command.startsWith('ollama pull')) family.tags[known] = tag;
+  const { copy, groups, library, checked } = await finderContent();
+  const jobs = [...groups.map(({ id, label }) => ({ id, label })), ...copy.catalogue.jobs];
+  const models = library.map((entry) => {
+    let about = '', best: number | undefined;
+    const places = new Map<string, number>();
+    const embeds = entry.can.split(', ').includes('embedding');
+    // Some tags are one download on a Mac and another elsewhere: both are shown, and the larger is
+    // the one that has to fit.
+    const most = new Map(entry.tags.map((tag) => [tag.tag, tag.most]));
+    const sized = <T extends { tag: string; size: string; gb: number }>(tag: T, ranked: boolean) => {
+      const larger = most.get(tag.tag);
+      return { ...tag, ranked, most: larger ? gigabytes(larger) : tag.gb, shown: larger ? `${tag.size} – ${larger}` : tag.size };
+    };
+    const tags = new Map(entry.tags.map((tag) => [tag.tag, sized(measured(tag, embeds), false)]));
+    for (const group of groups) {
+      for (const model of group.models.filter((m) => m.names.includes(entry.name))) {
+        // Its description is the one of its best place. A model may hold two places in one job.
+        if (best === undefined || model.place < best) ({ about, place: best } = model);
+        if (!places.has(group.id)) places.set(group.id, model.place);
+        // A ranked size was checked by hand, so it stands before the library's.
+        for (const tag of model.tags.filter((t) => t.tag.split(':')[0] === entry.name)) {
+          if (!tags.get(tag.tag)?.ranked) tags.set(tag.tag, sized(measured(tag, embeds || group.id === 'embeddings'), true));
         }
       }
     }
-  }
-  for (const family of families.values()) family.tags.sort((a, b) => a.gb - b.gb);
-  const ranked = [...families.values()].sort((a, b) => a.best! - b.best!);
-  // The rest keep the file's order, the most downloaded first.
-  const others: Family[] = rest.map((family) => ({
-    name: family.name, about: '', tags: [],
-    jobs: family.in.map((id) => ({ id, label: groups.find((group) => group.id === id)!.label })),
-    facts: [family.sizes, family.can, copy.others.pulls.replace('{pulls}', family.pulls)].filter(Boolean).join(' · '),
-  }));
+    return {
+      ...entry, about, best, downloads: downloads(entry.pulls),
+      can: entry.can ? (entry.can.split(', ') as Exclude<keyof typeof copy.catalogue.can, 'label'>[]) : [],
+      // The jobs it is ranked for, then those it is only listed under.
+      jobs: jobs.filter((job) => places.has(job.id) || entry.in.includes(job.id))
+        .map((job) => ({ ...job, place: places.get(job.id) })).sort((a, b) => (a.place ?? Infinity) - (b.place ?? Infinity) || 0),
+      tags: [...tags.values()].sort((a, b) => a.most - b.most),
+    };
+  });
+  // The ranked first, then the rest in the file's order, the most downloaded first.
+  models.sort((a, b) => (a.best ?? 1e9) - (b.best ?? 1e9));
+  const count = new Map<string, number>();
+  for (const { family } of models) count.set(family, (count.get(family) ?? 0) + 1);
+  const families = [...count].map(([name, size]) => ({ name, size })).sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
   const guide = (await getCollection('articles')).find((article) => article.data.finder);
   return {
-    copy, checked, families: [...ranked, ...others],
-    lede: copy.catalogue.lede.replace('{count}', String(ranked.length + others.length)),
-    jobs: groups.map(({ id, label }) => ({ id, label })),
+    copy, checked, snapshot: day(copy.snapshot), models, families, jobs,
+    lede: copy.catalogue.lede.replace('{count}', String(models.length)).replace('{families}', String(families.length)),
     guide: guide && `/writing/${guide.id}/`,
   };
 }
@@ -100,8 +117,8 @@ export const laptopAddress = (memory: number): string => `/laptop/${memory}-gb/`
 
 export async function laptopContent() {
   const { copy, groups } = await finderContent();
-  const { families } = await catalogueContent();
-  const ranked = families.filter((family) => family.tags.length > 0);
+  // Its counts are of the ranked models, at the sizes they are ranked at.
+  const ranked = (await catalogueContent()).models.filter((model) => model.best).map((model) => ({ ...model, tags: model.tags.filter((tag) => tag.ranked) }));
   const fill = (line: string, values: Record<string, string | number>) => Object.entries(values).reduce((said, [name, value]) => said.replaceAll(`{${name}}`, String(value)), line);
   const sizes = copy.laptop.sizes.map((memory) => {
     const count = ranked.filter((family) => family.tags.some((tag) => fits(tag.gb, memory))).length;

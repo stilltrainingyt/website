@@ -390,8 +390,8 @@ export const Writing = z.strictObject({
 });
 
 // The model finder (step 24), src/data/models.yaml, under its one key, models:. Its words, then
-// the ranked models by job, best first, each with the tags Ollama offers it under, then the rest
-// of the library. Each group's id is also the key of its place among the finder's jobs.
+// the ranked models by job, best first, each with the tags Ollama offers it under, then the whole
+// library, ranked or not (step 34). Each group's id is also the key of its place among the jobs.
 const SIZE = /^\d+(?:\.\d+)? (?:MB|GB)$/;
 const WINDOW = /^\d+(?:\.\d+)?[KM]?$/;
 const modelTag = z.strictObject({
@@ -400,8 +400,10 @@ const modelTag = z.strictObject({
   window: z.string(required()).regex(WINDOW, 'a context window like 256K, 1M or 512'),
   score: blank(z.number().positive()),
 });
+// What a model can do, as Ollama badges it.
+const ABILITIES = ['tools', 'vision', 'thinking', 'audio', 'embedding', 'decision'] as const;
 export const Models = z.strictObject({
-  checked: day,
+  checked: day, snapshot: day,
   eyebrow: text, title: text, lede: text, hint: text,
   memory: z.strictObject({ label: text, any: text, sizes: z.array(z.number().positive()).min(1) }),
   job: z.strictObject({ label: text, all: text }),
@@ -413,9 +415,19 @@ export const Models = z.strictObject({
   chapter: text, source: says('date'), jobs: text, open: text,
   // The models catalogue's own words (step 26).
   catalogue: z.strictObject({
-    eyebrow: text, title: text, lede: says('count'), category: text, all: text, name: text,
+    eyebrow: text, title: text, lede: says('count', 'families'), category: text, all: text, name: text,
     count: says('shown', 'total'), counted: says('shown', 'total', 'memory'),
-    hint: text, none: text, rank: says('place', 'job'), unranked: text, guide: text,
+    none: text, rank: says('place', 'job'), unranked: text, guide: text, source: says('date'),
+    // Step 34: families, abilities, and models side by side.
+    jobs: z.array(Named), family: z.strictObject({ label: text, open: says('count'), all: text, of: says('family') }),
+    can: z.strictObject({ label: text, ...(Object.fromEntries(ABILITIES.map((id) => [id, text])) as Record<(typeof ABILITIES)[number], typeof text>) }),
+    pulls: text, clear: text, range: text,
+    compare: z.strictObject({
+      pick: text, name: says('name'), title: text, hint: text, one: says('names'), some: says('names'), full: text, see: text, drop: text, remove: text,
+      share: text, linked: text, unlinked: says('command'), need: says('need'), none: text,
+      lines: z.strictObject({ size: text, download: text, need: text, window: text, score: text, jobs: text, can: text, pulls: text, about: text, command: text }),
+      best: z.strictObject({ need: text, window: text, score: text }),
+    }),
   }),
   // The laptop check (step 29), /laptop/ and one page for each of its sizes.
   laptop: z.strictObject({
@@ -432,12 +444,20 @@ export const Models = z.strictObject({
   groups: z.array(Named.extend({
     models: z.array(z.strictObject({ names: z.array(text).min(1), about: text, tags: z.array(modelTag).min(1) })).min(1),
   })).min(1),
-  rest: z.array(z.strictObject({ name: text, in: z.array(text).min(1), can: z.string(), sizes: z.string(), pulls: text })),
+  library: z.array(z.strictObject({
+    name: text, family: text, in: z.array(text).min(1),
+    can: z.string().refine((can) => !can || can.split(', ').every((id) => (ABILITIES as readonly string[]).includes(id)), `abilities among ${ABILITIES.join(', ')}`),
+    pulls: z.string(required()).regex(/^[\d.,]+[KMB]?$/, 'a download count like 38.4M'),
+    // Where one tag is a different download on different computers, most: is the larger.
+    tags: z.array(modelTag.extend({ most: blank(modelTag.shape.size) })).min(1),
+  })),
 }).superRefine((models, ctx) => {
   unique(models.groups.map((group) => group.id), 'Job', ctx);
-  unique(models.rest.map((family) => family.name), 'Family', ctx);
-  const jobs = new Set(models.groups.map((group) => group.id));
-  models.rest.forEach((family, i) => family.in.filter((id) => !jobs.has(id)).forEach((id) => ctx.addIssue({ code: 'custom', path: ['rest', i, 'in'], message: `${family.name} is listed under ${id}, which is not a job` })));
+  unique(models.library.map((model) => model.name), 'Model', ctx);
+  const jobs = new Set([...models.groups, ...models.catalogue.jobs].map((group) => group.id));
+  models.library.forEach((model, i) => model.in.filter((id) => !jobs.has(id)).forEach((id) => ctx.addIssue({ code: 'custom', path: ['library', i, 'in'], message: `${model.name} is listed under ${id}, which is not a job` })));
+  const known = new Set(models.library.map((model) => model.name));
+  models.groups.forEach((group, i) => group.models.forEach((model, j) => model.names.filter((name) => !known.has(name)).forEach((name) => ctx.addIssue({ code: 'custom', path: ['groups', i, 'models', j], message: `${name} is ranked but not in the library` }))));
 });
 
 // The projects page's words, src/data/projects.yaml, under its one key, projects:. The lede has

@@ -32,6 +32,6 @@ export async function frontContent() {
   const articles = (await getCollection('articles'))
     .sort((a, b) => b.data.published.getTime() - a.data.published.getTime() || a.id.localeCompare(b.id)).slice(0, ARTICLES)
     .map((article) => articleCard(article, copy.writing.minutes, copy.writing.read));
-  return { copy, projects, finder, jobs, rows, first: ROWS, total: (await catalogueContent()).families.length, articles, board: await boardContent() };
+  return { copy, projects, finder, jobs, rows, first: ROWS, total: (await catalogueContent()).models.length, articles, board: await boardContent() };
 }
 export type FrontContent = NonNullable<Awaited<ReturnType<typeof frontContent>>>;
