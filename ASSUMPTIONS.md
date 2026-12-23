@@ -535,3 +535,17 @@ You approved the three new screens as drawn on 2026-11-11: the episode page's no
 | The PC's size is what Ollama's registry serves for the tag, read on 2026-12-23; the Mac's is the other size on the tag's page | The registry's build is the GGUF one a PC runs | Edit `mac:` |
 | The guide, the home page and the laptop check count the PC's size, and say so. The guide's 90 of 143 at 8 GB stays; the laptop check has one model fewer at 10, 24, 32 and 96 GB | Most visitors who read a card's memory are on a PC | — |
 | The suites on 2026-12-23: `site`, `fixtures` and `behaviour` in one run, 372 passed, 30 skipped, 4 flaky, 2 failed. The two, in `models.spec.ts`, are presses that did not land while six browsers ran; alone they passed 9 times in 9 each. `test:site-speed` missed the turn from the home page, long tasks and, on desktop, the press; run in turn with `main` on the same slow machine, `main` missed the turn and long tasks as widely (turn 349 to 502 ms, against 366 to 497) | The miss is not this step's: see `PARKING_LOT.md` | — |
+
+## Step 36, the models page in four sheets
+
+| Assumption | Why | To overrule |
+| --- | --- | --- |
+| The page is four sheets, in your order: the three links, the catalogues, the comparison board, the whole list. You approved the drawing on 2026-12-23 | "This is too crowded" (your message) | The order of the stages in `src/components/Catalogue.astro` |
+| "Another element of design unlike the folder" is the design's flip card for each job, and its clipped note on a sunk leaf for the board, as on the ideas board | Both are in the design, and neither is a folder | Name another piece |
+| New pieces: the dashed empty place on the board, the ruled lines of models on a card's back, and menus in the look of the design's field, in `src/styles/models.css`, from the design's tokens | A row of 30 buttons was the crowding; a menu holds the same choices in one line | Name another look |
+| Each card has one line on what the job is, written for this step. Maths and science has no ranking, so its card shows its most downloaded models and says so | A name alone does not say what "Agents" is | `use:` in `src/data/models.yaml` |
+| Job, family and abilities are behind "More filters", and each one chosen shows above the list as a button that undoes it. Family menus give each family's whole count, no longer what the other choices leave | A hidden choice that still narrows the list would mislead | — |
+| A name typed in the list is looked for within the chosen job, where before it looked through every job | The chosen job now shows above the list, so it has to hold | `whole` in `src/scripts/models.js` |
+| A shared comparison opens at the board, and a name sent from the home page opens at the list | They are now below other sheets | The end of `finderParts` in `src/scripts/models.js` |
+| The comparison's table is drawn just after the press that adds a model, not within it | At 4x that press took up to 232 ms; now 80 at most | — |
+| The suites on 2026-12-24: `site`, `fixtures` and `behaviour` in one run, 381 passed, 30 skipped, none flaky. `test:site-speed`, which measures the home page, missed the turn away from it (pocket 317 ms, desktop 502) and the press on desktop (208 against 200); `main` missed the turn as widely on the same machine that night (349 to 502). This page at 4x, three runs: largest paint 1908 ms at most, layout shift 0.006, a press or key within 168 ms | The misses are the home page's: see `PARKING_LOT.md` | — |

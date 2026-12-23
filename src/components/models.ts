@@ -60,7 +60,7 @@ export const hasCatalogue = async (): Promise<boolean> => (await getCollection('
 
 export async function catalogueContent() {
   const { copy, groups, library, checked } = await finderContent();
-  const jobs = [...groups.map(({ id, label }) => ({ id, label })), ...copy.catalogue.jobs];
+  const jobs = [...groups.map(({ id, label, use }) => ({ id, label, use })), ...copy.catalogue.jobs];
   const models = library.map((entry) => {
     let about = '', best: number | undefined;
     const places = new Map<string, number>();
@@ -97,9 +97,16 @@ export async function catalogueContent() {
   const count = new Map<string, number>();
   for (const { family } of models) count.set(family, (count.get(family) ?? 0) + 1);
   const families = [...count].map(([name, size]) => ({ name, size })).sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
+  // A card for each job (step 36): how many models it has and its best three, or its most
+  // downloaded where none are ranked.
+  const shelf = jobs.map(({ id, label, use }) => {
+    const placed = models.flatMap((model) => model.jobs.filter((job) => job.id === id).map((job) => ({ name: model.name, place: job.place ?? Infinity, downloads: model.downloads })));
+    const top = placed.sort((a, b) => (a.place === b.place ? b.downloads - a.downloads : a.place - b.place)).slice(0, 3);
+    return { id, label, use, count: placed.length, ranked: top.some((model) => model.place < Infinity), top: top.map((model) => model.name) };
+  });
   const guide = (await getCollection('articles')).find((article) => article.data.finder);
   return {
-    copy, checked, snapshot: day(copy.snapshot), models, families, jobs,
+    copy, checked, snapshot: day(copy.snapshot), models, families, jobs, shelf,
     lede: copy.catalogue.lede.replace('{count}', String(models.length)).replace('{families}', String(families.length)),
     guide: guide && `/writing/${guide.id}/`,
   };

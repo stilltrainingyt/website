@@ -419,11 +419,15 @@ export const Models = z.strictObject({
     count: says('shown', 'total'), counted: says('shown', 'total', 'memory'),
     none: text, rank: says('place', 'job'), unranked: text, guide: text, source: says('date', 'checked'),
     // Step 34: families, abilities, and models side by side.
-    jobs: z.array(Named), family: z.strictObject({ label: text, open: says('count'), all: text, of: says('family') }),
+    jobs: z.array(Named.extend({ use: text })), family: z.strictObject({ label: text, all: text, of: says('family') }),
     can: z.strictObject({ label: text, ...(Object.fromEntries(ABILITIES.map((id) => [id, text])) as Record<(typeof ABILITIES)[number], typeof text>) }),
     pulls: text, clear: text, range: text, machine: z.strictObject({ label: text, pc: text, mac: text }),
+    // Step 36: the page's sections. use:, on a job, is the line on its card.
+    start: z.strictObject({ laptop: text, study: text, guide: text, open: text }),
+    shelf: z.strictObject({ title: text, lede: text, count: says('count'), flip: text, back: text, best: text, most: text, all: says('count') }),
+    list: z.strictObject({ title: text, more: text, job: text, drop: says('name') }),
     compare: z.strictObject({
-      pick: text, name: says('name'), title: text, hint: text, one: says('names'), some: says('names'), full: text, see: text, drop: text, remove: text,
+      pick: text, name: says('name'), title: text, lede: text, add: text, slot: text, missing: text, hint: text, one: says('names'), some: says('names'), full: text, see: text, drop: text, remove: text,
       share: text, linked: text, unlinked: says('command'), need: says('need'), none: text,
       lines: z.strictObject({ size: text, download: text, need: text, window: text, score: text, jobs: text, can: text, pulls: text, about: text, command: text }),
       best: z.strictObject({ need: text, window: text, score: text }),
@@ -442,6 +446,7 @@ export const Models = z.strictObject({
   }),
   others: z.strictObject({ open: says('count'), lede: text, pulls: says('pulls') }),
   groups: z.array(Named.extend({
+    use: text,
     models: z.array(z.strictObject({ names: z.array(text).min(1), about: text, tags: z.array(modelTag).min(1) })).min(1),
   })).min(1),
   library: z.array(z.strictObject({

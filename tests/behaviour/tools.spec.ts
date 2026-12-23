@@ -78,7 +78,7 @@ for (const view of VIEWS.filter((v, i, all) => all.findIndex((o) => (o.width < 9
     test('the study works on a page a turn places', async ({ page }) => {
       const errors = watchErrors(page);
       await open(page, '/models/');
-      await page.locator('#catalogue [data-route="study"]').click();
+      await page.locator('#models-start [data-route="study"]').click();
       await expect(page.locator('#study [data-shown]')).toContainText('of 4,486');
       expect(errors).toEqual([]);
     });
