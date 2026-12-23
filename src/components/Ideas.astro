@@ -1,0 +1,23 @@
+---
+// The ideas board (step 33), drawn once for both editions: the design's sunk leaf as the soft
+// board, and on it the design's loose note, made small and held by its paper clip. Each note is a
+// link to the idea's own page; ideas.js grows it to the full page as it opens.
+import ideasCss from '../styles/ideas.css?raw';
+import type { BoardContent } from './ideas';
+
+interface Props { board: BoardContent; entry: string }
+const { board: { copy, ideas }, entry } = Astro.props;
+---
+<style is:inline set:html={ideasCss}></style>
+<div class="stage"><section class="leaf sunk" id="ideas" data-leaf>
+  <div class="stack">
+    <p class="eyebrow">{entry} · {copy.eyebrow}</p>
+    <h2>{copy.title}</h2>
+    <p class="lede">{copy.lede}</p>
+    <ul class="board">{ideas.map((idea, i) => (
+      <li><a class={i % 2 ? 'note r' : 'note'} href={idea.href} data-route="idea" data-idea aria-label={idea.label}>
+        <svg class="noteclip" viewBox="0 0 40 88" aria-hidden="true"><path d="M20 84 V22 a10 10 0 0 1 20 0 v48 a16 16 0 0 1-32 0 V18 a14 14 0 0 1 28 0 v52" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"></path></svg>
+        <b>{idea.title}</b><span class="hand">{idea.note}</span></a></li>
+    ))}</ul>
+  </div>
+</section></div>

@@ -1,11 +1,15 @@
 ---
 // The home page's address: both editions of the design's home page, its words and lists from
 // the content and data files (src/components/home.ts). edition.js keeps the one the width shows.
+// A site with src/data/front.yaml, as this one is, has its own home page there instead (step 33).
 import Journal from '../layouts/Journal.astro';
 import HomeDesktop from '../components/HomeDesktop.astro';
 import HomePocket from '../components/HomePocket.astro';
+import Front from '../components/Front.astro';
 import { homeContent } from '../components/home';
+import { frontContent } from '../components/front';
 
 const home = await homeContent();
+const front = await frontContent();
 ---
-<Journal page="home"><HomeDesktop home={home} /><HomePocket home={home} /></Journal>
+<Journal page="home">{front ? <Front front={front} cover={home.copy.cover} /> : <Fragment><HomeDesktop home={home} /><HomePocket home={home} /></Fragment>}</Journal>

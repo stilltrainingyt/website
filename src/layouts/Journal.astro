@@ -25,6 +25,7 @@ import playerJs from '../scripts/player.js?url';
 import modelsJs from '../scripts/models.js?url';
 import toolsJs from '../scripts/tools.js?url';
 import studyJs from '../scripts/study.js?url';
+import ideasJs from '../scripts/ideas.js?url';
 import Frame from '../components/Frame.astro';
 import Tabs from '../components/Tabs.astro';
 import Dock from '../components/Dock.astro';
@@ -139,5 +140,6 @@ const card = address && cardFor(address, shared, description);
 <script is:inline src={modelsJs}></script>
 <script is:inline src={toolsJs}></script>
 <script is:inline src={studyJs}></script>
+<script is:inline src={ideasJs}></script>
 </body>
 </html>

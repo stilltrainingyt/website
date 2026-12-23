@@ -101,7 +101,7 @@ test.describe('as built', () => {
     for (const stem of ['tokens', 'desktop', 'pocket']) expect(builtFile(named(stem)!.href).equals(Buffer.from(src(`styles/${stem}.css`)))).toBe(true);
 
     const scripts = [...page.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => m[1]);
-    expect(scripts.map((s) => path.posix.basename(s).split('.')[0])).toEqual(['desktop', 'pocket', 'router', 'archive', 'search', 'player', 'models', 'tools', 'study']);
+    expect(scripts.map((s) => path.posix.basename(s).split('.')[0])).toEqual(['desktop', 'pocket', 'router', 'archive', 'search', 'player', 'models', 'tools', 'study', 'ideas']);
     for (const s of scripts) expect(builtFile(s).equals(Buffer.from(src(`scripts/${path.posix.basename(s).split('.')[0]}.js`)))).toBe(true);
 
     // The small files ride inside the page, unchanged.
@@ -120,7 +120,7 @@ test.describe('as built', () => {
     // And the models catalogue (step 26).
     // And the laptop check with a page for each of its sizes (step 29), and the size study (step 31).
     const sizes = /^ {4}sizes: \[([^\]]+)\]/m.exec(fs.readFileSync(path.join('src', 'data', 'models.yaml'), 'utf8').split(/^ {2}laptop:/m)[1])![1].split(',').length;
-    expect(pages.length).toBe(10 + 1 + sizes + 1 + published('videos') + published('articles') + projectPages + removed);
+    expect(pages.length).toBe(10 + 1 + sizes + 1 + published('ideas') + published('videos') + published('articles') + projectPages + removed);
     for (const p of pages) expect(assets(p), p).toBe(assets(path.join(SITE_DIR, 'index.html')));
   });
 });

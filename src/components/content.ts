@@ -241,6 +241,8 @@ export const Project = z.strictObject({
   inProgress: flag,
   order: z.number(required()).int(),
   cabinet: projectCabinet,
+  // Where its code is, for a project with no page of its own (step 33).
+  link: blank(web),
   page: projectPage,
 });
 
@@ -480,6 +482,43 @@ export const StudyWords = z.strictObject({
     laptop: text, code: text, href: web, data: text, dataHref: web,
   }),
 }).refine((study) => study.memory.sizes.includes(study.memory.start), 'memory: starts at one of its own sizes');
+
+// The home page's words, src/data/front.yaml, under its one key, front: (step 33).
+const frontLink = z.strictObject({ label: text, href: web });
+export const Front = z.strictObject({
+  name: text,
+  cover: z.strictObject({
+    lede: text, now: z.strictObject({ label: text, text }),
+    pills: z.strictObject({ projects: text, models: text, writing: text, videos: text, ideas: text, about: text }),
+  }),
+  projects: z.strictObject({ eyebrow: text, title: text, all: text }),
+  models: z.strictObject({
+    eyebrow: text, title: text, lede: text, memory: z.array(z.number().positive()).min(1), jobs: z.array(text).min(1),
+    context: says('window'), find: text, all: says('count'),
+  }),
+  writing: z.strictObject({ eyebrow: text, title: text, articles: text, minutes: says('minutes'), read: text, all: text }),
+  videos: z.strictObject({
+    title: text, all: text, fallback: text, button: text, tap: text,
+    shorts: z.array(z.strictObject({ youtubeId: z.string().regex(/^[A-Za-z0-9_-]{11}$/, 'the 11 characters after shorts/ in the YouTube link'), title: text, duration: time })).min(1),
+  }),
+  ideas: z.strictObject({ entry: text }),
+  about: z.strictObject({
+    eyebrow: text, title: text, lede: text, more: text, copy: text, copied: says('command'), uncopied: says('command'),
+    emails: z.array(z.strictObject({ label: text, address: z.email() })).min(1), links: z.array(frontLink).min(1),
+  }),
+});
+
+// The ideas board (step 33): its words, src/data/ideas.yaml, and an idea clipped to it,
+// src/content/ideas/<address>.md, short enough for a small note.
+export const IdeasWords = z.strictObject({
+  eyebrow: text, title: text, lede: text, open: says('title'),
+  page: z.strictObject({ eyebrow: says('date'), back: text }),
+});
+export const Idea = z.strictObject({
+  title: text.max(40, 'at most 40 characters, to fit its note'),
+  note: text.max(90, 'at most 90 characters, to fit its note'),
+  clipped: day,
+});
 
 // The about page's words, src/data/about.yaml, under its one key, about:. The colophon draws the
 // design itself (its colours, fonts, keys and grid) and stays in the page's markup.

@@ -1,0 +1,10 @@
+# The ideas board on the home page (step 33) and the page each idea opens into. The ideas are the
+# files of src/content/ideas/, newest first; with none, the home page has no board.
+ideas:
+  eyebrow: ideas
+  title: Ideas board
+  lede: Short notes on things worth building, testing or writing about. Open one to read it in full.
+  open: "Open the idea: {title}"
+  page:
+    eyebrow: "Idea · {date}"
+    back: All ideas

@@ -1,0 +1,131 @@
+---
+// The home page (step 33), as you approved its mock-up: the cover, then projects, models, writing
+// and videos, ideas, and about and contact, composed of the design's own pieces. All but the cover
+// is drawn once for both editions. Its words are src/data/front.yaml's (front.ts); the cover's
+// small line and Echo's words are the design's own (home.yaml). The projects' grid is the scroll
+// effects' #deck, and #premise and #why are where the skip links lead.
+import { getCollection } from 'astro:content';
+import Highlights from './Highlights.astro';
+import Ideas from './Ideas.astro';
+import PlayerFallback from './PlayerFallback.astro';
+import TapHint from './TapHint.astro';
+import modelsCss from '../styles/models.css?raw';
+import type { FrontContent } from './front';
+import type { HomeContent } from './home';
+import { shownAddress } from './pieces';
+import { site } from './content';
+
+interface Props { front: FrontContent; cover: HomeContent['copy']['cover'] }
+const { front: { copy, projects, finder, jobs, rows, first, total, articles, board }, cover } = Astro.props;
+const [study] = await getCollection('study');
+const pills = Object.entries(copy.cover.pills).filter(([to]) => to !== 'ideas' || board);
+const short = (id: string) => `https://www.youtube.com/shorts/${id}`;
+---
+<style is:inline set:html={modelsCss}></style>
+<div class="stage" data-edition="desktop">
+<section class="leaf gridded" id="cover" data-leaf>
+  <span class="washi tl" aria-hidden="true"></span><span class="washi tr" aria-hidden="true"></span>
+  <span class="ribbon" aria-hidden="true"></span><span class="pencil" aria-hidden="true"></span>
+  <span class="ring" style="right:-40px; bottom:-30px" aria-hidden="true"></span>
+  <div class="pair" style="align-items:center">
+    <div class="stack">
+      <p class="eyebrow">{cover.eyebrow.desktop}</p>
+      <h1>Still<br>Training</h1>
+      <hr class="hr">
+      <p class="lede">{copy.cover.lede}</p>
+      <div class="row"><span class="chip solid">{copy.cover.now.label}</span><span class="hand">{copy.cover.now.text}</span></div>
+      <div class="row">{pills.map(([to, label]) => <a class="mini" href={`#${to}`} data-go={to}>{label}</a>)}</div>
+    </div>
+    <div class="echowrap" id="echoWrap"><button class="echobtn" id="echoBtn" type="button" aria-label="Send Echo round for one more episode">
+      <img class="echo lt" id="echoLt" alt="" src="/images/echo-light.png" width="460" height="325">
+      <img class="echo dk" id="echoDk" alt="" src="/images/echo-dark.png" width="460" height="325">
+    </button><p class="chip" id="epCount" role="status">Episode 001</p><p class="hand">{cover.echo}</p></div>
+  </div>
+</section>
+</div>
+<section class="leaf gridded" id="cover" data-leaf data-edition="pocket">
+  <span class="washi l" aria-hidden="true"></span>
+  <div class="stack">
+    <div class="row between"><p class="eyebrow">{cover.eyebrow.pocket}</p><button class="mini" id="themeBtn" type="button" data-theme-toggle aria-pressed="false">Dark paper</button></div>
+    <h1>Still<br>Training</h1>
+    <hr class="hr">
+    <p class="lede">{copy.cover.lede}</p>
+    <div class="row"><span class="chip solid">{copy.cover.now.label}</span><span class="hand">{copy.cover.now.text}</span></div>
+    <div class="row">{pills.map(([to, label]) => <a class="mini" href={`#${to}`} data-go={to}>{label}</a>)}</div>
+    <div class="echowrap" id="echoWrap"><button class="echobtn" id="echoBtn" type="button" aria-label="Send Echo round for one more episode">
+      <img class="echo lt" alt="" src="/images/echo-light.png" width="460" height="325"><img class="echo dk" alt="" src="/images/echo-dark.png" width="460" height="325">
+    </button><div class="row" style="justify-content:center"><span class="chip" id="epCount" role="status">Episode 001</span><span class="hand">{cover.echo}</span></div></div>
+  </div>
+</section>
+
+<div class="stage"><section class="leaf" id="projects" data-leaf>
+  <div class="stack">
+    <span id="premise" data-edition="desktop"></span><span id="why" data-edition="pocket"></span>
+    <p class="eyebrow">{copy.projects.eyebrow}</p>
+    <h2>{copy.projects.title}</h2>
+    <div class="projgrid" id="deck">{projects.map((file, i) => (
+      <a class={i % 2 ? 'pfile alt' : 'pfile'} href={file.href} {...(file.outside ? { target: '_blank', rel: 'noopener' } : { 'data-route': 'project' })} style="text-decoration:none"><span class="ftab">{file.kind}</span><h3>{file.title}</h3><p>{file.summary}</p>
+        <div class="row">{file.tags.map((tag) => <span class="chip">{tag}</span>)}</div></a>))}</div>
+    <div class="row"><a class="mini" href="/projects/" data-route="projects">{copy.projects.all} &#8594;</a></div>
+  </div>
+</section></div>
+
+<div class="stage"><section class="leaf gridded" id="models" data-leaf>
+  <div class="stack" data-finder data-first={first} data-count="" data-counted="" data-copied={finder.copy.copied} data-uncopied={finder.copy.uncopied} data-fits={finder.copy.fits} data-tight={finder.copy.tight}>
+    <p class="eyebrow">{copy.models.eyebrow}</p>
+    <h2>{copy.models.title}</h2>
+    <p class="lede">{copy.models.lede}</p>
+    <div class="mpick" data-controls>
+      <p class="lab" id="home-memory">{finder.copy.memory.label}</p>
+      <div class="cats" role="group" aria-labelledby="home-memory"><button class="mini" type="button" data-memory="0" aria-pressed="true">{finder.copy.memory.any}</button>{copy.models.memory.map((gb) => <button class="mini" type="button" data-memory={gb} aria-pressed="false">{gb} GB</button>)}</div>
+      <p class="lab" id="home-job">{finder.copy.job.label}</p>
+      <div class="cats" role="group" aria-labelledby="home-job">{jobs.map((job, i) => <button class="mini" type="button" data-job={job.id} aria-pressed={String(i === 0)}>{job.label}</button>)}</div>
+    </div>
+    <ol class="mlist" data-models>{rows.map((m) => (
+      <li class="mrow" data-in={`${m.job.id}:${m.place}`} data-best={m.place}>
+        <span class="mplace">{m.place}</span>
+        <div class="mwho"><p class="small">{m.job.label}</p><h3>{m.names.map((name, i) => <Fragment>{i > 0 && ', '}<a href={`https://ollama.com/library/${name}`} target="_blank" rel="noopener">{name}</a></Fragment>)}</h3><p>{m.about}</p></div>
+        <div class="mtags">{m.tags.map((tag) => <button class="mtag" type="button" data-gb={tag.gb} data-k={tag.k} data-score={tag.score} data-copy={tag.command}><b>{tag.tag}</b><span>{tag.size} · {copy.models.context.replace('{window}', tag.window)}</span></button>)}</div>
+      </li>))}</ol>
+    <p class="hand" data-none hidden>{finder.copy.none}</p>
+    <div hidden><span data-shown></span><input data-find><button data-more></button></div>
+    <form class="field" style="display:flex; flex-wrap:wrap; gap:var(--space-14px)" action="/models/" method="get"><input name="find" type="text" autocomplete="off" placeholder={finder.copy.find.placeholder} aria-label={finder.copy.find.label}><button class="mini" type="submit">{copy.models.find}</button></form>
+    <div class="row"><a class="mini" href="/models/" data-route="models">{copy.models.all.replace('{count}', String(total))} &#8594;</a><a class="mini" href="/laptop/" data-route="laptop">{finder.copy.laptop.link} &#8594;</a>{study && <a class="mini" href="/bigger-or-better/" data-route="study">{study.data.title} &#8594;</a>}</div>
+    <p class="msaid" role="status" data-said hidden></p>
+  </div>
+</section></div>
+
+<div class="stage"><section class="leaf" id="writing" data-leaf>
+  <div class="stack">
+    <p class="eyebrow">{copy.writing.eyebrow}</p>
+    <h2>{copy.writing.title}</h2>
+    <div class="pair" style="display:grid; gap:var(--space-24px)">
+      <div class="stack"><Highlights sections={[{ label: copy.writing.articles, cards: articles }]} /><div class="row"><a class="mini" href="/writing/" data-route="writing">{copy.writing.all} &#8594;</a></div></div>
+      <div class="stack" id="videos"><p class="eyebrow">{copy.videos.title}</p>
+        <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-24px)">{copy.videos.shorts.map((v) => (
+          <div style="display:flex; flex-direction:column; gap:var(--space-14px); min-width:0">
+            <div class="player" style="aspect-ratio:9/16" data-player={v.youtubeId} data-title={v.title}><img class="thumb" src={`https://i.ytimg.com/vi/${v.youtubeId}/oar2.jpg`} alt="" width="1080" height="1920" loading="lazy"><a class="play" href={short(v.youtubeId)} target="_blank" rel="noopener" aria-label={`Play ${v.title}`}>&#9654;</a></div>
+            <template data-fallback><PlayerFallback caption={copy.videos.fallback} button={copy.videos.button} href={short(v.youtubeId)} /></template>
+            <div data-taphint hidden><TapHint text={copy.videos.tap} link={copy.videos.button} href={short(v.youtubeId)} /></div>
+            <p style="font-weight:600">{v.title}</p><div class="row"><span class="chip open">{v.duration}</span></div>
+          </div>))}</div>
+        <div class="row"><a class="mini" href={site.links.youtube} target="_blank" rel="noopener">{copy.videos.all} &#8599;</a></div>
+      </div>
+    </div>
+  </div>
+</section></div>
+
+{board && <Ideas board={board} entry={copy.ideas.entry} />}
+<div class="stage"><section class="leaf" id="about" data-leaf>
+  <div class="stack" data-copies data-copied={copy.about.copied} data-uncopied={copy.about.uncopied}>
+    <p class="eyebrow">{copy.about.eyebrow}</p>
+    <h2>{copy.about.title}</h2>
+    <p class="lede">{copy.about.lede}</p>
+    <div class="row"><a class="mini" href="/about/" data-route="about">{copy.about.more} &#8594;</a></div>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr)); gap:var(--space-24px)">
+      {copy.about.emails.map(({ label, address }) => <div class="linkrow"><span>{label}<br><span class="u">{address}</span></span><button class="mini" type="button" data-copy={address} aria-label={`${copy.about.copy}: ${address}`}>{copy.about.copy}</button></div>)}
+      {copy.about.links.map(({ label, href }) => <a class="linkrow" href={href} target="_blank" rel="noopener"><span>{label}</span><span class="u">{shownAddress(href)} &#8599;</span></a>)}
+    </div>
+    <p class="msaid" role="status" data-said hidden></p>
+  </div>
+</section></div>

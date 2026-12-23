@@ -348,37 +348,7 @@ for (const view of VIEWS) {
   });
 }
 
-test.describe('the live home page', () => {
-  test.use({ viewport: { width: 1440, height: 900 } });
-
-  // The site's own content files hold no episodes yet: the cards keep their fronts and backs
-  // with empty lists (your decision, step 5). The articles folder holds the first article
-  // (step 22), the guide to local models (step 24) and its five-minute version (step 25), and the
-  // projects folder the first projects (step 18).
-  test('keeps its cards, and files the articles and the projects', async ({ page }) => {
-    const errors = watchErrors(page);
-    await page.goto(urlFor('site', VIEWS[2], 'home'));
-    expect(await page.locator('#deck .front h3').allTextContents()).toEqual(['Foundations', 'Course', 'E³']);
-    expect(await page.locator('#deck .front li').count()).toBe(0);
-    expect(await page.locator('#deck .back li').count()).toBe(9);
-    expect(await page.locator('#files .f-meta').allTextContents()).toEqual(['3 inside', '2 inside']);
-    await page.locator('.folder.a').click();
-    await expect(page.locator('#drawer-articles')).toBeVisible();
-    await expect(page.locator('#drawer-articles .sheet')).toHaveCount(3);
-    await page.locator('.folder.b').click();
-    await expect(page.locator('#drawer-projects')).toBeVisible();
-    await expect(page.locator('#drawer-projects .sheet')).toHaveCount(2);
-    // The desktop's scroll tilt moves the sheet as it comes into view, so let it settle first.
-    const sheet = page.locator('#drawer-projects a.sheet').first();
-    await page.waitForTimeout(1500);
-    await sheet.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(1500);
-    await sheet.click();
-    await expect(page).toHaveURL(/\/projects\/ai-video-pipeline\/$/);
-    await expect(page.locator('#project-hero h2')).toHaveText('AI Video Studio');
-    expect(errors).toEqual([]);
-  });
-});
+// The site's own home page (step 33) is another page: front.spec.ts.
 
 // Step 27: the desktop's binding and progress bar have layers of their own only while the page scrolls.
 test('desktop-1440 › the scrolling parts have layers while the page scrolls and none at rest', async ({ browser }) => {

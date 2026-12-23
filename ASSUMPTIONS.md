@@ -496,3 +496,18 @@ You approved the three new screens as drawn on 2026-11-11: the episode page's no
 | Every page has a 1200 by 630 card made of the design's leaf, heading, fonts and Echo, showing its own title and summary | "Designed picture when a link is posted" | Edit `share-cards.mjs` |
 | The cards are drawn on this computer by `npm run cards` and committed in `public/images/cards/`, after a build and before the next | The build runs where there is no browser. Playwright, already here, draws them; nothing was added | — |
 | A page whose words change has no picture until its card is drawn again, and a behaviour test fails until then | An old card would show the old words | — |
+
+## Step 33, the new home page and its ideas board
+
+| Assumption | Why | To overrule |
+| --- | --- | --- |
+| `/` is the home page you approved as a mock-up: cover, projects, models, writing and videos, ideas, about and contact. The design's home page is still built by the design samples and compared with the design as before | "Rebuild the homepage and include new elements under the same design". Its words are `src/data/front.yaml`; a site without that file draws the design's | Remove the file |
+| The home page shows two YouTube Shorts, though `CLAUDE.md` says the site has none | "Include short videos" (your request). `CLAUDE.md` is unchanged | Remove them from `front.yaml` |
+| Its name in search results is "StillTraining · Open-source AI projects, local models and guides" | You asked for titles that are professional and good for search | Edit `name:` in `front.yaml` |
+| Both email addresses are in the page as text, with a button that copies each | "Use both my personal email and stilltraining.ai@gmail.com" | Remove one from `front.yaml` |
+| Paper Reproducer is a project file with a `link:` to its code, and no page of its own | A project page needs a version, downloads and steps you have not given | Add `page:` to its file |
+| The player script now takes several videos on a page, and starting one pauses the others | The home page has two | — |
+| A name typed on the home page opens the models page already searched, through `/models/?find=` | A link that works without scripts being loaded first | — |
+| An idea is a file in `src/content/ideas/`: a title of 40 characters at most and a line of 90, to fit its note, then its text | "Clip ideas on a sticker size small rectangle note" | Copy `templates/idea.md` |
+| A pressed note grows over the window for 0.42 s, then fades to its page. This is a new animation, of transform and opacity only | "On clicking it can expand as a full page" | Remove `src/scripts/ideas.js`; the note is still a link |
+| The six ideas there now are samples, named so | The board needs some to be seen | Replace them before the site goes live |

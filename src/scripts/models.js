@@ -14,11 +14,13 @@
   "use strict";
   var FIRST=20, names=window.Intl&&Intl.Collator?new Intl.Collator("en",{numeric:true}).compare:function(a,b){return a<b?-1:a>b?1:0;};
   function finderParts(scope){
+    // A name searched for on the home page arrives in the address (step 33).
+    var sought=scope===document?new URLSearchParams(location.search).get("find"):null;
     Array.prototype.forEach.call(scope.querySelectorAll("[data-finder]"),function(box){
       var one=function(s){return box.querySelector(s);}, all=function(s,from){return Array.prototype.slice.call((from||box).querySelectorAll(s));};
       var list=one("[data-models]"), find=one("[data-find]"), shownLine=one("[data-shown]"), chapter=one("[data-chapter]");
       var none=one("[data-none]"), more=one("[data-more]"), said=one("[data-said]"), says=function(n){return box.getAttribute("data-"+n);};
-      var memory=0, job=one('button[data-job][aria-pressed="true"]').getAttribute("data-job"), order="place", limit=FIRST;
+      var memory=0, job=one('button[data-job][aria-pressed="true"]').getAttribute("data-job"), order="place", first=+box.getAttribute("data-first")||FIRST, limit=first; // data-first: how many rows to show at first, on the home page
       var rows=all(".mrow").map(function(el,at){
         var jobs={};
         el.getAttribute("data-in").split(" ").forEach(function(j){var p=j.split(":"); jobs[p[0]]=+p[1]||Infinity;});
@@ -67,15 +69,15 @@
         var buttons=all("button["+attr+"]");
         buttons.forEach(function(b){b.addEventListener("click",function(){
           buttons.forEach(function(o){o.setAttribute("aria-pressed",o===b?"true":"false");});
-          pick(b.getAttribute(attr)); limit=FIRST; draw();
+          pick(b.getAttribute(attr)); limit=first; draw();
         });});
       }
       group("data-memory",function(v){memory=+v;});
       group("data-job",function(v){job=v; find.value="";});
       group("data-order",function(v){order=v;});
-      find.addEventListener("input",function(){limit=FIRST; draw();});
+      find.addEventListener("input",function(){limit=first; draw();});
       more.addEventListener("click",function(){
-        var next=all(".mrow:not([hidden])").length; limit+=FIRST; draw();
+        var next=all(".mrow:not([hidden])").length; limit+=first; draw();
         var to=all(".mrow:not([hidden])")[next]; if(to)to.querySelector("a").focus();
       });
       var hush=0;
@@ -90,6 +92,7 @@
         navigator.clipboard.writeText(command).then(function(){tell("copied",command);},function(){tell("uncopied",command);});
       });
       one("[data-controls]").hidden=false;
+      if(sought)find.value=sought;
       draw();
     });
   }

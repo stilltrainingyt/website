@@ -1,0 +1,20 @@
+---
+// An idea's own page (step 33), drawn once for both editions as the article page is: its title,
+// the line from its note, and its text.
+import { BOARD, type IdeaContent } from './ideas';
+
+interface Props { idea: IdeaContent }
+const { copy, title, note, eyebrow, html } = Astro.props.idea;
+---
+<div class="stage">
+<section class="leaf " id="idea" data-leaf>
+<div class="stack art">
+  <div class="row"><a class="mini" href={BOARD} data-route="home" data-then="ideas">&#8592; {copy.back}</a></div>
+  <p class="eyebrow">{eyebrow}</p>
+  <h2 class="arttitle">{title}</h2>
+  <p class="hand">{note}</p>
+  <hr class="hr">
+  <Fragment set:html={html} />
+</div>
+</section>
+</div>

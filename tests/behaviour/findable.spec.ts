@@ -82,7 +82,8 @@ test.describe('the files for machines', () => {
     const projects = ['/projects/ai-video-pipeline/', '/projects/spockchat/'];
     const articles = ['/writing/best-local-llms-ollama-models-2027/', '/writing/local-ai-2027-four-numbers-model-fits/', '/writing/why-small-language-models-struggle-with-many-languages/'];
     const tools = ['/bigger-or-better/', '/laptop/', ...[4, 6, 8, 10, 12, 16, 20, 24, 32, 48, 64, 96, 128].map((gb) => `/laptop/${gb}-gb/`)];
-    expect(listed).toEqual([...PLACED, ...projects, ...articles, ...tools].map((address) => `${SITE}${address}`).sort());
+    const ideas = fs.readdirSync(path.join('src', 'content', 'ideas')).filter((f) => f.endsWith('.md')).map((f) => `/ideas/${f.slice(0, -3)}/`);
+    expect(listed).toEqual([...PLACED, ...projects, ...articles, ...tools, ...ideas].map((address) => `${SITE}${address}`).sort());
     // Every address the site stands at is listed, and nothing else is.
     expect(listed.map((url) => new URL(url).pathname)).toEqual(addressesIn('site'));
   });
@@ -159,7 +160,7 @@ test.describe('the feed', () => {
 test.describe('how a page is named', () => {
   test('each page leads with the words it is looked for by, then the site\'s name', () => {
     const named: Record<string, string> = {
-      '/': 'StillTraining · Always one more episode.',
+      '/': 'StillTraining · Open-source AI projects, local models and guides',
       '/episodes/': 'Episodes · StillTraining',
       '/writing/': 'Writing · StillTraining',
       '/projects/': 'Projects · StillTraining',
@@ -194,7 +195,7 @@ test.describe('how a page is named', () => {
       expect(descriptionOf(head('site', address)), address).toBe(said);
     }
     // Where the two editions word the lede differently, the desktop's is the one search carries.
-    expect(descriptionOf(head('site', '/'))).toBe(lede('home.yaml', /^ {4}lede:\r?\n {6}desktop: (.*)$/m));
+    expect(descriptionOf(head('site', '/'))).toBe(lede('front.yaml', /^ {4}lede: (.*)$/m));
     // Every page says something, and says it once.
     for (const address of PLACED) expect(descriptionOf(head('site', address))!.length, address).toBeGreaterThan(20);
   });

@@ -117,7 +117,9 @@ for (const view of VIEWS.filter((v) => v.width === 390 || v.width === 1440)) {
       const errors = watchErrors(page);
       await page.goto(`${SITE_ORIGIN}/projects/`);
       const files = page.locator('#projects-index a.pfile');
-      expect(await files.evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual(['/projects/ai-video-pipeline/', '/projects/spockchat/']);
+      expect(await files.evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual(['/projects/ai-video-pipeline/', '/projects/spockchat/', 'https://github.com/06pratyush/openclaw-paper-reproducer']);
+      // One with no page of its own opens its code in a new tab (step 33).
+      await expect(files.nth(2)).toHaveAttribute('target', '_blank');
       for (const [i, address, title] of [[0, '/projects/ai-video-pipeline/', 'AI Video Studio'], [1, '/projects/spockchat/', 'SpockChat']] as const) {
         await files.nth(i).click();
         await turned(page, address, 'project');
