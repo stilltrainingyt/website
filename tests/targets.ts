@@ -294,7 +294,12 @@ export async function settle(page: Page): Promise<void> {
     const frames = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
     const styles = () => [...document.querySelectorAll<HTMLElement>('[style]')].map((el) => el.style.cssText).join('|');
     await document.fonts.ready;
-    await Promise.all([...document.images].map((img) => img.decode().catch(() => undefined)));
+    // An image that loads only when scrolled near (the home page's Shorts) may never load here: it
+    // gets a second, and every other image all the time it needs.
+    await Promise.all([...document.images].map((img) => {
+      const drawn = img.decode().catch(() => undefined);
+      return img.loading === 'lazy' && !img.complete ? Promise.race([drawn, new Promise((done) => setTimeout(done, 1000))]) : drawn;
+    }));
     await frames();
     const root = document.documentElement;
     root.style.visibility = 'hidden';
