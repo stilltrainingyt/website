@@ -27,6 +27,10 @@ page:
       files:
         - { label: Download, href: https://github.com/06pratyush/ai-video-pipeline/releases/download/v2.1.0/AI-Video-Studio-2.1.0-arm64.dmg }
         - { label: Intel Mac, href: https://github.com/06pratyush/ai-video-pipeline/releases/download/v2.1.0/AI-Video-Studio-2.1.0-x64.dmg }
+  demo:
+    text: A finished video made by AI Video Studio, from the script to the final cut.
+    youtubeId:     # add the 11 characters after watch?v= or shorts/ in the video's link
+    tall: false    # true for an upright video, such as a Short
   why:
     - { label: Private, title: Nothing leaves your machine, text: "No cloud, no account, no API keys. Once its models are downloaded, it works offline. It is free, with no price per video." }
     - { label: Complete, title: "A film, not just a clip", text: "It writes the scenes, draws them, moves them, reads your script aloud, times the captions and adds the music." }

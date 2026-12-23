@@ -1,0 +1,41 @@
+# The size study's page (step 31), /bigger-or-better/: its words. Its models are in study.json,
+# cut down from leaderboard_clean.csv in github.com/06pratyush/llms_size_vs_capability: each
+# model's name, billions of parameters, average score, type and whether it can be downloaded.
+# The slope and share are that study's straight-line fit of score against size on a x10 scale.
+study:
+  name: "LLM Size vs Capability: 4,486 Open Models Compared"
+  eyebrow: Size study
+  title: Bigger or better?
+  lede: "Does a bigger language model mean a better one? Each dot is one of {count} open models. Set your memory and see why the biggest model that fits is rarely the best one."
+  memory: { label: Memory, any: Any, sizes: [4, 8, 16, 24, 48], start: 8 }
+  type: { label: Kind of model, all: All }
+  find: { label: Find a model by name, placeholder: "llama, qwen, gemma…" }
+  hint: Point at a dot, or tap one, to see which model it is.
+  chart: "Scatter chart of {count} open language models: size across, average benchmark score up. Scores rise slowly with size, and models of the same size are spread widely."
+  across: "size, billions of parameters →"
+  up: "↑ average score"
+  line: typical score for the size
+  shown: "{shown} of {total} models highlighted"
+  dot: "{name} · {size}B · scores {score}"
+  gone: "no longer downloadable"
+  biggest: The biggest that fits
+  best: The best that fits
+  size: Size
+  score: Average score
+  gap: "Choosing by score instead of size gains {gap} points here."
+  same: Here the biggest model is also the best one.
+  none: No model matches. Try more memory or another name.
+  table: { title: "The ten best that fit", model: Model, size: Size, score: Score, kind: Kind }
+  facts:
+    eyebrow: Size study · what it found
+    title: What 4,486 models say about size
+    rows:
+      - { label: Size helps, text: "A model ten times bigger scores about 13.8 points more on average." }
+      - { label: But only partly, text: "Size alone explains about 40% of the differences in score. Training, model family and date matter too." }
+      - { label: How fit is judged, text: "A model shrunk to 4 bits needs about 0.55 GB for each billion parameters, and may use 80% of your memory. Only models that could still be downloaded are picked." }
+      - { label: How old it is, text: "The scores are from the Hugging Face Open LLM Leaderboard, June 2024 to March 2025. For today's models, use the laptop check." }
+    laptop: Can my laptop run it?
+    code: Read the full study
+    href: https://github.com/06pratyush/llms_size_vs_capability
+    data: Scores from the Open LLM Leaderboard
+    dataHref: https://huggingface.co/datasets/open-llm-leaderboard/contents

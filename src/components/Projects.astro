@@ -15,7 +15,7 @@ const wrap = desktop ? { class: 'stage', 'data-edition': 'desktop' } : {};
 const mark = desktop ? {} : { 'data-edition': 'pocket' };
 // A file whose project has its own page (step 19) is a link to it, the whole file.
 const fileTag = (href?: string) => (href ? 'a' : 'article');
-const link = (href?: string) => (href ? { href, 'data-route': 'project', style: 'text-decoration:none' } : {});
+const link = (href?: string, outside?: boolean) => (href ? { href, ...(outside ? { target: '_blank', rel: 'noopener' } : { 'data-route': 'project' }), style: 'text-decoration:none' } : {});
 const shown = (href: string) => href.replace(/^https:\/\//, '');
 ---
 <Wrap {...wrap}>
@@ -27,7 +27,7 @@ const shown = (href: string) => href.replace(/^https:\/\//, '');
   {groups.length === 0 && <p class="empty hand">{copy.empty}</p>}
   {groups.map((group) => (
     <div class="pgroup"><p class="eyebrow">{group.eyebrow}</p><div class="projgrid">{group.files.map((file) => { const File = fileTag(file.href); return (
-      <File class={group.alt ? 'pfile alt' : 'pfile'} {...link(file.href)}><span class="ftab">{file.kind}</span><h3>{file.title}</h3><p>{file.summary}</p>
+      <File class={group.alt ? 'pfile alt' : 'pfile'} {...link(file.href, file.outside)}><span class="ftab">{file.kind}</span><h3>{file.title}</h3><p>{file.summary}</p>
           <div class="row">{file.chips.map((chip) => <span class={chip.class}>{chip.text}</span>)}</div></File>
     ); })}</div></div>
   ))}

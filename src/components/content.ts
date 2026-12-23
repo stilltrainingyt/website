@@ -219,6 +219,13 @@ const projectPage = blank(z.strictObject({
     note: text,
     files: z.array(z.strictObject({ label: text, href: web }), required()).min(1, 'Required'),
   }), required()).min(1, 'Required'),
+  // A short clip of the project at work (step 30). Until its video is given, the page keeps its
+  // place with the words for one on its way.
+  demo: blank(z.strictObject({
+    text,
+    youtubeId: blank(z.string().regex(/^[A-Za-z0-9_-]{11}$/, 'the 11 characters after watch?v= or shorts/ in the YouTube link')),
+    tall: flag,
+  })),
   why: z.array(z.strictObject({ label: text, title: text, text }), required()).min(1, 'Required'),
   needs: z.array(need, required()).min(1, 'Required'),
   steps: z.strictObject({ download: steps, install: steps, run: steps }),
@@ -234,6 +241,8 @@ export const Project = z.strictObject({
   inProgress: flag,
   order: z.number(required()).int(),
   cabinet: projectCabinet,
+  // Where its code is, for a project with no page of its own (step 33).
+  link: blank(web),
   page: projectPage,
 });
 
@@ -408,6 +417,17 @@ export const Models = z.strictObject({
     count: says('shown', 'total'), counted: says('shown', 'total', 'memory'),
     hint: text, none: text, rank: says('place', 'job'), unranked: text, guide: text,
   }),
+  // The laptop check (step 29), /laptop/ and one page for each of its sizes.
+  laptop: z.strictObject({
+    sizes: z.array(z.number().int().positive()).min(1),
+    eyebrow: text, title: text, lede: text, field: text, placeholder: text, check: text, rounded: text, pick: text,
+    size: says('memory', 'count'),
+    result: z.strictObject({
+      name: says('memory', 'count'), title: says('memory', 'count'), lede: says('memory', 'total'), tight: says('tight'),
+      best: text, share: text, shared: text, unshared: says('link'), again: text, all: text,
+    }),
+    link: text,
+  }),
   others: z.strictObject({ open: says('count'), lede: text, pulls: says('pulls') }),
   groups: z.array(Named.extend({
     models: z.array(z.strictObject({ names: z.array(text).min(1), about: text, tags: z.array(modelTag).min(1) })).min(1),
@@ -437,6 +457,7 @@ export const ProjectsWords = z.strictObject({
   page: z.strictObject({
     back: text,
     version: says('version'),
+    demo: z.strictObject({ eyebrow: text, title: text, waiting: text, caption: text, fallback: text, button: text, tap: text }),
     why: z.strictObject({ eyebrow: text, title: text }),
     setup: z.strictObject({ eyebrow: text, title: text }),
     needs: text,
@@ -444,6 +465,59 @@ export const ProjectsWords = z.strictObject({
     steps: z.strictObject({ download: text, install: text, run: text }),
     code: text,
   }),
+});
+
+// The size study's words, src/data/study.yaml (step 31). Its models are in study.json beside it.
+export const StudyWords = z.strictObject({
+  name: text, eyebrow: text, title: text, lede: says('count'),
+  memory: z.strictObject({ label: text, any: text, sizes: z.array(z.number().positive()).min(1), start: z.number().positive() }),
+  type: z.strictObject({ label: text, all: text }),
+  find: z.strictObject({ label: text, placeholder: text }),
+  hint: text, chart: says('count'), across: text, up: text, line: text,
+  shown: says('shown', 'total'), dot: says('name', 'size', 'score'), gone: text,
+  biggest: text, best: text, size: text, score: text, gap: says('gap'), same: text, none: text,
+  table: z.strictObject({ title: text, model: text, size: text, score: text, kind: text }),
+  facts: z.strictObject({
+    eyebrow: text, title: text, rows: z.array(z.strictObject({ label: text, text })).min(1),
+    laptop: text, code: text, href: web, data: text, dataHref: web,
+  }),
+}).refine((study) => study.memory.sizes.includes(study.memory.start), 'memory: starts at one of its own sizes');
+
+// The home page's words, src/data/front.yaml, under its one key, front: (step 33).
+const frontLink = z.strictObject({ label: text, href: web });
+export const Front = z.strictObject({
+  name: text,
+  cover: z.strictObject({
+    lede: text, now: z.strictObject({ label: text, text }),
+    pills: z.strictObject({ projects: text, models: text, writing: text, videos: text, ideas: text, about: text }),
+  }),
+  projects: z.strictObject({ eyebrow: text, title: text, all: text }),
+  models: z.strictObject({
+    eyebrow: text, title: text, lede: text, memory: z.array(z.number().positive()).min(1), jobs: z.array(text).min(1),
+    context: says('window'), find: text, all: says('count'),
+  }),
+  writing: z.strictObject({ eyebrow: text, title: text, articles: text, minutes: says('minutes'), read: text, all: text }),
+  videos: z.strictObject({
+    title: text, all: text, fallback: text, button: text, tap: text,
+    shorts: z.array(z.strictObject({ youtubeId: z.string().regex(/^[A-Za-z0-9_-]{11}$/, 'the 11 characters after shorts/ in the YouTube link'), title: text, duration: time })).min(1),
+  }),
+  ideas: z.strictObject({ entry: text }),
+  about: z.strictObject({
+    eyebrow: text, title: text, lede: text, more: text, copy: text, copied: says('command'), uncopied: says('command'),
+    emails: z.array(z.strictObject({ label: text, address: z.email() })).min(1), links: z.array(frontLink).min(1),
+  }),
+});
+
+// The ideas board (step 33): its words, src/data/ideas.yaml, and an idea clipped to it,
+// src/content/ideas/<address>.md, short enough for a small note.
+export const IdeasWords = z.strictObject({
+  eyebrow: text, title: text, lede: text, open: says('title'),
+  page: z.strictObject({ eyebrow: says('date'), back: text }),
+});
+export const Idea = z.strictObject({
+  title: text.max(40, 'at most 40 characters, to fit its note'),
+  note: text.max(90, 'at most 90 characters, to fit its note'),
+  clipped: day,
 });
 
 // The about page's words, src/data/about.yaml, under its one key, about:. The colophon draws the

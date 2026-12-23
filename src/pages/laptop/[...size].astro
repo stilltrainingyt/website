@@ -1,0 +1,21 @@
+---
+// The laptop check (step 29): /laptop/ asks for a memory size, and each size has a page of its
+// own to share, such as /laptop/16-gb/. All are worked out from src/data/models.yaml as the site
+// is built, so a site without that file, as the design samples are, has none of them.
+import Journal from '../../layouts/Journal.astro';
+import Laptop from '../../components/Laptop.astro';
+import { hasCatalogue, laptopContent } from '../../components/models';
+
+export async function getStaticPaths() {
+  if (!(await hasCatalogue())) return [];
+  const { sizes } = await laptopContent();
+  return [undefined, ...sizes.map((size) => size.memory)].map((memory) => ({ params: { size: memory && `${memory}-gb` }, props: { memory } }));
+}
+
+const { memory } = Astro.props;
+const laptop = await laptopContent();
+const result = laptop.sizes.find((size) => size.memory === memory);
+const words = laptop.copy.laptop;
+const item = result ? { title: result.name, summary: result.lede } : { title: words.title, summary: words.lede };
+---
+<Journal page="laptop" item={item}><Laptop laptop={laptop} memory={memory} /></Journal>

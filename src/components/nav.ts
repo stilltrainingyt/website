@@ -4,7 +4,8 @@
 
 export type PageName =
   | 'home' | 'episodes' | 'episode' | 'writing' | 'article'
-  | 'projects' | 'project' | 'about' | 'subscribe' | 'missing' | 'search' | 'models';
+  | 'projects' | 'project' | 'about' | 'subscribe' | 'missing' | 'search' | 'models'
+  | 'laptop' | 'study' | 'idea';
 
 // The entries of the margin tabs, page strip and thumb dock: the design's six in its order, and
 // Models (step 26) after Projects, on a site that has the catalogue's data (hasCatalogue).
@@ -17,7 +18,11 @@ export type Route = 'home' | 'episodes' | 'writing' | 'projects' | 'models' | 'a
 export function routeOf(page: PageName): Route | '' {
   if (page === 'episode') return 'episodes';
   if (page === 'article') return 'writing';
-  if (page === 'project') return 'projects';
+  // An idea's page (step 33) opens from the board on the home page.
+  if (page === 'idea') return 'home';
+  if (page === 'project' || page === 'study') return 'projects';
+  // The laptop check (step 29) is drawn from the catalogue's models, so it is under Models.
+  if (page === 'laptop') return 'models';
   if (page === 'missing' || page === 'search') return '';
   return page;
 }

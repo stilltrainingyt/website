@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { test, expect, type TestInfo } from '@playwright/test';
-import { Article, Project, Upcoming, Video } from '../../src/components/content';
+import { Article, Idea, Project, Upcoming, Video } from '../../src/components/content';
 
 // The content files' checks (step 6): each test writes a small set of content and data files,
 // builds the site from them in a separate process, and sees the build pass or stop. Sample
@@ -586,6 +586,7 @@ test.describe('templates', () => {
     expect(keys(front('video.md'))).toEqual(Object.keys(Video.shape).sort());
     expect(keys(front('article.md'))).toEqual(Object.keys(Article.shape).sort());
     expect(keys(front('project.md'))).toEqual(Object.keys(Project.shape).sort());
+    expect(keys(front('idea.md'))).toEqual(Object.keys(Idea.shape).sort());
     expect(keys(fs.readFileSync(path.join(PROJECT, 'templates', 'upcoming.yaml'), 'utf8'), ' {2}')).toEqual(Object.keys(Upcoming.shape).sort());
   });
 

@@ -1,0 +1,52 @@
+---
+// The laptop check (step 29), drawn once for both editions with the models catalogue's list
+// (models.css) and the design's own field, buttons and small buttons. With no memory it asks for
+// one; with one it is that size's result. The sizes are ordinary links, so it works without
+// scripts; tools.js sends a typed size to its page and shares or copies a result's address.
+import modelsCss from '../styles/models.css?raw';
+import type { LaptopContent } from './models';
+
+interface Props { laptop: LaptopContent; memory?: number }
+const { laptop: { copy, sizes }, memory } = Astro.props;
+const words = copy.laptop;
+const result = sizes.find((size) => size.memory === memory);
+---
+<style is:inline set:html={modelsCss}></style>
+{result && <div class="stage">
+<section class="leaf gridded" id="laptop-result" data-leaf>
+<div class="stack" data-copies data-copied={copy.copied} data-uncopied={copy.uncopied}>
+  <div class="row between"><a class="mini" href="/laptop/">&#8592; {words.result.again}</a></div>
+  <p class="eyebrow">{words.eyebrow}</p>
+  <h2>{result.title}</h2>
+  <p class="lede">{result.lede}</p>
+  <div class="btnrow"><button class="btn" type="button" data-share={words.result.shared} data-unshared={words.result.unshared}><span class="lbl">{words.result.share}</span><span class="arrow">&#8599;</span></button></div>
+  <p class="lab">{words.result.best}</p>
+  <ol class="mlist">{result.picks.map((pick, i) => (
+    <li class={i % 2 ? 'mrow alt' : 'mrow'}>
+      <span class="mplace">{pick.place}</span>
+      <div class="mwho"><p class="small">{pick.job}</p><h3><a href={`https://ollama.com/library/${pick.name}`} target="_blank" rel="noopener">{pick.name}</a></h3><p>{pick.about}</p></div>
+      <div class="mtags"><button class="mtag" type="button" data-copy={pick.tag.command}><b>{pick.tag.tag}</b><span>{pick.tag.size} · {copy.window.replace('{window}', pick.tag.window)}</span></button></div>
+    </li>
+  ))}</ol>
+  <div class="row"><a class="mini" href="/models/" data-route="models">{words.result.all} &#8594;</a></div>
+  <p class="msaid" role="status" data-said hidden></p>
+</div>
+</section>
+</div>}
+<div class="stage">
+<section class="leaf" id="laptop-check" data-leaf>
+<div class="stack">
+  {!result && <p class="eyebrow">{words.eyebrow}</p>}
+  <h2>{words.title}</h2>
+  <p class="lede">{words.lede}</p>
+  <form class="field" style="display:flex; flex-wrap:wrap; gap:var(--space-14px)" data-laptop={sizes.map((size) => size.memory).join(' ')} action="/laptop/">
+    <label class="skip" for="laptop-memory">{words.field}</label>
+    <input id="laptop-memory" type="number" inputmode="decimal" min="1" max="4096" step="any" required placeholder={words.placeholder}>
+    <button class="btn" type="submit"><span class="lbl">{words.check}</span><span class="arrow">&#8594;</span></button>
+  </form>
+  <p class="small">{copy.hint} {words.rounded}</p>
+  <p class="lab">{words.pick}</p>
+  <div class="row">{sizes.map((size) => <a class="mini" href={size.href} aria-current={size.memory === memory ? 'page' : undefined}>{size.label}</a>)}</div>
+</div>
+</section>
+</div>

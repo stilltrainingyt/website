@@ -1,0 +1,13 @@
+---
+// Each idea's own page, /ideas/<address>/, named by its file in src/content/ideas/ (step 33).
+import { getCollection } from 'astro:content';
+import Journal from '../../layouts/Journal.astro';
+import IdeaPage from '../../components/IdeaPage.astro';
+import { ideaContent } from '../../components/ideas';
+
+export async function getStaticPaths() {
+  return (await getCollection('ideas')).map((idea) => ({ params: { address: idea.id }, props: { idea } }));
+}
+const { idea } = Astro.props;
+---
+<Journal page="idea" item={{ title: idea.data.title, summary: idea.data.note }}><IdeaPage idea={await ideaContent(idea)} /></Journal>

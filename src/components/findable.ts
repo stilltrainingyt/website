@@ -12,6 +12,7 @@ import { getCollection, getEntry } from 'astro:content';
 import { site } from './content';
 import { wordsFor, projectsLede } from './pages';
 import { catalogueLede } from './models';
+import { frontWords } from './front';
 import type { PageName } from './nav';
 
 export const findableWords = () => wordsFor(getEntry('findable', 'findable'), 'findable.yaml', 'findable');
@@ -20,7 +21,7 @@ const fill = (pattern: string, values: Record<string, string>): string => Object
   .reduce((line, [name, value]) => line.replaceAll(`{${name}}`, value), pattern);
 
 // A page that is one of the site's own, rather than an episode's or an article's.
-type Standing = Exclude<PageName, 'episode' | 'article' | 'project'>;
+type Standing = Exclude<PageName, 'episode' | 'article' | 'project' | 'laptop' | 'study' | 'idea'>;
 
 // The address a page stands at, with the closing slash the site's links use. The torn-out page
 // is not here: it is served for addresses the site does not have, so it stands at none of its
@@ -36,7 +37,7 @@ export const PLACED: Partial<Record<PageName, string>> = {
 async function ledeOf(page: Standing): Promise<string> {
   switch (page) {
     case 'home':
-      return (await wordsFor(getEntry('home', 'home'), 'home.yaml', 'home')).cover.lede.desktop;
+      return (await frontWords())?.cover.lede ?? (await wordsFor(getEntry('home', 'home'), 'home.yaml', 'home')).cover.lede.desktop;
     case 'episodes':
       return (await wordsFor(getEntry('episodes', 'episodes'), 'episodes.yaml', 'episodes')).stations.lede;
     case 'writing':
@@ -73,10 +74,10 @@ export async function troubleNaming(kind: 'offline' | 'server' | 'removed'): Pro
 export async function naming(page: PageName, item?: { title: string; summary: string }): Promise<Naming> {
   const copy = await findableWords();
   if (item) return { title: fill(copy.page, { title: item.title, name: site.name }), description: item.summary };
-  if (page === 'episode' || page === 'article' || page === 'project') {
+  if (page === 'episode' || page === 'article' || page === 'project' || page === 'laptop' || page === 'study' || page === 'idea') {
     throw new Error(`the ${page} page is named by its own content file, so it must be given its title and summary`);
   }
   const description = await ledeOf(page);
-  if (page === 'home') return { title: fill(copy.home, { name: site.name, tagline: site.tagline }), description };
+  if (page === 'home') return { title: (await frontWords())?.name ?? fill(copy.home, { name: site.name, tagline: site.tagline }), description };
   return { title: fill(copy.page, { title: copy.titles[page], name: site.name }), description };
 }

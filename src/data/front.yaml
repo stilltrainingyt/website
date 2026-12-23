@@ -1,0 +1,59 @@
+# The home page (step 33), entry by entry, top to bottom. A site without this file, as the design
+# samples are, draws the design's own home page from home.yaml instead. The cover's small line,
+# name and Echo's words are home.yaml's; the projects, articles and ideas come from their files.
+front:
+  # The page's name in a search result.
+  name: "StillTraining · Open-source AI projects, local models and guides"
+  cover:
+    lede: An engineering lab, a research notebook and an open-source AI hub, kept by one student who is still training.
+    now: { label: Now, text: "Researching small language models, 40M to 100M parameters" }
+    # The buttons down to each entry.
+    pills: { projects: Projects, models: Models, writing: Writing, videos: Videos, ideas: Ideas, about: About }
+  projects:
+    eyebrow: Entry 01 · projects
+    title: Open-source AI projects
+    all: View all projects
+  models:
+    eyebrow: Entry 02 · open models
+    title: Local AI model catalogue
+    lede: Choose your memory and use case. Tap a size to copy the command that installs it.
+    memory: [8, 16, 24, 48]
+    jobs: [chat, coding, reasoning]
+    context: "{window} context"
+    find: Find a model
+    all: "Browse all {count} models"
+  writing:
+    eyebrow: Entry 03 · writing and video
+    title: AI articles and videos
+    articles: Latest articles
+    minutes: "{minutes} min read"
+    read: Read it
+    all: View all articles
+  videos:
+    title: Latest videos
+    all: All videos on YouTube
+    fallback: Can't play it here
+    button: Watch on YouTube
+    tap: Tap the video to start. Still stuck?
+    # Shorts, by the 11 characters after shorts/ in their links.
+    shorts:
+      - { youtubeId: tXSXwpumkJI, title: India AI mystery, duration: "2:40" }
+      - { youtubeId: UIx23Jx6ghY, title: "Why Small Language Models Struggle With Many Languages?", duration: "2:41" }
+  ideas:
+    entry: Entry 04
+  about:
+    eyebrow: Entry 05 · about and contact
+    title: About Pratyush P
+    lede: I’m Pratyush, a third-year BTech student in computer science and data science at Manipal University Jaipur, and co-founder of The Hallucinated Lab. I build AI that runs on your own computer, and write down how it works.
+    more: More about me
+    copy: Copy email
+    copied: "Copied: {command}"
+    uncopied: "Copy this address: {command}"
+    emails:
+      - { label: Still Training, address: stilltraining.ai@gmail.com }
+      - { label: Pratyush, address: vnpratyush2006@gmail.com }
+    links:
+      - { label: GitHub, href: https://github.com/06pratyush }
+      - { label: YouTube, href: https://www.youtube.com/@StillTraining_ai }
+      - { label: LinkedIn, href: https://www.linkedin.com/in/pratyush-p-1226b532b/ }
+      - { label: The Hallucinated Lab, href: https://thehallucinatedlab.space }

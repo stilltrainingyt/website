@@ -48,14 +48,16 @@ export async function projectsContent() {
       alt: i % 2 === 1,
       files: group.files.map(({ id, data: file }) => ({
         // A project with a page of its own turns to it (step 19).
-        href: file.page && `/projects/${id}/`,
+        // One without is a link to its code, where its file gives it (step 33).
+        href: file.page ? `/projects/${id}/` : file.link,
+        outside: !file.page,
         kind: file.kind,
         title: file.title,
         summary: file.summary,
         chips: [
           ...file.tags.map((text) => ({ text, class: 'chip' })),
           ...(file.inProgress ? [{ text: copy.inProgress, class: 'chip open' }] : []),
-          ...(file.page ? [{ text: `${copy.open} →`, class: 'chip solid' }] : []),
+          ...(file.page ? [{ text: `${copy.open} →`, class: 'chip solid' }] : file.link ? [{ text: `${copy.open} ↗`, class: 'chip solid' }] : []),
         ],
       })),
     })),

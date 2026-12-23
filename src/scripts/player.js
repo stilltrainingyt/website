@@ -15,8 +15,11 @@
   var EMBED="https://www.youtube-nocookie.com", GIVE_UP=10000, HOLD=3000, KNOCK=250;
   var root=document.documentElement, players=[], wanted=null;
   function secs(t){var p=t.split(":");return (+p[0])*60+(+p[1]);}
+  // A page may hold several (the home page's Shorts, step 33); chapters belong to a page's first.
   function playerParts(scope){
-    var box=scope.querySelector("[data-player]"); if(!box)return;
+    Array.prototype.forEach.call(scope.querySelectorAll("[data-player]"),function(box,n){onePlayer(scope,box,n===0);});
+  }
+  function onePlayer(scope,box,chapters){
     var stack=box.parentNode, fallback=stack.querySelector("template[data-fallback]"), hint=stack.querySelector("[data-taphint]");
     var me={box:box,frame:null}, ready=false, playing=false, queued=null, timers=[], knocking=null;
     function later(fn,ms){timers.push(setTimeout(fn,ms));}
@@ -43,8 +46,10 @@
       else if(m.event==="onStateChange"&&m.info===1)play();
       else if((m.event==="infoDelivery"||m.event==="initialDelivery")&&m.info&&m.info.playerState===1)play();
     };
+    me.pause=function(){if(me.frame&&ready&&box.isConnected)command("pauseVideo");};
     me.start=function(at){
       if(!box.isConnected)return;
+      players.forEach(function(p){if(p!==me)p.pause();});
       if(me.frame){
         if(ready){command("seekTo",[at,true]); command("playVideo");} else queued=at;
         return;
@@ -70,7 +75,7 @@
       if(me.frame||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
       e.preventDefault(); me.start(0);
     });
-    Array.prototype.forEach.call(scope.querySelectorAll(".chap"),function(c){
+    if(chapters)Array.prototype.forEach.call(scope.querySelectorAll(".chap"),function(c){
       c.addEventListener("click",function(){me.start(secs(c.getAttribute("data-t")));});
     });
     players=players.filter(function(p){return p.box.isConnected;}); players.push(me);
