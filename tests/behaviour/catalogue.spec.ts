@@ -1,14 +1,25 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import type { Locator, Page } from '@playwright/test';
 import { test, expect, VIEWS, SITE_DIR, SITE_ORIGIN, serveSite } from '../targets';
 import { fixtureDist } from '../fixtures/sites';
 
-// The models catalogue (step 26; families and side by side, step 34), /models/: every model of src/data/models.yaml once, on the
+// The models page (step 26; families and side by side, step 34; its four sheets, step 36), /models/: every model of src/data/models.yaml once, on the
 // site's own build. The expected answers are read off your spreadsheet, not worked out again.
 const PAGE = `${SITE_ORIGIN}/models/`;
 // The workbook's Qwen rows on its Coding sheet.
 const QWEN_CODERS = ['qwen2.5-coder', 'qwen3-coder', 'qwen3-coder-next', 'qwen3.6', 'qwen3.8', 'qwen4'];
 const built = () => fs.readFileSync(path.join(SITE_DIR, 'models', 'index.html'), 'utf8');
+
+// A choice on the list: a menu, or a button for an ability.
+const choose = (page: Page, name: string, value: string) => page.locator(`#catalogue select[data-${name}]`).selectOption(value);
+const openFilters = (page: Page) => page.locator('#catalogue details summary').click();
+// The design's leaves tilt as the page scrolls, so a press waits until they have settled.
+async function settled(page: Page, button: Locator) {
+  await button.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(800);
+  await button.click();
+}
 
 test('every model is in the page once, with a job, a family and a size', () => {
   const html = built();
@@ -33,6 +44,8 @@ test('without scripts every family is there to read', async ({ browser }) => {
   await page.goto(PAGE);
   await expect(page.locator('.mrow:not([hidden])')).toHaveCount(262);
   await expect(page.locator('[data-controls]')).toBeHidden();
+  await expect(page.locator('#board')).toBeHidden();
+  await expect(page.locator('#models-start a')).toHaveCount(3);
   await context.close();
 });
 
@@ -55,11 +68,12 @@ for (const view of VIEWS) {
       const names = () => page.locator('.mrow:not([hidden]) h3').allTextContents();
       const places = () => page.locator('.mrow:not([hidden]) .mplace').allTextContents();
       const line = page.locator('[data-shown]');
-      const press = (name: string, value: string) => page.locator(`button[data-${name}="${value}"]`).click();
+      const press = (name: string, value: string) => choose(page, name, value);
 
       await expect(line).toHaveText('262 of 262 models');
       await expect(rows).toHaveCount(12);
 
+      await openFilters(page);
       // A job: its ranked models in their places, then those that are only listed under it.
       await press('job', 'audio');
       expect((await names()).slice(0, 5)).toEqual(['gemma4', 'nemotron3', 'medgemma2', 'nemotron-3.5-bolt', 'lfm3-omni']);
@@ -86,7 +100,7 @@ for (const view of VIEWS) {
       await press('order', 'score');
       expect((await names())[0]).toBe('ornith-1.5');
 
-      // A name looks through every category, ranked or not.
+      // A name looks through every category, ranked or not, while none is chosen.
       await press('order', 'place');
       await page.locator('[data-find]').fill('mistral');
       expect(await names()).toEqual(expect.arrayContaining(['mistral-small3.2', 'mistral', 'mistral-openorca']));
@@ -99,17 +113,25 @@ for (const view of VIEWS) {
     test('family, ability, job and words narrow the list together, and one press clears them', async ({ page }) => {
       await page.goto(PAGE);
       const names = async () => (await page.locator('.mrow:not([hidden]) h3').allTextContents()).sort();
-      const press = (name: string, value: string) => page.locator(`button[data-${name}="${value}"]`).click();
+      const press = (name: string, value: string) => (name === 'can' ? page.locator(`button[data-can="${value}"]`).click() : choose(page, name, value).then(() => undefined));
+      await openFilters(page);
       // Read off the workbook's own sheets: its Qwen rows under Coding, and its Maths and science.
       await press('job', 'maths');
       await expect(page.locator('[data-shown]')).toHaveText('18 of 18 models');
       await press('job', 'coding');
-      await page.locator('#catalogue details summary').click();
       await press('family', 'Qwen');
       expect(await names()).toEqual(expect.arrayContaining(QWEN_CODERS));
       for (const of of await page.locator('.mrow:not([hidden])').evaluateAll((all) => all.map((row) => row.getAttribute('data-of')))) expect(of).toBe('Qwen');
-      // A family with nothing left under the other choices is not offered.
-      await expect(page.locator('button[data-family="Phonon"]')).toBeHidden();
+      // What is chosen behind "More filters" shows on the list, and each can be undone there.
+      await expect(page.locator('[data-undo]')).toHaveText(['Coding ×', 'Qwen ×']);
+      await page.locator('[data-undo="family"]').click();
+      await expect(page.locator('[data-undo]')).toHaveText(['Coding ×']);
+      await expect(page.locator('select[data-family]')).toHaveValue('');
+      // A name is looked for within the job.
+      await page.locator('[data-find]').fill('gemma');
+      expect(await names()).toEqual(['codegemma', 'gemma4']);
+      await page.locator('[data-find]').fill('');
+      await press('family', 'Qwen');
 
       await press('can', 'vision');
       await press('can', 'thinking');
@@ -121,6 +143,9 @@ for (const view of VIEWS) {
       // Words in any order, over names, families, jobs and abilities; a row's family opens it.
       await page.locator('[data-find]').fill('coding gemma');
       expect(await names()).toContain('codegemma');
+      await page.locator('[data-find]').fill('no such model');
+      await expect(page.locator('[data-none]')).toBeVisible();
+      await expect(page.locator('#board')).toBeVisible();
       await page.locator('[data-find]').fill('llama3.2-vision');
       await page.locator('.mrow:not([hidden]) [data-kin]').click();
       await page.locator('[data-find]').fill('');
@@ -131,7 +156,7 @@ for (const view of VIEWS) {
       // As `ollama list` shows them on a PC: gemma4:e4b is 6.6 GB. Its Mac build is 9.5 GB, and
       // nemotron3:33b is the other way round, 28 GB on a PC and 21 GB on a Mac.
       await page.goto(PAGE);
-      const press = (name: string, value: string) => page.locator(`button[data-${name}="${value}"]`).click();
+      const press = (name: string, value: string) => choose(page, name, value);
       const tag = (name: string) => page.locator(`.mtag[data-copy="ollama run ${name}"]`);
       await press('memory', '8');
       await page.locator('[data-find]').fill('gemma4');
@@ -154,36 +179,72 @@ for (const view of VIEWS) {
       await expect(page.locator('[data-compare]')).toContainText('21 GB');
     });
 
-    test('up to four models stand side by side, each at a size of its own, at an address to share', async ({ page }) => {
+    test('the page is four sheets, and a job\'s card opens the list at that job', async ({ page }) => {
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(e.message));
       await page.goto(PAGE);
-      const pick = async (name: string) => {
-        const button = page.locator('.mrow', { has: page.locator(`h3 a[href$="/library/${name}"]`) }).locator('[data-pick]');
-        // The design's leaf tilts as the page scrolls, so a press waits until it has settled.
-        await button.scrollIntoViewIfNeeded();
-        await page.waitForTimeout(800);
-        await button.click();
-      };
+      await expect(page.locator('#models-start, #shelf, #board, #catalogue')).toHaveCount(4);
+      expect(await page.locator('[data-finder] section').evaluateAll((all) => all.map((sheet) => sheet.id))).toEqual(['models-start', 'shelf', 'board', 'catalogue']);
+      expect(await page.locator('#models-start a').evaluateAll((all) => all.map((a) => a.getAttribute('href')))).toEqual(['/laptop/', '/bigger-or-better/', '/writing/best-local-llms-ollama-models-2027/']);
+      // One card for each job; the best three are the guide's.
+      await expect(page.locator('#shelf .flipcard')).toHaveCount(12);
+      const card = page.locator('#shelf .flipcard', { has: page.locator('h3', { hasText: 'Coding' }) });
+      await settled(page, card.locator('.front [data-flip]'));
+      await expect(card.locator('.back [data-flip]')).toBeFocused();
+      expect(await card.locator('[data-put]').allTextContents()).toEqual(['ornith-1.5', 'qwen3.8', 'qwen3-coder-next']);
+      await card.locator('[data-put="qwen3.8"]').click();
+      await expect(card.locator('[data-put="qwen3.8"]')).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.locator('#board .note b')).toHaveText(['qwen3.8']);
+      const said = Number(/\d+/.exec((await card.locator('[data-open]').textContent())!)![0]);
+      await card.locator('[data-open]').click();
+      await expect(page.locator('#list')).toBeFocused();
+      await page.waitForTimeout(500);
+      await expect(page.locator('#list')).toBeInViewport({ ratio: 0.99 });
+      await expect(page.locator('[data-shown]')).toHaveText(`${said} of ${said} models`);
+      await expect(page.locator('[data-undo]')).toHaveText(['Coding ×']);
+      expect(errors).toEqual([]);
+    });
+
+    test('up to four models are pinned to the board, each at a size of its own, at an address to share', async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.goto(PAGE);
+      const pick = (name: string) => settled(page, page.locator('.mrow', { has: page.locator(`h3 a[href$="/library/${name}"]`) }).locator('[data-pick]'));
       const find = (words: string) => page.locator('[data-find]').fill(words);
       const cells = (id: string) => page.locator(`tr[data-line="${id}"] > :not(:first-child)`);
-      await find('qwen3.8');
-      await pick('qwen3.8');
-      await expect(page.locator('[data-see]')).toBeDisabled();
+      const pinned = page.locator('#board .note b');
+      await expect(page.locator('#board [data-slot]')).toHaveCount(4);
+
+      // By name on the board: the first one offered is the one Enter adds.
+      await page.locator('[data-add]').fill('qwen3.8');
+      await expect(page.locator('[data-offers] button').first()).toHaveText('+ qwen3.8');
+      await page.locator('[data-add]').press('Enter');
+      await expect(pinned).toHaveText(['qwen3.8']);
+      await expect(page.locator('[data-add]')).toHaveValue('');
+      await expect(page.locator('[data-beside]')).toBeHidden();
+      await page.locator('[data-add]').fill('no such model');
+      await expect(page.locator('[data-offers]')).toContainText('No model has that name');
+      await page.locator('[data-add]').fill('');
+
+      // From the list, whose row stays where it is on the screen though the table opens above it.
       await find('gemma4');
-      await pick('gemma4');
-      await expect(page.locator('[data-compare]')).toBeHidden();
-      // The bar stays on the screen however far down the list is.
-      await page.locator('[data-models]').evaluate((list) => list.scrollIntoView({ block: 'end' }));
-      await expect(page.locator('[data-tray]')).toBeInViewport({ ratio: 1 });
+      const row = page.locator('.mrow', { has: page.locator('h3 a[href$="/library/gemma4"]') }).locator('[data-pick]');
+      await row.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(1000);
+      const before = (await row.boundingBox())!.y;
+      await row.click();
+      await expect(pinned).toHaveText(['qwen3.8', 'gemma4']);
+      await page.waitForTimeout(1000);
+      expect(Math.abs((await row.boundingBox())!.y - before)).toBeLessThanOrEqual(12);
+      await expect(page.locator('[data-tray]')).toBeInViewport({ ratio: 0.99 });
       await page.locator('[data-see]').click();
-      await expect(page.locator('[data-compare] h3')).toBeFocused();
+      await expect(page.locator('#compare')).toBeFocused();
       await expect(cells('name')).toHaveCount(2);
       expect(new URL(page.url()).search).toBe('?compare=qwen3.8,gemma4');
 
       // Pressing a size changes that model's column. A PC downloads 20 GB, and
       // with a fifth that is 24.
-      await page.locator('[data-size-of="gemma4"][aria-label="gemma4:31b"]').click();
+      await settled(page, page.locator('[data-size-of="gemma4"][aria-label="gemma4:31b"]'));
       await expect(page.locator('[data-size-of="gemma4"][aria-label="gemma4:31b"]')).toBeFocused();
       await expect(cells('download').nth(1)).toHaveText('20 GB');
       await expect(cells('need').nth(1)).toContainText('About 24 GB');
@@ -194,21 +255,25 @@ for (const view of VIEWS) {
       for (const name of ['qwen4', 'inkling-2-mini', 'muse-glimmer']) { await find(name); await pick(name); }
       await expect(page.locator('[data-said]')).toContainText('Four at a time');
       await expect(cells('name')).toHaveCount(4);
+      await expect(page.locator('#board [data-slot]')).toHaveCount(0);
       // Two whole columns are on the screen at every width, and the bar is out of their way.
-      await page.locator('[data-compare]').scrollIntoViewIfNeeded();
+      await page.locator('[data-beside]').scrollIntoViewIfNeeded();
       await expect(page.locator('[data-tray]')).toBeHidden();
       const second = await cells('name').nth(1).evaluate((cell) => cell.getBoundingClientRect().right - cell.closest('.mbeside')!.getBoundingClientRect().right);
       expect(second).toBeLessThanOrEqual(1);
       const wide = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
       expect(wide[0]).toBeLessThanOrEqual(wide[1]);
 
-      // The address opens the same models; an unknown name in it is passed over.
+      // The address opens the same models, at the board; an unknown name in it is passed over.
       await page.goto(`${PAGE}?compare=qwen3.8,no-such-model,gemma4`);
       await expect(cells('name')).toHaveCount(2);
-      await page.locator('[data-off="gemma4"]').click();
-      await expect(cells('name')).toHaveCount(1);
-      await page.locator('[data-compare] [data-drop]').click();
-      await expect(page.locator('[data-compare]')).toBeHidden();
+      await page.waitForTimeout(500);
+      await expect(page.locator('#compare')).toBeInViewport({ ratio: 0.99 });
+      await settled(page, page.locator('[data-off="gemma4"]'));
+      await expect(pinned).toHaveText(['qwen3.8']);
+      await expect(page.locator('[data-beside]')).toBeHidden();
+      await settled(page, page.locator('[data-off="qwen3.8"]'));
+      await expect(page.locator('#board [data-slot]')).toHaveCount(4);
       expect(new URL(page.url()).search).toBe('');
       expect(errors).toEqual([]);
     });

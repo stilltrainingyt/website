@@ -54,7 +54,7 @@ models:
   catalogue:
     eyebrow: Models catalogue
     title: Every Ollama model you can run locally
-    lede: "{count} models in {families} families from Ollama's library, by what they are good at. Pick a job and your memory, then compare up to four side by side."
+    lede: "{count} models in {families} families from Ollama's library, in one place. Start with a question, browse by the work you do, compare up to four, or search the whole list."
     category: What is it for?
     all: All
     name: Name
@@ -67,10 +67,9 @@ models:
     source: "Sizes and context windows from Ollama's own tag pages, checked {checked}. Families, jobs, abilities and download counts as Ollama's library listed them on {date}. Abilities are Ollama's own labels, not tests of ours."
     # Jobs the library lists models under that have no ranking.
     jobs:
-      - { id: maths, label: Maths and science }
+      - { id: maths, label: Maths and science, use: Working through sums and proofs }
     family:
       label: Family
-      open: "Browse the {count} families"
       all: All families
       of: "{family} family"
     can:
@@ -83,17 +82,41 @@ models:
       decision: Score decisions
     pulls: Most downloaded
     clear: Clear my choices
+    # The page's sections (step 36): where to start, a card for each kind of work, and the list.
+    start:
+      laptop: Give your memory, see every model that fits it.
+      study: What 4,486 models say about size and skill.
+      guide: The best models for each job, and why each stands where it does.
+      open: Open
+    shelf:
+      title: Browse by the work you do
+      lede: Turn a card over for its best models. Press a model to pin it to the comparison board below.
+      count: "{count} models"
+      flip: Turn over
+      back: Turn back
+      best: The best three
+      most: The most downloaded
+      all: "See all {count}"
+    list:
+      title: The whole list
+      more: More filters
+      job: Good for
+      drop: "Remove {name}"
     machine: { label: Your computer, pc: PC, mac: Mac }
     range: Some models are a different download on a Mac. Choose your computer above to count the right one.
     compare:
-      pick: Compare
+      pick: Add to board
       name: "Compare {name}"
-      title: Side by side
+      title: Comparison board
+      lede: Pin up to four models and see them side by side.
+      add: Add a model by name
+      slot: Add a model
+      missing: No model has that name. Try fewer letters.
       hint: Each model starts at its largest size that fits your memory, or 16 GB if you have not picked one. Press another size to change it.
       one: "{names}. Pick one more to compare."
       some: "{names}"
       full: Four at a time. Remove one to add another.
-      see: Compare them
+      see: See the board
       drop: Clear
       remove: Remove
       share: Copy a link to this
@@ -146,6 +169,7 @@ models:
   groups:
     - id: chat
       label: General chat
+      use: Everyday questions, writing and ideas
       models:
         - names: ["qwen4"]
           about: "Alibaba's newest; best all-round quality, four thinking levels, small KV cache on long inputs"
@@ -221,6 +245,7 @@ models:
             - { tag: "llama3.1:8b", size: 4.9 GB, window: "128K" }
     - id: coding
       label: Coding
+      use: Writing, fixing and explaining code
       models:
         - names: ["ornith-1.5"]
           about: "Top local coding score in the BenchLM lane (66.9); server-class only — 4×80 GB or a 512 GB Mac"
@@ -284,6 +309,7 @@ models:
             - { tag: "qwen2.5-coder:32b", size: 20 GB, window: "32K" }
     - id: agents
       label: Agents
+      use: Using tools and finishing tasks in steps
       models:
         - names: ["qwen4"]
           about: "Best tool-calling flagship in the library today; 1M window keeps long agent runs intact"
@@ -354,6 +380,7 @@ models:
             - { tag: "functiongemma:270m", size: 301 MB, window: "32K" }
     - id: reasoning
       label: Reasoning
+      use: Hard problems that need thinking first
       models:
         - names: ["ornith-1.5"]
           about: "Highest-scoring locally runnable model in the BenchLM lane (63.1); needs a server"
@@ -424,6 +451,7 @@ models:
             - { tag: "smallthinker:3b", size: 3.6 GB, window: "32K" }
     - id: vision
       label: Vision and OCR
+      use: Reading pictures, screenshots and scans
       models:
         - names: ["qwen3-vl"]
           about: "The strongest general vision family; 8b is the practical 16 GB pick"
@@ -513,6 +541,7 @@ models:
             - { tag: "deepseek-ocr", size: 6.7 GB, window: "8K" }
     - id: audio
       label: Audio
+      use: Listening, transcribing and speaking
       models:
         - names: ["gemma4"]
           about: "Audio plus vision plus text in one model; the simplest way to add speech input"
@@ -559,6 +588,7 @@ models:
             - { tag: "embeddinggemma-biomed:740m", size: 1.3 GB, window: "8K" }
     - id: embeddings
       label: Embeddings
+      use: Searching your own documents by meaning
       models:
         - names: ["qwen3-embedding"]
           about: "Best retrieval quality in the library, 100+ languages; 0.6b is the cheap default"
@@ -618,6 +648,7 @@ models:
             - { tag: "all-minilm:33m", size: 67 MB, window: "512" }
     - id: small
       label: Small and edge
+      use: Phones, old laptops and small boards
       models:
         - names: ["gemma4"]
           about: "Best small multimodal pair in the library — text, images and audio"
@@ -692,6 +723,7 @@ models:
             - { tag: "tev1:0.8b", size: 834 MB, window: "256K" }
     - id: safety
       label: Safety
+      use: Checking what goes in and what comes out
       models:
         - names: ["gpt-oss-safeguard"]
           about: "OpenAI's safety-reasoning models; explain why content was flagged"
@@ -769,6 +801,7 @@ models:
             - { tag: "tev1:4b", size: 4.6 GB, window: "256K" }
     - id: translation
       label: Translation
+      use: Moving text between languages
       models:
         - names: ["translategemma"]
           about: "Purpose-built translation over 55 languages, built on Gemma 3 — the first stop for documents"
@@ -834,6 +867,7 @@ models:
             - { tag: "paraphrase-multilingual:278m", size: 563 MB, window: "512" }
     - id: domain
       label: Specialists
+      use: Medicine, databases and pulling out facts
       models:
         - names: ["medgemma2"]
           about: "Google's clinical model: radiology images, medical text and audio, health workflows"

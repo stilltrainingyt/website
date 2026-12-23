@@ -1,25 +1,36 @@
 ---
-// The models catalogue (step 26): every model once, in the model finder's own list and controls
-// (Finder.astro, models.css), chosen by name, job, family, memory, ability and order by the
-// finder's script (models.js). A model shows its sizes as buttons that copy their command, and
-// can be put beside up to three others (step 34): the script fills the comparison's table from
-// the rows, so the page carries each fact once.
+// The models page (step 26), as you laid it out in step 36: four sheets, each with one job.
+//   1. Where to start: the laptop check, the size study and the guide.
+//   2. The catalogues: a card for each kind of work, the design's flip card, with its best three
+//      models on the back.
+//   3. The comparison board (step 34): the sunk leaf as a board, up to four models pinned to it as
+//      the design's notes, and the table that sets them side by side.
+//   4. The whole list: every model once, in the model finder's own list (Finder.astro,
+//      models.css), with one row of controls and the rest behind "More filters".
+// The finder's script (models.js) runs them all: it fills the board from the list's rows, so the
+// page carries each fact once.
 //
 // Drawn once for both editions, as the finder is, and written whole into the page, so visitors
-// without scripts and search engines read every model. The controls are drawn from the start, so
-// nothing moves as the page loads, and are left out only where scripts are off (models.css): a
-// <noscript> would hide them after a page turn too, as router.js parses the page without scripts.
+// without scripts and search engines read every model. What needs scripts is drawn from the start,
+// so nothing moves as the page loads, and is left out only where they are off (models.css): a
+// <noscript> would hide it after a page turn too, as router.js parses the page without scripts.
 import modelsCss from '../styles/models.css?raw';
+import ideasCss from '../styles/ideas.css?raw';
 import { getCollection } from 'astro:content';
 import type { CatalogueContent } from './models';
 
 interface Props { catalogue: CatalogueContent }
-const { copy, models, families, jobs, lede, checked, snapshot, guide } = Astro.props.catalogue;
+const { copy, models, families, jobs, shelf, lede, checked, snapshot, guide } = Astro.props.catalogue;
 const words = copy.catalogue;
 const compare = words.compare;
 // The size study (step 31), where the site has it.
 const [study] = await getCollection('study');
 const fill = (pattern: string, values: Record<string, string | number>) => Object.entries(values).reduce((line, [name, value]) => line.replaceAll(`{${name}}`, String(value)), pattern);
+const starts = [
+  { title: copy.laptop.link, text: words.start.laptop, href: '/laptop/', route: 'laptop' },
+  ...(study ? [{ title: study.data.title, text: words.start.study, href: '/bigger-or-better/', route: 'study' }] : []),
+  ...(guide ? [{ title: words.guide, text: words.start.guide, href: guide, route: 'article' }] : []),
+];
 const sorts = [
   { id: 'place', label: copy.sort.place }, { id: 'pulls', label: words.pulls }, { id: 'name', label: words.name }, { id: 'family', label: words.family.label },
   { id: 'size', label: copy.sort.size }, { id: 'window', label: copy.sort.window }, { id: 'score', label: copy.sort.score },
@@ -27,43 +38,87 @@ const sorts = [
 // Embeddings and safety scoring are jobs of their own, so these four are the ones to ask for.
 const abilities = ['tools', 'vision', 'thinking', 'audio'] as const;
 const lines = Object.entries(compare.lines).map(([id, label]) => ({ id, label, best: (compare.best as Record<string, string>)[id] }));
+const PLACES = [0, 1, 2, 3];
 ---
+<style is:inline set:html={ideasCss}></style>
 <style is:inline set:html={modelsCss}></style>
 <div data-finder data-first="12" data-count={words.count} data-counted={words.counted} data-copied={copy.copied} data-uncopied={copy.uncopied} data-fits={copy.fits} data-tight={copy.tight}>
 <div class="stage">
-<section class="leaf gridded" id="catalogue" data-leaf>
+<section class="leaf" id="models-start" data-leaf>
 <div class="stack">
   <p class="eyebrow">{words.eyebrow}</p>
   <h2>{words.title}</h2>
   <p class="lede">{lede}</p>
-  <div class="mpick" data-controls>
-    <div class="field"><input id="catalogue-name" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder={copy.find.placeholder} aria-label={copy.find.label} data-find></div>
-    <p class="lab" id="catalogue-job">{words.category}</p>
-    <div class="cats" role="group" aria-labelledby="catalogue-job"><button class="mini" type="button" data-job="all" aria-pressed="true">{words.all}</button>{jobs.map((job) => <button class="mini" type="button" data-job={job.id} aria-pressed="false">{job.label}</button>)}</div>
-    <details>
-      <summary class="mini">{fill(words.family.open, { count: families.length })} &#8595;</summary>
-      <div class="mkins" role="group" aria-label={words.family.label}><button class="mini" type="button" data-family="" aria-pressed="true">{words.family.all}</button>{families.map((family) => <button class="mini" type="button" data-family={family.name} aria-pressed="false">{family.name} <span data-size>{family.size}</span></button>)}</div>
-    </details>
-    <p class="lab" id="catalogue-machine">{words.machine.label}</p>
-    <div class="cats" role="group" aria-labelledby="catalogue-machine"><button class="mini" type="button" data-machine="pc" aria-pressed="true">{words.machine.pc}</button><button class="mini" type="button" data-machine="mac" aria-pressed="false">{words.machine.mac}</button></div>
-    <p class="lab" id="catalogue-memory">{copy.memory.label}</p>
-    <div class="cats" role="group" aria-labelledby="catalogue-memory"><button class="mini" type="button" data-memory="0" aria-pressed="true">{copy.memory.any}</button>{copy.memory.sizes.map((size) => <button class="mini" type="button" data-memory={size} aria-pressed="false">{size} GB</button>)}</div>
-    <p class="small">{copy.hint}</p>
-    <p class="lab" id="catalogue-can">{words.can.label}</p>
-    <div class="cats" role="group" aria-labelledby="catalogue-can">{abilities.map((id) => <button class="mini" type="button" data-can={id} aria-pressed="false">{words.can[id]}</button>)}</div>
-    <p class="lab" id="catalogue-sort">{copy.sort.label}</p>
-    <div class="cats" role="group" aria-labelledby="catalogue-sort">{sorts.map((sort) => <button class="mini" type="button" data-order={sort.id} aria-pressed={String(sort.id === 'place')}>{sort.label}</button>)}</div>
-  </div>
-  <section class="mside" aria-labelledby="compare" data-compare data-full={compare.full} data-one={compare.one} data-some={compare.some} data-need={compare.need} data-remove={compare.remove} data-none={compare.none} data-linked={compare.linked} data-unlinked={compare.unlinked} hidden>
-    <h3 id="compare" tabindex="-1">{compare.title}</h3>
+  <div class="stepcards">{starts.map((start) => (
+    <div class="stepcard mstart"><h3>{start.title}</h3><p>{start.text}</p><a class="mini" href={start.href} data-route={start.route} aria-label={start.title}>{words.start.open} &#8594;</a></div>
+  ))}</div>
+</div>
+</section>
+</div>
+<div class="stage mlive">
+<section class="leaf gridded" id="shelf" data-leaf>
+<div class="stack">
+  <h2>{words.shelf.title}</h2>
+  <p class="lede">{words.shelf.lede}</p>
+  <div class="deck mdeck">{shelf.map((card) => (
+    <article class="flipcard"><div class="flipin">
+      <div class="card front"><p class="small">{fill(words.shelf.count, { count: card.count })}</p><h3>{card.label}</h3><p>{card.use}</p>
+        <div class="foot"><button class="mini" type="button" data-flip aria-label={`${words.shelf.flip}: ${card.label}`}>{words.shelf.flip}</button></div></div>
+      <div class="card back"><p class="small">{card.ranked ? words.shelf.best : words.shelf.most}</p><h3>{card.label}</h3>
+        <div class="mbest3">{card.top.map((name) => <button type="button" data-put={name} aria-pressed="false" aria-label={fill(compare.name, { name })}>{name}</button>)}</div>
+        <div class="foot"><button class="mini" type="button" data-open={card.id}>{fill(words.shelf.all, { count: card.count })}</button><button class="mini" type="button" data-flip aria-label={`${words.shelf.back}: ${card.label}`}>{words.shelf.back}</button></div></div>
+    </div></article>
+  ))}</div>
+</div>
+</section>
+</div>
+<div class="stage mlive">
+<section class="leaf sunk" id="board" aria-labelledby="compare" data-leaf data-compare data-full={compare.full} data-one={compare.one} data-some={compare.some} data-need={compare.need} data-lacks={compare.none} data-missing={compare.missing} data-linked={compare.linked} data-unlinked={compare.unlinked}>
+<div class="stack">
+  <h2 id="compare" tabindex="-1">{compare.title}</h2>
+  <p class="lede">{compare.lede}</p>
+  <form class="field" data-seek><input type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder={compare.add} aria-label={compare.add} data-add></form>
+  <div class="mputs" role="status" data-offers></div>
+  <ul class="board mboard">{PLACES.map(() => <li data-place><button class="mslot" type="button" data-slot>+ {compare.slot}</button></li>)}</ul>
+  <template data-note><div class="note">
+    <svg class="noteclip" viewBox="0 0 40 88" aria-hidden="true"><path d="M20 84 V22 a10 10 0 0 1 20 0 v48 a16 16 0 0 1-32 0 V18 a14 14 0 0 1 28 0 v52" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"></path></svg>
+    <b></b><span class="hand"></span><button class="mini" type="button" data-off>{compare.remove}</button></div></template>
+  <div class="mside" data-beside hidden>
     <p class="small">{compare.hint}</p>
     <div class="mbeside" role="region" aria-labelledby="compare" tabindex="0"><table>
       <thead><tr data-line="name"><td></td></tr></thead>
       <tbody>{lines.map((line) => <tr data-line={line.id} data-best={line.best}><th scope="row">{line.label}</th></tr>)}</tbody>
     </table></div>
     <div class="row"><button class="mini" type="button" data-share>{compare.share}</button><button class="mini" type="button" data-drop>{compare.drop}</button></div>
-  </section>
-  <div class="row between"><span class="count" role="status" data-shown></span><div class="row"><button class="mini" type="button" data-clear hidden>{words.clear}</button><a class="mini" href="/laptop/" data-route="laptop">{copy.laptop.link} &#8594;</a>{study && <a class="mini" href="/bigger-or-better/" data-route="study">{study.data.title} &#8594;</a>}{guide && <a class="mini" href={guide} data-route="article">{words.guide} &#8594;</a>}</div></div>
+  </div>
+</div>
+</section>
+</div>
+<div class="stage">
+<section class="leaf gridded" id="catalogue" data-leaf>
+<div class="stack">
+  <h2 id="list" tabindex="-1">{words.list.title}</h2>
+  <div class="mpick" data-controls>
+    <div class="mset field">
+      <input id="catalogue-name" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder={copy.find.placeholder} aria-label={copy.find.label} data-find>
+      <select data-machine aria-label={words.machine.label}><option value="pc" selected>{words.machine.pc}</option><option value="mac">{words.machine.mac}</option></select>
+      <select data-memory aria-label={copy.memory.label}><option value="0" selected>{copy.memory.label}: {copy.memory.any}</option>{copy.memory.sizes.map((size) => <option value={size}>{copy.memory.label}: {size} GB</option>)}</select>
+      <select data-order aria-label={copy.sort.label}>{sorts.map((sort) => <option value={sort.id} selected={sort.id === 'place'}>{copy.sort.label}: {sort.label}</option>)}</select>
+    </div>
+    <details>
+      <summary class="mini">{words.list.more} &#8595;</summary>
+      <div class="mextra">
+        <div class="mset field">
+          <select data-job aria-label={words.category}><option value="all" selected>{words.list.job}: {words.all}</option>{jobs.map((job) => <option value={job.id}>{job.label}</option>)}</select>
+          <select data-family aria-label={words.family.label}><option value="" selected>{words.family.all}</option>{families.map((family) => <option value={family.name}>{family.name} ({family.size})</option>)}</select>
+        </div>
+        <p class="lab" id="catalogue-can">{words.can.label}</p>
+        <div class="cats" role="group" aria-labelledby="catalogue-can">{abilities.map((id) => <button class="mini" type="button" data-can={id} aria-pressed="false">{words.can[id]}</button>)}</div>
+        <p class="small">{copy.hint}</p>
+      </div>
+    </details>
+  </div>
+  <div class="row between"><span class="count" role="status" data-shown></span><div class="row" data-on={words.list.drop}><button class="mini" type="button" data-clear hidden>{words.clear}</button></div></div>
   <ol class="mlist" data-models>{models.map((model) => (
     <li class="mrow" data-in={model.jobs.map((job) => (job.place ? `${job.id}:${job.place}` : job.id)).join(' ')} data-best={model.best ?? ''} data-of={model.family} data-does={model.can.join(' ')} data-pulls={model.downloads}>
       <span class="mplace">{model.best ?? '–'}</span>
@@ -78,6 +133,6 @@ const lines = Object.entries(compare.lines).map(([id, label]) => ({ id, label, b
 </div>
 </section>
 </div>
-{/* Fixed to the screen, so outside the stage, whose tilt would carry it along. */}
+{/* Fixed to the screen, so outside the stages, whose tilt would carry it along. */}
 <div class="mfoot"><p class="msaid" role="status" data-said hidden></p><div class="mtray" data-tray hidden><span role="status" data-chosen></span><div class="row"><button class="mini" type="button" data-see>{compare.see}</button><button class="mini" type="button" data-drop>{compare.drop}</button></div></div></div>
 </div>
