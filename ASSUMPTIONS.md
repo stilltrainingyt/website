@@ -526,3 +526,12 @@ You approved the three new screens as drawn on 2026-11-11: the episode page's no
 | New pieces: the comparison's table, the bar of chosen models and the family link, in `src/styles/models.css`, from the design's tokens. The bar is fixed to the screen, outside the leaf, since nothing can stick inside it | You approved them on 2026-12-23 | Name another look |
 | The catalogue shows 12 models at first, not 20 | Each row holds more, and a press took up to 304 ms at 4x with 20 | `data-first` in `Catalogue.astro` |
 | The suites on 2026-12-23: `site`, `fixtures` and `behaviour` in one run, 374 passed, 30 skipped, 1 flaky (a page turn's screenshot, writing to projects). `test:site-speed` missed one budget, the turn away from the home page, in all three runs with this step (pocket 264, 252, 204 ms; desktop 332, 266, 336) and in both on `main` (244, 248; 235, 354). The catalogue at 4x: largest paint 656 ms at most and layout shift 0.004, measured before its presses were lightened; after, a press or key within 184 ms in five runs of six, and up to 496 in the other, on desktop | The miss is step 33's, in `PARKING_LOT.md` | — |
+
+## Step 35, PC and Mac downloads apart
+
+| Assumption | Why | To overrule |
+| --- | --- | --- |
+| The step was to count the larger download everywhere. That would have been wrong: each size belongs to one kind of computer, and either can be the larger. So `size:` is the PC's and `mac:` the Mac's, for 52 sizes | `gemma4:e4b` is 6.6 GB on a PC and 9.5 on a Mac; `nemotron3:33b` is 28 and 21. You approved this on 2026-12-23 | Edit `library:` in `src/data/models.yaml` |
+| The PC's size is what Ollama's registry serves for the tag, read on 2026-12-23; the Mac's is the other size on the tag's page | The registry's build is the GGUF one a PC runs | Edit `mac:` |
+| The guide, the home page and the laptop check count the PC's size, and say so. The guide's 90 of 143 at 8 GB stays; the laptop check has one model fewer at 10, 24, 32 and 96 GB | Most visitors who read a card's memory are on a PC | — |
+| The suites on 2026-12-23: `site`, `fixtures` and `behaviour` in one run, 372 passed, 30 skipped, 4 flaky, 2 failed. The two, in `models.spec.ts`, are presses that did not land while six browsers ran; alone they passed 9 times in 9 each. `test:site-speed` missed the turn from the home page, long tasks and, on desktop, the press; run in turn with `main` on the same slow machine, `main` missed the turn and long tasks as widely (turn 349 to 502 ms, against 366 to 497) | The miss is not this step's: see `PARKING_LOT.md` | — |
