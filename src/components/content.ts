@@ -417,11 +417,11 @@ export const Models = z.strictObject({
   catalogue: z.strictObject({
     eyebrow: text, title: text, lede: says('count', 'families'), category: text, all: text, name: text,
     count: says('shown', 'total'), counted: says('shown', 'total', 'memory'),
-    none: text, rank: says('place', 'job'), unranked: text, guide: text, source: says('date'),
+    none: text, rank: says('place', 'job'), unranked: text, guide: text, source: says('date', 'checked'),
     // Step 34: families, abilities, and models side by side.
     jobs: z.array(Named), family: z.strictObject({ label: text, open: says('count'), all: text, of: says('family') }),
     can: z.strictObject({ label: text, ...(Object.fromEntries(ABILITIES.map((id) => [id, text])) as Record<(typeof ABILITIES)[number], typeof text>) }),
-    pulls: text, clear: text, range: text,
+    pulls: text, clear: text, range: text, machine: z.strictObject({ label: text, pc: text, mac: text }),
     compare: z.strictObject({
       pick: text, name: says('name'), title: text, hint: text, one: says('names'), some: says('names'), full: text, see: text, drop: text, remove: text,
       share: text, linked: text, unlinked: says('command'), need: says('need'), none: text,
@@ -448,8 +448,8 @@ export const Models = z.strictObject({
     name: text, family: text, in: z.array(text).min(1),
     can: z.string().refine((can) => !can || can.split(', ').every((id) => (ABILITIES as readonly string[]).includes(id)), `abilities among ${ABILITIES.join(', ')}`),
     pulls: z.string(required()).regex(/^[\d.,]+[KMB]?$/, 'a download count like 38.4M'),
-    // Where one tag is a different download on different computers, most: is the larger.
-    tags: z.array(modelTag.extend({ most: blank(modelTag.shape.size) })).min(1),
+    // Where one tag is another download on a Mac than on a PC, mac: is the Mac's.
+    tags: z.array(modelTag.extend({ mac: blank(modelTag.shape.size) })).min(1),
   })),
 }).superRefine((models, ctx) => {
   unique(models.groups.map((group) => group.id), 'Job', ctx);

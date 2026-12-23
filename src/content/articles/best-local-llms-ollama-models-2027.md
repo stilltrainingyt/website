@@ -36,7 +36,7 @@ For coding, Ornith-1.5-397B is the strongest and needs a server, while Qwen3.8-2
 
 The short version, before the reasoning: one model per capability, with the smallest sensible download and the context window you get for it.
 
-<div class="logwrap mscroll" tabindex="0" role="region" aria-label="The top pick for every use case"><table><thead><tr><th scope="col">Use case</th><th scope="col">Best model</th><th scope="col">Download</th><th scope="col">Context</th><th scope="col">If that is too big</th></tr></thead><tbody><tr><td data-th="Use case">General chat</td><td data-th="Best model">qwen4:35b-a3b</td><td data-th="Download">37 GB</td><td data-th="Context">1M</td><td data-th="If that is too big">Qwen3.8-27B on 24 GB</td></tr><tr><td data-th="Use case">Coding</td><td data-th="Best model">ornith-1.5:397b</td><td data-th="Download">242 GB</td><td data-th="Context">256K</td><td data-th="If that is too big">Qwen3-Coder-30B on 24 GB</td></tr><tr><td data-th="Use case">Agents and tools</td><td data-th="Best model">qwen4:35b-a3b</td><td data-th="Download">37 GB</td><td data-th="Context">1M</td><td data-th="If that is too big">gpt-oss:20b on 16 GB</td></tr><tr><td data-th="Use case">Reasoning</td><td data-th="Best model">ornith-1.5:397b</td><td data-th="Download">242 GB</td><td data-th="Context">256K</td><td data-th="If that is too big">deepseek-r1:8b on 8 GB</td></tr><tr><td data-th="Use case">Vision and OCR</td><td data-th="Best model">qwen3-vl</td><td data-th="Download">1.9–143 GB</td><td data-th="Context">256K</td><td data-th="If that is too big">glm-ocr for scans</td></tr><tr><td data-th="Use case">Audio</td><td data-th="Best model">gemma4</td><td data-th="Download">4.6–19 GB</td><td data-th="Context">256K</td><td data-th="If that is too big">gemma4:e4b on a laptop</td></tr><tr><td data-th="Use case">Embeddings</td><td data-th="Best model">qwen3-embedding</td><td data-th="Download">639 MB–4.7 GB</td><td data-th="Context">32–40K</td><td data-th="If that is too big">nomic-embed-text</td></tr><tr><td data-th="Use case">Small and edge</td><td data-th="Best model">gemma4:e2b / e4b</td><td data-th="Download">4.6–6.6 GB</td><td data-th="Context">128K</td><td data-th="If that is too big">qwen3:4b for speed</td></tr><tr><td data-th="Use case">Safety and decisions</td><td data-th="Best model">gpt-oss-safeguard</td><td data-th="Download">14–65 GB</td><td data-th="Context">128K</td><td data-th="If that is too big">llama-guard3:1b</td></tr><tr><td data-th="Use case">Translation</td><td data-th="Best model">translategemma</td><td data-th="Download">3.3–17 GB</td><td data-th="Context">128K</td><td data-th="If that is too big">translategemma:4b</td></tr><tr><td data-th="Use case">Domain specialists</td><td data-th="Best model">medgemma2</td><td data-th="Download">6.6–18 GB</td><td data-th="Context">128–256K</td><td data-th="If that is too big">sqlcoder:7b for SQL</td></tr></tbody></table></div>
+<div class="logwrap mscroll" tabindex="0" role="region" aria-label="The top pick for every use case"><table><thead><tr><th scope="col">Use case</th><th scope="col">Best model</th><th scope="col">Download</th><th scope="col">Context</th><th scope="col">If that is too big</th></tr></thead><tbody><tr><td data-th="Use case">General chat</td><td data-th="Best model">qwen4:35b-a3b</td><td data-th="Download">37 GB</td><td data-th="Context">1M</td><td data-th="If that is too big">Qwen3.8-27B on 24 GB</td></tr><tr><td data-th="Use case">Coding</td><td data-th="Best model">ornith-1.5:397b</td><td data-th="Download">242 GB</td><td data-th="Context">256K</td><td data-th="If that is too big">Qwen3-Coder-30B on 24 GB</td></tr><tr><td data-th="Use case">Agents and tools</td><td data-th="Best model">qwen4:35b-a3b</td><td data-th="Download">37 GB</td><td data-th="Context">1M</td><td data-th="If that is too big">gpt-oss:20b on 16 GB</td></tr><tr><td data-th="Use case">Reasoning</td><td data-th="Best model">ornith-1.5:397b</td><td data-th="Download">242 GB</td><td data-th="Context">256K</td><td data-th="If that is too big">deepseek-r1:8b on 8 GB</td></tr><tr><td data-th="Use case">Vision and OCR</td><td data-th="Best model">qwen3-vl</td><td data-th="Download">1.9–143 GB</td><td data-th="Context">256K</td><td data-th="If that is too big">glm-ocr for scans</td></tr><tr><td data-th="Use case">Audio</td><td data-th="Best model">gemma4</td><td data-th="Download">4.6–20 GB</td><td data-th="Context">256K</td><td data-th="If that is too big">gemma4:e4b on a laptop</td></tr><tr><td data-th="Use case">Embeddings</td><td data-th="Best model">qwen3-embedding</td><td data-th="Download">639 MB–4.7 GB</td><td data-th="Context">32–40K</td><td data-th="If that is too big">nomic-embed-text</td></tr><tr><td data-th="Use case">Small and edge</td><td data-th="Best model">gemma4:e2b / e4b</td><td data-th="Download">4.6–6.6 GB</td><td data-th="Context">128K</td><td data-th="If that is too big">qwen3:4b for speed</td></tr><tr><td data-th="Use case">Safety and decisions</td><td data-th="Best model">gpt-oss-safeguard</td><td data-th="Download">14–65 GB</td><td data-th="Context">128K</td><td data-th="If that is too big">llama-guard3:1b</td></tr><tr><td data-th="Use case">Translation</td><td data-th="Best model">translategemma</td><td data-th="Download">3.3–17 GB</td><td data-th="Context">128K</td><td data-th="If that is too big">translategemma:4b</td></tr><tr><td data-th="Use case">Domain specialists</td><td data-th="Best model">medgemma2</td><td data-th="Download">6.6–19 GB</td><td data-th="Context">128–256K</td><td data-th="If that is too big">sqlcoder:7b for SQL</td></tr></tbody></table></div>
 
 ---
 
@@ -52,7 +52,7 @@ Hardware is not part of the order. It is in the data: every entry carries its do
 
 Every model written up below carries a short paragraph of arithmetic under its verdict. It uses the same five measures each time, applied to the version you would actually download.
 
-The first is weight. At the Q4\_K\_M setting a model costs about 0.6 GB of download for every billion parameters. That puts a 27B model near 18 GB and a 35B mixture of experts near 37 GB. This is the number that decides whether a model runs at all.
+The first is weight. At the Q4\_K\_M setting a model costs about 0.6 GB of download for every billion parameters. That puts a 27B model near 18 GB and a 35B mixture of experts near 37 GB. This is the number that decides whether a model runs at all. Sizes in this guide are what a PC downloads. A Mac gets a different build of some models under the same name, larger for some and smaller for others, and [the models catalogue](/models/) shows both.
 
 The second is working memory. Add about 20% to the download for the cache that holds the conversation, so a 19 GB model wants roughly 23 GB of video memory. This is why a 24 GB card is the real threshold for the 18 to 20 GB tier, rather than 20 GB exactly.
 
@@ -113,11 +113,11 @@ Meta released this model under a licence that lets you ship it inside a product.
 
 ### 5. gemma4:31b — The all-rounder
 
-<p class="small">31B dense · 19 GB · 256K context · vision, tools, thinking, audio</p>
+<p class="small">31B dense · 20 GB · 256K context · vision, tools, thinking, audio</p>
 
 Google's Gemma 4 is the only family here that understands audio as well as images. The 31B version is the best single download if you want text, pictures and speech in one place. It scores 44.9, a little behind the Qwen models, but the range of jobs it covers is hard to match: dictation, screenshots and ordinary chat all come from the same file.
 
-<b>Why it ranks here.</b> At 19 GB it needs about 23 GB of memory once the context is included, so it wants a 24 GB card. Its 256K window works out at about 13,474 tokens for every gigabyte you download. Its BenchLM score of 44.9 for the 31B version sits 0.3 points below the model above.
+<b>Why it ranks here.</b> At 20 GB it needs about 24 GB of memory once the context is included, so it wants a 24 GB card. Its 256K window works out at about 12,800 tokens for every gigabyte you download. Its BenchLM score of 44.9 for the 31B version sits 0.3 points below the model above.
 
 ### 6. qwen3.5 family — The widest ladder
 
@@ -293,11 +293,11 @@ This model uses 9 billion of its 74 billion parameters for each word, so it answ
 
 ### 5. nemotron-3.5-lightning:30b-a3b — Built for always-on
 
-<p class="small">30B MoE · 3B active · 19–25 GB · 1M context</p>
+<p class="small">30B MoE · 3B active · 25 GB · 1M context</p>
 
 The name tells you the purpose. NVIDIA designed this model for agents that run all day, where throughput and cost per turn matter more than the quality of any single answer. With a million-token window and 3 billion active parameters, it can sit in the background of a machine without heating the room.
 
-<b>Why it ranks here.</b> At 19 GB it needs about 23 GB of memory once the context is included, so it wants a 24 GB card. Only 3 billion of its 30 billion parameters work on each word, which is why it answers at roughly the speed of a 3B model while still needing the whole file in memory. Its million-token window works out at about 52,632 tokens for every gigabyte you download. No published score covers this one, so the placement rests on its class, licence and recency rather than a number.
+<b>Why it ranks here.</b> At 25 GB it needs about 30 GB of memory once the context is included, so it wants a 32 GB card. Only 3 billion of its 30 billion parameters work on each word, which is why it answers at roughly the speed of a 3B model while still needing the whole file in memory. Its million-token window works out at about 40,000 tokens for every gigabyte you download. No published score covers this one, so the placement rests on its class, licence and recency rather than a number.
 
 ### 7. devstral-small-2:24b — The file-editing agent
 
@@ -433,15 +433,15 @@ This is the best all-round vision family in the library, and it is unusually wel
 
 ### 2. nemotron-3.5-super:120b — Vision at scale
 
-<p class="small">120B MoE · 12B active · 80 GB · 1M context</p>
+<p class="small">120B MoE · 12B active · 90 GB · 1M context</p>
 
 NVIDIA's large vision model pairs a million-token window with image input. That is what you want when the task is to compare forty pages of scans and say what changed between them. It needs two 80 GB cards or a 128 GB Mac. Few individuals will run it, but a team with a shared machine will find it hard to beat.
 
-<b>Why it ranks here.</b> At 80 GB it needs about 96 GB of memory once the context is included, so it wants a server with several cards. Only 12 billion of its 120 billion parameters work on each word, which is why it answers at roughly the speed of a 12B model while still needing the whole file in memory. Its million-token window works out at about 12,500 tokens for every gigabyte you download. Its BenchLM score of 46.6 for the 120B version is the only published figure in this group.
+<b>Why it ranks here.</b> At 90 GB it needs about 108 GB of memory once the context is included, so it wants a server with several cards. Only 12 billion of its 120 billion parameters work on each word, which is why it answers at roughly the speed of a 12B model while still needing the whole file in memory. Its million-token window works out at about 11,111 tokens for every gigabyte you download. Its BenchLM score of 46.6 for the 120B version is the only published figure in this group.
 
 ### 3. gemma4 — Best laptop vision
 
-<p class="small">e2b to 31b · 4.6–19 GB · 128–256K context</p>
+<p class="small">e2b to 31b · 4.6–20 GB · 128–256K context</p>
 
 This is the only family here that takes images and audio in the same download, and the only one with a genuinely good 2B vision model. Gemma 4 E2B is 4.6 GB and reads a screenshot on a laptop with no separate graphics card at all. For anyone who is not buying hardware for this, it is the practical choice.
 
@@ -515,7 +515,7 @@ The honest caveat comes first. These models are tuned for short clips attached t
 
 ### 1. gemma4 — The default choice
 
-<p class="small">e4b to 31b · 6.6–19 GB · 128–256K context</p>
+<p class="small">e4b to 31b · 6.6–20 GB · 128–256K context</p>
 
 This is the only family that combines audio, images and text in one download, using the same weights. If you want an assistant you can talk to and show things to, this is the answer, and the E4B version brings it to a laptop. It is also the audio model with the most documentation behind it, which counts for a lot in a group this new.
 
@@ -523,15 +523,15 @@ This is the only family that combines audio, images and text in one download, us
 
 ### 2. nemotron3:33b — The omni model
 
-<p class="small">33B MoE · 21 GB · 128K context · vision, audio, tools, thinking</p>
+<p class="small">33B MoE · 28 GB · 128K context · vision, audio, tools, thinking</p>
 
 NVIDIA's Nano Omni brings video, audio, image and text understanding into one model, which is unusual, because most multimodal models stop at still pictures. For anything that involves a recording with pictures, such as a recorded meeting or a screen capture with narration, it is the only local option that sees both.
 
-<b>Why it ranks here.</b> At 21 GB it needs about 25 GB of memory once the context is included, so it wants a 32 GB card. No published score covers this one, so the placement rests on its class, licence and recency rather than a number.
+<b>Why it ranks here.</b> At 28 GB it needs about 34 GB of memory once the context is included, so it wants a 48 GB card. No published score covers this one, so the placement rests on its class, licence and recency rather than a number.
 
 ### 3. medgemma2 — Clinical audio
 
-<p class="small">e4b and 26b · 6.6–18 GB · 128–256K context · vision, audio, thinking</p>
+<p class="small">e4b and 26b · 6.6–19 GB · 128–256K context · vision, audio, thinking</p>
 
 Google's health model takes audio and images as well as text, and it is aimed at real clinical work such as a dictated note or a photograph of a report. It is a serious tool for a narrow field, and it comes with an obvious warning. It is not a clinician, and nothing it produces should be treated as a diagnosis.
 
@@ -539,11 +539,11 @@ Google's health model takes audio and images as well as text, and it is aimed at
 
 ### 4. nemotron-3.5-bolt — Small and audio-aware
 
-<p class="small">e2b and e4b · 4.0–7.2 GB · 128K context</p>
+<p class="small">e2b and e4b · 4.1–7.9 GB · 128K context</p>
 
 The compact member of NVIDIA's 3.5 family keeps audio and vision, and its E2B version stays inside 8 GB of video memory. It is the sensible pick for a device that is always on, such as a home assistant, a kiosk or a laptop that listens, where a 20 GB model would never stay loaded.
 
-<b>Why it ranks here.</b> At 4.0 GB it needs about 4.8 GB of memory once the context is included, so it wants an 8 GB card. Its 128K window works out at about 32,000 tokens for every gigabyte you download. No published score covers this one, so the placement rests on its class, licence and recency rather than a number.
+<b>Why it ranks here.</b> At 4.1 GB it needs about 4.9 GB of memory once the context is included, so it wants an 8 GB card. Its 128K window works out at about 31,220 tokens for every gigabyte you download. No published score covers this one, so the placement rests on its class, licence and recency rather than a number.
 
 ### 5. lfm3-omni:2b — Speech in, speech out
 
@@ -695,11 +695,11 @@ Google's efficient versions are the high point of this tier. The 4B model has vi
 
 ### 2. qwen3.5:4b / 2b / 0.8b — The newest small ladder
 
-<p class="small">0.8B to 4B · 1.2–3.3 GB · 256K context</p>
+<p class="small">0.8B to 4B · 1.3–3.3 GB · 256K context</p>
 
-The 4B version of Qwen3.5 is close to what a 30B model could do in 2024, and it carries a 256K window. That is a strange amount of room for the size, and it is genuinely useful for reading a long file on a small machine. The 0.8B at 1.2 GB is the one to try on a phone or a single-board computer.
+The 4B version of Qwen3.5 is close to what a 30B model could do in 2024, and it carries a 256K window. That is a strange amount of room for the size, and it is genuinely useful for reading a long file on a small machine. The 0.8B at 1.3 GB is the one to try on a phone or a single-board computer.
 
-<b>Why it ranks here.</b> At 1.2 GB it needs about 1.4 GB of memory once the context is included, so it wants an 8 GB card. Its 256K window works out at about 213,333 tokens for every gigabyte you download. No published score covers this one, so the placement rests on its class, licence and recency rather than a number.
+<b>Why it ranks here.</b> At 1.3 GB it needs about 1.6 GB of memory once the context is included, so it wants an 8 GB card. Its 256K window works out at about 196,923 tokens for every gigabyte you download. No published score covers this one, so the placement rests on its class, licence and recency rather than a number.
 
 ### 3. qwen3:4b / 1.7b / 0.6b — Thinking on a laptop
 
@@ -809,11 +809,11 @@ Google's safety models score inputs and outputs against policies you define. The
 
 ### 5. clef:27b / clef-flash:9b — Typed decisions
 
-<p class="small">9B and 27B · 11 and 18 GB · 256K context</p>
+<p class="small">9B and 27B · 11 and 20 GB · 256K context</p>
 
 Cloudflare's model turns a state plus a list of typed questions into decisions, and the larger version accepts images. It fits the shape of problem where a support ticket or a form has to be routed on several attributes at once. It replaces a stack of brittle prompts with a single call.
 
-<b>Why it ranks here.</b> At 18 GB it needs about 22 GB of memory once the context is included, so it wants a 24 GB card. Its 256K window works out at about 14,222 tokens for every gigabyte you download. No published score covers this one, so the placement rests on its class, licence and recency rather than a number.
+<b>Why it ranks here.</b> At 20 GB it needs about 24 GB of memory once the context is included, so it wants a 24 GB card. Its 256K window works out at about 12,800 tokens for every gigabyte you download. No published score covers this one, so the placement rests on its class, licence and recency rather than a number.
 
 ### 6. pplx-decider:27b / pplx-decider-flash:4b — Search-grade routing
 
@@ -867,7 +867,7 @@ This family is built on Gemma 3 and trained specifically for translation across 
 
 ### 2. gemma4 — Widest everyday coverage
 
-<p class="small">e2b to 31b · 4.6–19 GB · 128–256K context</p>
+<p class="small">e2b to 31b · 4.6–20 GB · 128–256K context</p>
 
 Google's family has the broadest language coverage of anything here, and it handles mixed input such as a screenshot of a menu or a voice note in another language, which the dedicated translators do not. For conversation and for anything where tone matters more than literal accuracy, it is the better tool.
 
@@ -949,7 +949,7 @@ SQL is the clearest example. A general model will happily write a plausible quer
 
 ### 1. medgemma2 — Clinical, and clearly labelled
 
-<p class="small">e4b and 26b · 6.6–18 GB · 128–256K context · vision, audio, thinking</p>
+<p class="small">e4b and 26b · 6.6–19 GB · 128–256K context · vision, audio, thinking</p>
 
 This is Google's most advanced open model for health work. It reads radiology images and clinical text, it takes dictation, and it is aimed at real workflows rather than exam questions. Treat it as a documentation and triage assistant. It is not a clinician, its output must be reviewed, and no part of a diagnosis should rest on it.
 

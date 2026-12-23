@@ -44,6 +44,8 @@ const lines = Object.entries(compare.lines).map(([id, label]) => ({ id, label, b
       <summary class="mini">{fill(words.family.open, { count: families.length })} &#8595;</summary>
       <div class="mkins" role="group" aria-label={words.family.label}><button class="mini" type="button" data-family="" aria-pressed="true">{words.family.all}</button>{families.map((family) => <button class="mini" type="button" data-family={family.name} aria-pressed="false">{family.name} <span data-size>{family.size}</span></button>)}</div>
     </details>
+    <p class="lab" id="catalogue-machine">{words.machine.label}</p>
+    <div class="cats" role="group" aria-labelledby="catalogue-machine"><button class="mini" type="button" data-machine="pc" aria-pressed="true">{words.machine.pc}</button><button class="mini" type="button" data-machine="mac" aria-pressed="false">{words.machine.mac}</button></div>
     <p class="lab" id="catalogue-memory">{copy.memory.label}</p>
     <div class="cats" role="group" aria-labelledby="catalogue-memory"><button class="mini" type="button" data-memory="0" aria-pressed="true">{copy.memory.any}</button>{copy.memory.sizes.map((size) => <button class="mini" type="button" data-memory={size} aria-pressed="false">{size} GB</button>)}</div>
     <p class="small">{copy.hint}</p>
@@ -66,13 +68,13 @@ const lines = Object.entries(compare.lines).map(([id, label]) => ({ id, label, b
     <li class="mrow" data-in={model.jobs.map((job) => (job.place ? `${job.id}:${job.place}` : job.id)).join(' ')} data-best={model.best ?? ''} data-of={model.family} data-does={model.can.join(' ')} data-pulls={model.downloads}>
       <span class="mplace">{model.best ?? '–'}</span>
       <div class="mwho"><p class="small" data-jobs>{model.jobs.map((job) => (job.place ? fill(words.rank, { place: job.place, job: job.label }) : job.label)).join(' · ')}</p><h3><a href={`https://ollama.com/library/${model.name}`} target="_blank" rel="noopener">{model.name}</a></h3><p data-about>{model.about || words.unranked}</p><p class="small"><button class="mkin" type="button" data-kin={model.family}>{fill(words.family.of, { family: model.family })}</button>{model.can.length > 0 && <Fragment> · <span data-abilities>{model.can.map((id) => words.can[id]).join(', ')}</span></Fragment>} · {fill(copy.others.pulls, { pulls: model.pulls })}</p><button class="mini" type="button" data-pick aria-pressed="false" aria-label={fill(compare.name, { name: model.name })}>{compare.pick}</button></div>
-      <div class="mtags">{model.tags.map((tag) => <button class="mtag" type="button" data-gb={tag.most} data-k={tag.k} data-score={tag.score} data-copy={tag.command}><b>{tag.tag}</b><span>{tag.shown} · {fill(copy.window, { window: tag.window })}{tag.score && ` · ${fill(copy.score, { score: tag.score })}`}</span></button>)}</div>
+      <div class="mtags">{model.tags.map((tag) => <button class="mtag" type="button" data-gb={tag.gb} data-mac={tag.mac} data-mac-gb={tag.macGb} data-k={tag.k} data-score={tag.score} data-copy={tag.command}><b>{tag.tag}</b><span><span data-download>{tag.size}</span> · {fill(copy.window, { window: tag.window })}{tag.score && ` · ${fill(copy.score, { score: tag.score })}`}</span></button>)}</div>
     </li>
   ))}</ol>
   <p class="hand" data-none hidden>{words.none}</p>
   <button class="btn ghost" type="button" data-more hidden><span class="lbl">{copy.more}</span><span class="arrow">&#8595;</span></button>
   <p class="small">{copy.key} {words.range}</p>
-  <p class="small">{fill(copy.source, { date: checked })} {fill(words.source, { date: snapshot })}</p>
+  <p class="small">{fill(words.source, { date: snapshot, checked })}</p>
 </div>
 </section>
 </div>

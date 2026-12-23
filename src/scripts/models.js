@@ -29,7 +29,8 @@
         var family=el.getAttribute("data-of")||"";
         return {el:el, at:at, jobs:jobs, family:family, can:(el.getAttribute("data-does")||"").split(" "), pulls:+el.getAttribute("data-pulls")||0, best:el.getAttribute("data-best"), name:el.querySelector("h3").textContent, spot:el.querySelector(".mplace"),
           text:el.querySelector("h3").textContent.toLowerCase()+" "+all(".mtag b",el).map(function(b){return b.textContent;}).join(" ").toLowerCase()+(family?" "+el.querySelector(".mwho").textContent.toLowerCase():""),
-          tags:all(".mtag",el).map(function(t){return {el:t, gb:+t.getAttribute("data-gb"), k:+t.getAttribute("data-k"), score:+t.getAttribute("data-score")||0};})};
+          tags:all(".mtag",el).map(function(t){return {el:t, gb:+t.getAttribute("data-gb"), k:+t.getAttribute("data-k"), score:+t.getAttribute("data-score")||0,
+            mac:t.hasAttribute("data-mac")?{gb:+t.getAttribute("data-mac-gb"), size:t.getAttribute("data-mac"), pcGb:+t.getAttribute("data-gb"), pc:t.querySelector("[data-download]").textContent}:null};})};
       });
       function fit(t){return !memory?"":t.gb*1.2<=memory?"fits":t.gb<=memory?"tight":"big";}
       function best(row,key,least){
@@ -106,6 +107,15 @@
       group("data-memory",function(v){memory=+v;});
       group("data-job",function(v){job=v; find.value="";});
       group("data-order",function(v){order=v;});
+      // On a Mac some tags are another download, so their size, and what it fits, change with it.
+      group("data-machine",function(v){
+        rows.forEach(function(r){
+          r.tags.forEach(function(t){
+            if(!t.mac)return;
+            var other=t.mac; t.gb=v==="mac"?other.gb:other.pcGb; t.el.querySelector("[data-download]").textContent=v==="mac"?other.size:other.pc;
+          });
+        });
+      });
       group("data-family",function(v){family=v;});
       all("button[data-can]").forEach(function(b){b.addEventListener("click",function(){
         var c=b.getAttribute("data-can"), i=can.indexOf(c);
@@ -146,7 +156,8 @@
         var MOST=4, USUAL=16, picks=[], open=false, seen=false, tray=one("[data-tray]"), see=one("[data-see]"), head=area.querySelector("h3"), word=function(n){return area.getAttribute("data-"+n);};
         var make=function(tag,text,name){var el=document.createElement(tag); if(text)el.textContent=text; if(name)el.className=name; return el;};
         var part=function(row,s){var el=row.el.querySelector(s); return el?el.textContent:"";};
-        // The size asked for, else the largest that fits the memory, else the smallest there is.
+        // The size asked for, else the largest that fits the memory, else the smallest there is. The
+        // sizes stand in the order of their PC downloads, which on a Mac can be out of step.
         function tagOf(p){
           var fitting=p.row.tags.filter(function(t){return t.gb*1.2<=(memory||USUAL);});
           return p.tag||fitting[fitting.length-1]||p.row.tags[0];

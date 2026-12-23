@@ -127,6 +127,33 @@ for (const view of VIEWS) {
       await expect(page.locator('[data-shown]')).toHaveText('14 of 14 models');
     });
 
+    test('a Mac counts the Mac downloads, and a PC its own', async ({ page }) => {
+      // As `ollama list` shows them on a PC: gemma4:e4b is 6.6 GB. Its Mac build is 9.5 GB, and
+      // nemotron3:33b is the other way round, 28 GB on a PC and 21 GB on a Mac.
+      await page.goto(PAGE);
+      const press = (name: string, value: string) => page.locator(`button[data-${name}="${value}"]`).click();
+      const tag = (name: string) => page.locator(`.mtag[data-copy="ollama run ${name}"]`);
+      await press('memory', '8');
+      await page.locator('[data-find]').fill('gemma4');
+      await expect(tag('gemma4:e4b')).toContainText('6.6 GB');
+      await expect(tag('gemma4:e4b')).toHaveAttribute('data-fit', 'fits');
+      await press('machine', 'mac');
+      await expect(tag('gemma4:e4b')).toContainText('9.5 GB');
+      await expect(tag('gemma4:e4b')).toHaveAttribute('data-fit', 'big');
+      await press('memory', '32');
+      await page.locator('[data-find]').fill('nemotron3');
+      await expect(tag('nemotron3:33b')).toHaveAttribute('data-fit', 'fits');
+      await press('machine', 'pc');
+      await expect(tag('nemotron3:33b')).toContainText('28 GB');
+      await expect(tag('nemotron3:33b')).toHaveAttribute('data-fit', 'tight');
+      // Side by side, a Mac still starts at the larger model that fits, 12B, though E4B's file is larger.
+      await page.goto(`${PAGE}?compare=gemma4,nemotron3`);
+      await expect(page.locator('[data-compare]')).toContainText('8.0 GB');
+      await press('machine', 'mac');
+      await expect(page.locator('[data-compare]')).toContainText('7.7 GB');
+      await expect(page.locator('[data-compare]')).toContainText('21 GB');
+    });
+
     test('up to four models stand side by side, each at a size of its own, at an address to share', async ({ page }) => {
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(e.message));
@@ -154,11 +181,11 @@ for (const view of VIEWS) {
       await expect(cells('name')).toHaveCount(2);
       expect(new URL(page.url()).search).toBe('?compare=qwen3.8,gemma4');
 
-      // Pressing a size changes that model's column. Its download is 19 GB or 20 GB by
-      // computer; the larger and a fifth is 24.
+      // Pressing a size changes that model's column. A PC downloads 20 GB, and
+      // with a fifth that is 24.
       await page.locator('[data-size-of="gemma4"][aria-label="gemma4:31b"]').click();
       await expect(page.locator('[data-size-of="gemma4"][aria-label="gemma4:31b"]')).toBeFocused();
-      await expect(cells('download').nth(1)).toHaveText('19 GB – 20 GB');
+      await expect(cells('download').nth(1)).toHaveText('20 GB');
       await expect(cells('need').nth(1)).toContainText('About 24 GB');
       await expect(cells('score').nth(1)).toContainText('44.9');
       await expect(cells('command').nth(1)).toHaveText('ollama run gemma4:31b');
