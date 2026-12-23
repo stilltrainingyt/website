@@ -14,7 +14,8 @@
    each one more to have) and for models side by side ([data-compare], at the end). Since step 36
    its choices are menus (<select>) where the finder's are buttons, the ones made behind "More
    filters" are shown by the list as buttons that undo them ([data-on]), a job's card opens the
-   list at that job ([data-open]), and a name there is looked for within the other choices. */
+   list at that job ([data-open]), and a name there is looked for within the other choices. Since
+   step 37 the page's top searches the list too ([data-look]) and leads to each section ([data-way]). */
 (function(){
   "use strict";
   var FIRST=20, names=window.Intl&&Intl.Collator?new Intl.Collator("en",{numeric:true}).compare:function(a,b){return a<b?-1:a>b?1:0;};
@@ -104,6 +105,8 @@
         go(); requestAnimationFrame(function(){requestAnimationFrame(function(){go(); setTimeout(go,120);});});
       }
       function goTo(el){el.focus({preventScroll:true}); show(el);}
+      // The press that filled the list is answered first; the way to it follows.
+      function toList(){requestAnimationFrame(function(){setTimeout(function(){goTo(one("#list"));},0);});}
       // Chooses the one button of a row, or the line of a menu, that has this value.
       function press(attr,value){
         var menu=one("select["+attr+"]"); if(menu)menu.value=value;
@@ -151,7 +154,19 @@
         });
         all("[data-open]").forEach(function(b){b.addEventListener("click",function(){
           job=b.getAttribute("data-open"); family=""; can=[]; find.value=""; limit=first;
-          press("data-job",job); press("data-family",""); press("data-can",""); draw(); goTo(one("#list"));
+          press("data-job",job); press("data-family",""); press("data-can",""); draw(); toList();
+        });});
+        // The search at the top of the page looks through every model, in the list (step 37).
+        one("[data-look]").addEventListener("submit",function(e){
+          e.preventDefault();
+          job="all"; family=""; can=[]; find.value=e.target.querySelector("input").value.trim(); limit=first;
+          press("data-job",job); press("data-family",""); press("data-can",""); draw(); toList();
+        });
+        // The buttons to each section, and back to the top, whose title stands below the page's own top.
+        all("[data-way]").forEach(function(a){a.addEventListener("click",function(e){
+          var to=a.getAttribute("data-way"); e.preventDefault();
+          if(to!=="#models-start"){goTo(one(to)); return;}
+          one("#models-title").focus({preventScroll:true}); window.scrollTo({top:0,behavior:"instant"});
         });});
       }
       find.addEventListener("input",function(){limit=first; draw();});

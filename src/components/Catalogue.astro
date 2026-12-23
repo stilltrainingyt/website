@@ -1,8 +1,9 @@
 ---
 // The models page (step 26), as you laid it out in step 36: four sheets, each with one job.
-//   1. Where to start: the laptop check, the size study and the guide.
-//   2. The catalogues: a card for each kind of work, the design's flip card, with its best three
-//      models on the back.
+//   1. Where to start: a search for a model by name, a button to each sheet below (step 37), and
+//      the laptop check, the size study and the guide.
+//   2. The catalogues: a card for each kind of work, the design's flip card, with its best model
+//      on the front and its best three on the back.
 //   3. The comparison board (step 34): the sunk leaf as a board, up to four models pinned to it as
 //      the design's notes, and the table that sets them side by side.
 //   4. The whole list: every model once, in the model finder's own list (Finder.astro,
@@ -39,6 +40,7 @@ const sorts = [
 const abilities = ['tools', 'vision', 'thinking', 'audio'] as const;
 const lines = Object.entries(compare.lines).map(([id, label]) => ({ id, label, best: (compare.best as Record<string, string>)[id] }));
 const PLACES = [0, 1, 2, 3];
+const ways = [{ to: '#jobs', label: words.ways.shelf }, { to: '#compare', label: words.ways.board }, { to: '#list', label: words.ways.list }];
 ---
 <style is:inline set:html={ideasCss}></style>
 <style is:inline set:html={modelsCss}></style>
@@ -47,8 +49,10 @@ const PLACES = [0, 1, 2, 3];
 <section class="leaf" id="models-start" data-leaf>
 <div class="stack">
   <p class="eyebrow">{words.eyebrow}</p>
-  <h2>{words.title}</h2>
+  <h2 id="models-title" tabindex="-1">{words.title}</h2>
   <p class="lede">{lede}</p>
+  <form class="field mlook mlive" role="search" data-look><input type="text" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" placeholder={copy.find.placeholder} aria-label={copy.find.label}><button class="mini" type="submit">{words.ways.find}</button></form>
+  <nav class="mways" aria-label={words.ways.label}>{ways.map((way) => <a class:list={['mini', way.to !== '#list' && 'mlive']} href={way.to} data-way={way.to}>{way.label}</a>)}</nav>
   <div class="stepcards">{starts.map((start) => (
     <div class="stepcard mstart"><h3>{start.title}</h3><p>{start.text}</p><a class="mini" href={start.href} data-route={start.route} aria-label={start.title}>{words.start.open} &#8594;</a></div>
   ))}</div>
@@ -58,13 +62,13 @@ const PLACES = [0, 1, 2, 3];
 <div class="stage mlive">
 <section class="leaf gridded" id="shelf" data-leaf>
 <div class="stack">
-  <h2>{words.shelf.title}</h2>
+  <div class="mhead"><h2 id="jobs" tabindex="-1">{words.shelf.title}</h2><a class="mini mtop" href="#models-start" data-way="#models-start" aria-label={words.ways.back}>{words.ways.top} &#8593;</a></div>
   <p class="lede">{words.shelf.lede}</p>
   <div class="deck mdeck">{shelf.map((card) => (
     <article class="flipcard"><div class="flipin">
-      <div class="card front"><p class="small">{fill(words.shelf.count, { count: card.count })}</p><h3>{card.label}</h3><p>{card.use}</p>
+      <div class="card front"><p class="small">{fill(words.shelf.count, { count: card.count })}</p><h3>{card.label}</h3><p class="muse">{card.use}</p><p class="mfirst"><span class="small">{card.ranked ? words.shelf.first : words.shelf.popular}</span><b>{card.top[0]}</b></p>
         <div class="foot"><button class="mini" type="button" data-flip aria-label={`${words.shelf.flip}: ${card.label}`}>{words.shelf.flip}</button></div></div>
-      <div class="card back"><p class="small">{card.ranked ? words.shelf.best : words.shelf.most}</p><h3>{card.label}</h3>
+      <div class="card back"><p class="small">{card.ranked ? words.shelf.best : words.shelf.most}</p><h3>{card.label}</h3><p class="muse">{card.use}</p>
         <div class="mbest3">{card.top.map((name) => <button type="button" data-put={name} aria-pressed="false" aria-label={fill(compare.name, { name })}>{name}</button>)}</div>
         <div class="foot"><button class="mini" type="button" data-open={card.id}>{fill(words.shelf.all, { count: card.count })}</button><button class="mini" type="button" data-flip aria-label={`${words.shelf.back}: ${card.label}`}>{words.shelf.back}</button></div></div>
     </div></article>
@@ -75,7 +79,7 @@ const PLACES = [0, 1, 2, 3];
 <div class="stage mlive">
 <section class="leaf sunk" id="board" aria-labelledby="compare" data-leaf data-compare data-full={compare.full} data-one={compare.one} data-some={compare.some} data-need={compare.need} data-lacks={compare.none} data-missing={compare.missing} data-linked={compare.linked} data-unlinked={compare.unlinked}>
 <div class="stack">
-  <h2 id="compare" tabindex="-1">{compare.title}</h2>
+  <div class="mhead"><h2 id="compare" tabindex="-1">{compare.title}</h2><a class="mini mtop" href="#models-start" data-way="#models-start" aria-label={words.ways.back}>{words.ways.top} &#8593;</a></div>
   <p class="lede">{compare.lede}</p>
   <form class="field" data-seek><input type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder={compare.add} aria-label={compare.add} data-add></form>
   <div class="mputs" role="status" data-offers></div>
@@ -97,7 +101,7 @@ const PLACES = [0, 1, 2, 3];
 <div class="stage">
 <section class="leaf gridded" id="catalogue" data-leaf>
 <div class="stack">
-  <h2 id="list" tabindex="-1">{words.list.title}</h2>
+  <div class="mhead"><h2 id="list" tabindex="-1">{words.list.title}</h2><a class="mini mtop" href="#models-start" data-way="#models-start" aria-label={words.ways.back}>{words.ways.top} &#8593;</a></div>
   <div class="mpick" data-controls>
     <div class="mset field">
       <input id="catalogue-name" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder={copy.find.placeholder} aria-label={copy.find.label} data-find>
@@ -128,6 +132,7 @@ const PLACES = [0, 1, 2, 3];
   ))}</ol>
   <p class="hand" data-none hidden>{words.none}</p>
   <button class="btn ghost" type="button" data-more hidden><span class="lbl">{copy.more}</span><span class="arrow">&#8595;</span></button>
+  <a class="mini mtop" href="#models-start" data-way="#models-start" aria-label={words.ways.back}>{words.ways.top} &#8593;</a>
   <p class="small">{copy.key} {words.range}</p>
   <p class="small">{fill(words.source, { date: snapshot, checked })}</p>
 </div>

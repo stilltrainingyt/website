@@ -82,6 +82,9 @@ models:
       decision: Score decisions
     pulls: Most downloaded
     clear: Clear my choices
+    # The ways around the page (step 37): the search at its top, its buttons to each section, and
+    # the button in each section that leads back.
+    ways: { find: Find, label: Go to a section, shelf: By job, board: Compare, list: Full list, top: Top, back: Back to the top }
     # The page's sections (step 36): where to start, a card for each kind of work, and the list.
     start:
       laptop: Give your memory, see every model that fits it.
@@ -90,12 +93,14 @@ models:
       open: Open
     shelf:
       title: Browse by the work you do
-      lede: Turn a card over for its best models. Press a model to pin it to the comparison board below.
+      lede: Each card names the best model for a job. Turn it over for the best three, and press one to pin it to the comparison board below.
       count: "{count} models"
       flip: Turn over
       back: Turn back
       best: The best three
       most: The most downloaded
+      first: Best
+      popular: Most downloaded
       all: "See all {count}"
     list:
       title: The whole list

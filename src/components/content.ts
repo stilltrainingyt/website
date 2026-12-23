@@ -423,8 +423,9 @@ export const Models = z.strictObject({
     can: z.strictObject({ label: text, ...(Object.fromEntries(ABILITIES.map((id) => [id, text])) as Record<(typeof ABILITIES)[number], typeof text>) }),
     pulls: text, clear: text, range: text, machine: z.strictObject({ label: text, pc: text, mac: text }),
     // Step 36: the page's sections. use:, on a job, is the line on its card.
+    ways: z.strictObject({ find: text, label: text, shelf: text, board: text, list: text, top: text, back: text }),
     start: z.strictObject({ laptop: text, study: text, guide: text, open: text }),
-    shelf: z.strictObject({ title: text, lede: text, count: says('count'), flip: text, back: text, best: text, most: text, all: says('count') }),
+    shelf: z.strictObject({ title: text, lede: text, count: says('count'), flip: text, back: text, best: text, most: text, first: text, popular: text, all: says('count') }),
     list: z.strictObject({ title: text, more: text, job: text, drop: says('name') }),
     compare: z.strictObject({
       pick: text, name: says('name'), title: text, lede: text, add: text, slot: text, missing: text, hint: text, one: says('names'), some: says('names'), full: text, see: text, drop: text, remove: text,

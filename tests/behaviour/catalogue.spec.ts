@@ -4,7 +4,7 @@ import type { Locator, Page } from '@playwright/test';
 import { test, expect, VIEWS, SITE_DIR, SITE_ORIGIN, serveSite } from '../targets';
 import { fixtureDist } from '../fixtures/sites';
 
-// The models page (step 26; families and side by side, step 34; its four sheets, step 36), /models/: every model of src/data/models.yaml once, on the
+// The models page (step 26; families and side by side, step 34; its four sheets, step 36; the ways around them, step 37), /models/: every model of src/data/models.yaml once, on the
 // site's own build. The expected answers are read off your spreadsheet, not worked out again.
 const PAGE = `${SITE_ORIGIN}/models/`;
 // The workbook's Qwen rows on its Coding sheet.
@@ -45,7 +45,10 @@ test('without scripts every family is there to read', async ({ browser }) => {
   await expect(page.locator('.mrow:not([hidden])')).toHaveCount(262);
   await expect(page.locator('[data-controls]')).toBeHidden();
   await expect(page.locator('#board')).toBeHidden();
-  await expect(page.locator('#models-start a')).toHaveCount(3);
+  await expect(page.locator('#models-start .stepcards a')).toHaveCount(3);
+  // What needs scripts is left out; the way to the list is a plain link.
+  await expect(page.locator('[data-look]')).toBeHidden();
+  await expect(page.locator('.mways a:visible')).toHaveText(['Full list']);
   await context.close();
 });
 
@@ -185,10 +188,13 @@ for (const view of VIEWS) {
       await page.goto(PAGE);
       await expect(page.locator('#models-start, #shelf, #board, #catalogue')).toHaveCount(4);
       expect(await page.locator('[data-finder] section').evaluateAll((all) => all.map((sheet) => sheet.id))).toEqual(['models-start', 'shelf', 'board', 'catalogue']);
-      expect(await page.locator('#models-start a').evaluateAll((all) => all.map((a) => a.getAttribute('href')))).toEqual(['/laptop/', '/bigger-or-better/', '/writing/best-local-llms-ollama-models-2027/']);
+      expect(await page.locator('#models-start .stepcards a').evaluateAll((all) => all.map((a) => a.getAttribute('href')))).toEqual(['/laptop/', '/bigger-or-better/', '/writing/best-local-llms-ollama-models-2027/']);
       // One card for each job; the best three are the guide's.
       await expect(page.locator('#shelf .flipcard')).toHaveCount(12);
       const card = page.locator('#shelf .flipcard', { has: page.locator('h3', { hasText: 'Coding' }) });
+      // The best of them is named before the card is turned.
+      await expect(card.locator('.front .mfirst')).toHaveText('Bestornith-1.5');
+      for (const [name, best] of await page.locator('#shelf .flipcard').evaluateAll((all) => all.map((one) => [one.querySelector('.front .mfirst b')!.textContent, one.querySelector('[data-put]')!.textContent]))) expect(name).toBe(best);
       await settled(page, card.locator('.front [data-flip]'));
       await expect(card.locator('.back [data-flip]')).toBeFocused();
       expect(await card.locator('[data-put]').allTextContents()).toEqual(['ornith-1.5', 'qwen3.8', 'qwen3-coder-next']);
@@ -202,6 +208,53 @@ for (const view of VIEWS) {
       await expect(page.locator('#list')).toBeInViewport({ ratio: 0.99 });
       await expect(page.locator('[data-shown]')).toHaveText(`${said} of ${said} models`);
       await expect(page.locator('[data-undo]')).toHaveText(['Coding ×']);
+      expect(errors).toEqual([]);
+    });
+
+    test('the top of the page finds a model by name, and leads to each section and back', async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.goto(PAGE);
+      await page.waitForTimeout(1000);
+      const lands = async (title: string) => {
+        await expect(page.locator(title)).toBeFocused();
+        await page.waitForTimeout(500);
+        await expect(page.locator(title)).toBeInViewport({ ratio: 0.99 });
+      };
+      // The search and every way are on the first screen, and the ways on one line.
+      const look = page.locator('[data-look] input'), ways = page.locator('.mways a');
+      await expect(look).toBeInViewport({ ratio: 0.99 });
+      await expect(ways).toHaveText(['By job', 'Compare', 'Full list']);
+      for (const way of await ways.all()) await expect(way).toBeInViewport({ ratio: 0.99 });
+      expect(new Set(await ways.evaluateAll((all) => all.map((way) => Math.round(way.getBoundingClientRect().top)))).size).toBe(1);
+
+      // Each way leads to its section, and that section's button leads back.
+      for (const [way, title, sheet] of [['By job', '#jobs', '#shelf'], ['Compare', '#compare', '#board'], ['Full list', '#list', '#catalogue']]) {
+        await ways.filter({ hasText: way }).click();
+        await lands(title);
+        await settled(page, page.locator(`${sheet} .mhead [data-way]`));
+        await expect(page.locator('#models-title')).toBeFocused();
+        expect(await page.evaluate(() => window.scrollY)).toBe(0);
+      }
+      expect(new URL(page.url()).hash).toBe('');
+
+      // A name is looked for among every model, whatever the list was asked for before.
+      await openFilters(page);
+      await choose(page, 'job', 'audio');
+      await settled(page, page.locator('#catalogue .mhead [data-way]'));
+      await look.fill('codegemma');
+      await look.press('Enter');
+      await lands('#list');
+      await expect(page.locator('[data-find]')).toHaveValue('codegemma');
+      await expect(page.locator('.mrow:not([hidden]) h3')).toHaveText(['codegemma']);
+      await expect(page.locator('[data-undo]')).toHaveCount(0);
+
+      // The jobs' cards are all within the screen's width, and none is cut off at its side.
+      await settled(page, page.locator('#catalogue .mhead [data-way]'));
+      await ways.filter({ hasText: 'By job' }).click();
+      await lands('#jobs');
+      const cards = await page.locator('#shelf .card.front').evaluateAll((all) => all.map((one) => { const box = one.getBoundingClientRect(); return { left: box.left, right: box.right, spare: one.clientWidth - one.scrollWidth }; }));
+      for (const one of cards) { expect(one.left).toBeGreaterThanOrEqual(0); expect(one.right).toBeLessThanOrEqual(view.width); expect(one.spare).toBeGreaterThanOrEqual(0); }
       expect(errors).toEqual([]);
     });
 
