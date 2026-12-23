@@ -35,8 +35,43 @@
 .mscroll{border:3px solid var(--ink); background:var(--leaf)}
 .mscroll:focus-visible{outline:4px solid var(--accent-text); outline-offset:4px}
 .leaf[id^="job-"]{scroll-margin-top:var(--space-24px)}
+/* A row's insides never move the rest of the page's, so a press lays out less. */
+#catalogue .mrow{contain:layout style}
+/* The catalogue's families, and its models side by side (step 34), from the same tokens. */
+.mpick summary{display:inline-flex; list-style:none; width:max-content; max-width:100%}
+.mpick summary::-webkit-details-marker{display:none}
+.mkins{display:flex; flex-wrap:wrap; gap:var(--space-10px); padding:var(--space-18px) var(--space-8px) var(--space-10px) var(--space-0px)}
+.mkins span{margin-left:var(--space-8px); opacity:.7}
+.mkin{appearance:none; padding:0; border:0; background:none; color:var(--accent-text); font:inherit; text-align:left; text-decoration:underline; text-underline-offset:3px; cursor:pointer}
+.mkin:focus-visible{outline:4px solid var(--accent-text); outline-offset:4px}
+.mwho .mini{align-self:flex-start; margin-top:var(--space-8px)}
+.mside{display:flex; flex-direction:column; gap:var(--space-14px); min-width:0}
+.mside[hidden],.mtray[hidden]{display:none}
+.mside h3{scroll-margin-top:var(--space-24px); outline:none}
+.mbeside{container-type:inline-size; overflow-x:auto; border:3px solid var(--ink); background:var(--leaf)}
+.mbeside:focus-visible{outline:4px solid var(--accent-text); outline-offset:4px}
+.mbeside table{width:100%; min-width:0; border-collapse:collapse; font-size:var(--font-size-15_5px)}
+.mbeside th,.mbeside td{min-width:170px; padding:var(--space-12px) var(--space-14px); border:0; border-top:1px solid var(--rule); background:none; color:var(--ink); text-align:left; vertical-align:top; overflow-wrap:anywhere}
+.mbeside thead th,.mbeside thead td{border-top:0; border-bottom:3px solid var(--ink)}
+.mbeside thead th{font-family:var(--mono); font-size:var(--font-size-14px); letter-spacing:0; text-transform:none}
+.mbeside thead b{display:block; font-size:var(--font-size-16px)}
+.mbeside thead .mini{margin-top:var(--space-10px)}
+.mbeside tr>:first-child{position:sticky; left:0; z-index:1; width:132px; min-width:132px; background:var(--well); border-right:3px solid var(--ink)}
+.mbeside tbody th{font-family:var(--mono); font-size:var(--font-size-12px); font-weight:600; letter-spacing:0; text-transform:none; color:var(--ink-2)}
+.mbeside td .small,.mbeside th .small{display:block; font-weight:400}
+.mbeside .mbest{background:var(--accent-wash); font-weight:600}
+.mbeside .mbest .small{color:var(--accent-text)}
+.mbeside .mtag{width:100%}
+.msizes{display:flex; flex-wrap:wrap; gap:var(--space-8px)}
+.msizes .mini,.mbeside thead .mini{min-height:44px; padding:var(--space-8px) var(--space-10px); letter-spacing:0; text-transform:none; box-shadow:3px 3px 0 var(--cast-hard)}
+/* Fixed, not sticky: the design's body clips sideways, which leaves nothing for sticky to stick to. */
+.mfoot{position:fixed; left:50%; bottom:var(--size-96px); z-index:59; translate:-50% 0; width:min(100% - var(--space-48px),720px); display:flex; flex-direction:column; gap:var(--space-10px); pointer-events:none}
+.mfoot>*{pointer-events:auto}
+.mside{scroll-margin-top:var(--space-24px)}
+.mfoot .msaid{position:static; align-self:center}
+.mtray{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--space-10px) var(--space-18px); padding:var(--space-12px) var(--space-14px); border:3px solid var(--ink); background:var(--leaf); box-shadow:6px 6px 0 var(--cast-hard); font-family:var(--mono); font-size:var(--font-size-13px); overflow-wrap:anywhere}
 /* The catalogue draws its controls from the start (step 26); without scripts they do nothing. */
-@media (scripting:none){.mpick{display:none}}
+@media (scripting:none){.mpick,[data-pick]{display:none} .mkin{color:inherit; text-decoration:none; cursor:auto}}
 @media (min-width:900px){
   .mpick .cats{flex-wrap:wrap}
   .mrow{grid-template-columns:44px minmax(0,1fr) minmax(0,310px); align-items:start}
@@ -44,6 +79,13 @@
 }
 @media not all and (min-width:900px){
   .leaf h1::after{width:96px; margin-top:var(--space-14px)}
+  /* Two models fit a phone: each line's name stands over its values, and stays as they are swiped. */
+  .mbeside tr{display:grid; grid-template-columns:repeat(var(--beside,1),minmax(50cqw,1fr))}
+  .mbeside tr>:first-child{grid-column:1 / -1; width:100cqw; min-width:0; padding-block:var(--space-6px); border-right:0}
+  .mbeside thead td:first-child{display:none}
+  .mbeside th,.mbeside td{min-width:0; padding:var(--space-10px)}
+  .mbeside tbody td{border-top:0}
+  .mtray .row{flex-wrap:nowrap}
   .mscroll table,.mscroll tbody,.mscroll tr,.mscroll td{display:block; min-width:0}
   .mscroll thead{display:none}
   .mscroll tr{padding:var(--space-14px); border-top:1px solid var(--rule)}

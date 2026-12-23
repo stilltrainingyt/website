@@ -57,6 +57,12 @@ Ideas outside the agreed scope. Nothing here is built unless you pick it.
 - Every page but the guide to local models names itself with an `h2`, as the design does. An `h1` drawn the same way would tell search engines and screen readers which heading is the page's; it changes the reference's markup.
 - The sizes, windows and scores in `src/data/models.yaml` are as of 2026-12-22 and do not follow Ollama's library. A script that checks them against the tag pages would show what has changed.
 
+- Memory worked out from a chosen context length (8K, 32K, 128K) instead of the flat 20% on top of the download. It needs each model's layer and attention figures, which are in its file's header and not on its tags page, and models with mixed or sliding attention need care.
+- Speed in tokens a second on a few common machines, a "verified" mark for tool calling or strict formats, and a note of each model's known quirks. All three need tests run on real machines; the catalogue shows only what Ollama and BenchLM publish.
+- Three plain choices of compression per model (compact, balanced, best quality), each with its exact tag. The tags pages list them all; today only the default build of each size is shown.
+- The guide's finder, the home page's finder and the laptop check count the smaller download where one tag is two builds (Mac and other computers). 24 of the 222 ranked sizes differ by a tenth or more, and on 8 GB six are called a fit whose larger build is not: gemma4:e2b, gemma4:e4b, qwen3.5:9b, mimo-v2.6:9b, molmoweb2:9b and medgemma2:e4b. The catalogue counts the larger since step 34. Changing the others changes the laptop pages' counts, their share cards and the guide's text.
+- The guide's and home page's "Copied" message (`.msaid`) is `position:sticky`, which the design's `body{overflow-x:hidden}` stops from sticking, so it can show below the screen. The catalogue's is fixed to the screen since step 34 (`.mfoot`); the other two could be given the same.
+
 ## Found in the design files
 
 - The "established · STILL TRAINING" stamp on the about page re-inks in a loop, up to 8 times a second, while the page sits still in a band near the bottom (desktop 900 px: scroll 1413 to 1513; desktop 1440 px: 1570 to 1670; phone 390 px: 2150 to 2350). Its ink animation starts it enlarged, which moves it across the 90%-visible edge its observer watches, which inks it again. A fix (for example, ink it once per visit) changes the reference code, so it waits for your decision.
