@@ -502,7 +502,7 @@ You approved the three new screens as drawn on 2026-11-11: the episode page's no
 | Assumption | Why | To overrule |
 | --- | --- | --- |
 | `/` is the home page you approved as a mock-up: cover, projects, models, writing and videos, ideas, about and contact. The design's home page is still built by the design samples and compared with the design as before | "Rebuild the homepage and include new elements under the same design". Its words are `src/data/front.yaml`; a site without that file draws the design's | Remove the file |
-| The home page shows two YouTube Shorts, though `CLAUDE.md` says the site has none | "Include short videos" (your request). `CLAUDE.md` is unchanged | Remove them from `front.yaml` |
+| The home page shows two YouTube Shorts, the only place on the site that may | "Include short videos" (your request). `CLAUDE.md` now says so | Remove them from `front.yaml` |
 | Its name in search results is "StillTraining · Open-source AI projects, local models and guides" | You asked for titles that are professional and good for search | Edit `name:` in `front.yaml` |
 | Both email addresses are in the page as text, with a button that copies each | "Use both my personal email and stilltraining.ai@gmail.com" | Remove one from `front.yaml` |
 | Paper Reproducer is a project file with a `link:` to its code, and no page of its own | A project page needs a version, downloads and steps you have not given | Add `page:` to its file |
