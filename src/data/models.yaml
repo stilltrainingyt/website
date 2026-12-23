@@ -4,8 +4,8 @@
 #
 # Each model in library: has the family it belongs to, the jobs the library lists it under (in:),
 # what it can do and its downloads, from the workbook of catalogues (snapshot:), and every size
-# it is published in, read from its own tags page on the checked date. A size with most: is a
-# different download on a Mac and on other computers, and most: is the larger. A ranked model's sizes above stand before these.
+# it is published in, read from its own tags page on the checked date. size: is what a PC
+# downloads, everywhere in this file; mac: is what a Mac does, where the same tag gives it another. A ranked model's sizes above stand before these.
 #
 # A model's place is its order in its group. Each tag is one that `ollama run` accepts, with the
 # download size and context window its own page gave on the checked date, and its BenchLM score
@@ -46,7 +46,7 @@ models:
   copied: "Copied: {command}"
   uncopied: "Copy this: {command}"
   chapter: Read this chapter
-  source: "Sizes and context windows from Ollama's own tag pages, checked {date}."
+  source: "Sizes and context windows from Ollama's own tag pages, checked {date}. Sizes are for a PC."
   jobs: Jump to a job
   open: Find a model for your machine
   # The models catalogue (step 26), /models/: every family once, ranked or not. It takes the rest
@@ -64,7 +64,7 @@ models:
     rank: "No. {place} {job}"
     unranked: Not ranked
     guide: Read how they were ranked
-    source: "Families, jobs, abilities and download counts as Ollama's library listed them on {date}. Abilities are Ollama's own labels, not tests of ours."
+    source: "Sizes and context windows from Ollama's own tag pages, checked {checked}. Families, jobs, abilities and download counts as Ollama's library listed them on {date}. Abilities are Ollama's own labels, not tests of ours."
     # Jobs the library lists models under that have no ranking.
     jobs:
       - { id: maths, label: Maths and science }
@@ -83,7 +83,8 @@ models:
       decision: Score decisions
     pulls: Most downloaded
     clear: Clear my choices
-    range: Where a size is a range, the download differs between Macs and other computers, and the larger one is counted.
+    machine: { label: Your computer, pc: PC, mac: Mac }
+    range: Some models are a different download on a Mac. Choose your computer above to count the right one.
     compare:
       pick: Compare
       name: "Compare {name}"
@@ -129,7 +130,7 @@ models:
     result:
       name: "{count} Local AI Models That Run on {memory} GB"
       title: "Your {memory} GB machine runs {count} models"
-      lede: "Of the {total} ranked model families in the catalogue, this many fit in {memory} GB with room for a conversation."
+      lede: "Of the {total} ranked model families in the catalogue, this many fit in {memory} GB on a PC, with room for a conversation."
       tight: "Tight fits, for short chats only: {tight}."
       best: The best one for each job
       share: Share this result
@@ -165,7 +166,7 @@ models:
         - names: ["gemma4"]
           about: "Google's frontier-per-size family — text, images and audio in one model"
           tags:
-            - { tag: "gemma4:31b", size: 19 GB, window: "256K", score: 44.9 }
+            - { tag: "gemma4:31b", size: 20 GB, window: "256K", score: 44.9 }
         - names: ["qwen3.5"]
           about: "Widest size ladder in the library; same family from 0.8b to 122b"
           tags:
@@ -202,7 +203,7 @@ models:
           tags:
             - { tag: "gemma4:e2b", size: 4.6 GB, window: "128K", score: 33.9 }
             - { tag: "gemma4:e4b", size: 6.6 GB, window: "128K", score: 33.8 }
-            - { tag: "gemma4:12b", size: 7.7 GB, window: "256K", score: 27.3 }
+            - { tag: "gemma4:12b", size: 8.0 GB, window: "256K", score: 27.3 }
         - names: ["granite4.2"]
           about: "IBM enterprise family: Apache 2.0, RAG-friendly, very predictable output"
           tags:
@@ -304,7 +305,7 @@ models:
         - names: ["nemotron-3.5-lightning"]
           about: "Built for always-on agents — high throughput, low cost per turn"
           tags:
-            - { tag: "nemotron-3.5-lightning:30b-a3b", size: 19 GB, window: "1M" }
+            - { tag: "nemotron-3.5-lightning:30b-a3b", size: 25 GB, window: "1M" }
         - names: ["qwen3-coder"]
           about: "Agentic coding specialist; pairs with opencode or Claude Code"
           tags:
@@ -435,14 +436,14 @@ models:
         - names: ["nemotron-3.5-super"]
           about: "NVIDIA's large vision-language model; 2×80 GB or a 128 GB Mac"
           tags:
-            - { tag: "nemotron-3.5-super:120b", size: 80 GB, window: "1M", score: 46.6 }
+            - { tag: "nemotron-3.5-super:120b", size: 90 GB, window: "1M", score: 46.6 }
         - names: ["gemma4"]
           about: "Vision, audio and tools in one download; e4b handles screenshots on a laptop"
           tags:
             - { tag: "gemma4:e4b", size: 6.6 GB, window: "128K", score: 33.8 }
-            - { tag: "gemma4:12b", size: 7.7 GB, window: "256K", score: 27.3 }
-            - { tag: "gemma4:26b", size: 16 GB, window: "256K" }
-            - { tag: "gemma4:31b", size: 19 GB, window: "256K", score: 44.9 }
+            - { tag: "gemma4:12b", size: 8.0 GB, window: "256K", score: 27.3 }
+            - { tag: "gemma4:26b", size: 19 GB, window: "256K" }
+            - { tag: "gemma4:31b", size: 20 GB, window: "256K", score: 44.9 }
         - names: ["qwen3.5"]
           about: "Multimodal family with a genuinely usable 4b vision model"
           tags:
@@ -517,23 +518,23 @@ models:
           about: "Audio plus vision plus text in one model; the simplest way to add speech input"
           tags:
             - { tag: "gemma4:e4b", size: 6.6 GB, window: "128K", score: 33.8 }
-            - { tag: "gemma4:12b", size: 7.7 GB, window: "256K", score: 27.3 }
-            - { tag: "gemma4:26b", size: 16 GB, window: "256K" }
-            - { tag: "gemma4:31b", size: 19 GB, window: "256K", score: 44.9 }
+            - { tag: "gemma4:12b", size: 8.0 GB, window: "256K", score: 27.3 }
+            - { tag: "gemma4:26b", size: 19 GB, window: "256K" }
+            - { tag: "gemma4:31b", size: 20 GB, window: "256K", score: 44.9 }
         - names: ["nemotron3"]
           about: "NVIDIA's omni model: video, audio, image and text understanding together"
           tags:
-            - { tag: "nemotron3:33b", size: 21 GB, window: "128K" }
+            - { tag: "nemotron3:33b", size: 28 GB, window: "128K" }
         - names: ["medgemma2"]
           about: "Google's clinical model with audio and image input for health workflows"
           tags:
             - { tag: "medgemma2:e4b", size: 6.6 GB, window: "128K" }
-            - { tag: "medgemma2:26b", size: 18 GB, window: "256K" }
+            - { tag: "medgemma2:26b", size: 19 GB, window: "256K" }
         - names: ["nemotron-3.5-bolt"]
           about: "Small audio-capable model for laptops and always-on devices"
           tags:
-            - { tag: "nemotron-3.5-bolt:e2b", size: 4.0 GB, window: "128K" }
-            - { tag: "nemotron-3.5-bolt:e4b", size: 7.2 GB, window: "128K" }
+            - { tag: "nemotron-3.5-bolt:e2b", size: 4.1 GB, window: "128K" }
+            - { tag: "nemotron-3.5-bolt:e4b", size: 7.9 GB, window: "128K" }
         - names: ["lfm3-omni"]
           about: "End-to-end model: text, images, video and audio in, text and speech out"
           tags:
@@ -626,7 +627,7 @@ models:
         - names: ["qwen3.5"]
           about: "Newest small Qwen; the 4b is close to 2024's 30B quality"
           tags:
-            - { tag: "qwen3.5:0.8b", size: 1.2 GB, window: "256K" }
+            - { tag: "qwen3.5:0.8b", size: 1.3 GB, window: "256K" }
             - { tag: "qwen3.5:2b", size: 2.7 GB, window: "256K" }
             - { tag: "qwen3.5:4b", size: 3.3 GB, window: "256K" }
         - names: ["qwen3"]
@@ -716,7 +717,7 @@ models:
           about: "Cloudflare's typed-question decision models for state plus schema"
           tags:
             - { tag: "clef-flash:9b", size: 11 GB, window: "256K" }
-            - { tag: "clef:27b", size: 18 GB, window: "256K" }
+            - { tag: "clef:27b", size: 20 GB, window: "256K" }
         - names: ["pplx-decider", "pplx-decider-flash"]
           about: "Perplexity's decision models, built on Qwen3.8-27B"
           tags:
@@ -726,15 +727,15 @@ models:
           about: "Turn text, structured data and images into scored choices and ratings"
           tags:
             - { tag: "d3.1-nano:2b", size: 2.6 GB, window: "256K" }
-            - { tag: "d3:2b", size: 3.1 GB, window: "256K" }
-            - { tag: "d3:4b", size: 5.6 GB, window: "256K" }
+            - { tag: "d3:2b", size: 3.2 GB, window: "256K" }
+            - { tag: "d3:4b", size: 5.8 GB, window: "256K" }
             - { tag: "d3:9b", size: 10 GB, window: "256K" }
-            - { tag: "d3:27b", size: 29 GB, window: "256K" }
+            - { tag: "d3:27b", size: 30 GB, window: "256K" }
         - names: ["nimble-v3", "nimble"]
           about: "Bespoke Labs: fast typed classification and routing"
           tags:
-            - { tag: "nimble-v3:9b", size: 9.3 GB, window: "32K" }
-            - { tag: "nimble:9b", size: 9.3 GB, window: "256K" }
+            - { tag: "nimble-v3:9b", size: 9.5 GB, window: "32K" }
+            - { tag: "nimble:9b", size: 9.5 GB, window: "256K" }
         - names: ["autotrust-jev"]
           about: "AutoTrust's decision models with probabilities and ratings"
           tags:
@@ -743,7 +744,7 @@ models:
         - names: ["nemotron-3.5-decision"]
           about: "NVIDIA's decision model: choices, yes/no probabilities and scores"
           tags:
-            - { tag: "nemotron-3.5-decision:8b", size: 7.2 GB, window: "128K" }
+            - { tag: "nemotron-3.5-decision:8b", size: 8.9 GB, window: "128K" }
         - names: ["d1", "d1-omni"]
           about: "Liquid AI's small decision models, the omni one takes audio too"
           tags:
@@ -765,7 +766,7 @@ models:
             - { tag: "tev1:0.8b", size: 834 MB, window: "256K" }
             - { tag: "laya", size: 844 MB, window: "8K" }
             - { tag: "strands-decider:2b", size: 2.0 GB, window: "4K" }
-            - { tag: "tev1:4b", size: 4.4 GB, window: "256K" }
+            - { tag: "tev1:4b", size: 4.6 GB, window: "256K" }
     - id: translation
       label: Translation
       models:
@@ -778,9 +779,9 @@ models:
         - names: ["gemma4"]
           about: "Widest everyday multilingual coverage, with audio for spoken-language work"
           tags:
-            - { tag: "gemma4:12b", size: 7.7 GB, window: "256K", score: 27.3 }
-            - { tag: "gemma4:26b", size: 16 GB, window: "256K" }
-            - { tag: "gemma4:31b", size: 19 GB, window: "256K", score: 44.9 }
+            - { tag: "gemma4:12b", size: 8.0 GB, window: "256K", score: 27.3 }
+            - { tag: "gemma4:26b", size: 19 GB, window: "256K" }
+            - { tag: "gemma4:31b", size: 20 GB, window: "256K", score: 44.9 }
         - names: ["qwen3.5", "qwen3"]
           about: "Strong across 100+ languages, including Indic scripts"
           tags:
@@ -838,7 +839,7 @@ models:
           about: "Google's clinical model: radiology images, medical text and audio, health workflows"
           tags:
             - { tag: "medgemma2:e4b", size: 6.6 GB, window: "128K" }
-            - { tag: "medgemma2:26b", size: 18 GB, window: "256K" }
+            - { tag: "medgemma2:26b", size: 19 GB, window: "256K" }
         - names: ["medgemma", "medgemma1.5"]
           about: "The previous clinical generation; still the most-used open medical VLM"
           tags:
@@ -889,8 +890,8 @@ models:
     - { name: "gemma3", family: "Gemma", in: [chat, vision, small], can: "vision", pulls: "42.8M", tags: [{ tag: "gemma3:4b", size: 3.4 GB, window: "128K" }, { tag: "gemma3:12b", size: 8.2 GB, window: "128K" }, { tag: "gemma3:27b", size: 17 GB, window: "128K" }, { tag: "gemma3:270m", size: 292 MB, window: "32K" }, { tag: "gemma3:1b", size: 806 MB, window: "32K" }] }
     - { name: "gemma2", family: "Gemma", in: [chat, small], can: "", pulls: "38.4M", tags: [{ tag: "gemma2:2b", size: 1.6 GB, window: "8K" }, { tag: "gemma2:9b", size: 5.4 GB, window: "8K" }, { tag: "gemma2:27b", size: 16 GB, window: "8K" }] }
     - { name: "mistral", family: "Mistral", in: [chat, agents], can: "tools", pulls: "34.5M", tags: [{ tag: "mistral:7b", size: 4.4 GB, window: "32K" }] }
-    - { name: "gemma4", family: "Gemma", in: [chat, coding, reasoning, vision, agents, audio], can: "vision, tools, thinking, audio", pulls: "31.8M", tags: [{ tag: "gemma4:31b", size: 19 GB, most: 20 GB, window: "256K" }, { tag: "gemma4:e2b", size: 4.6 GB, most: 7.5 GB, window: "128K" }, { tag: "gemma4:e4b", size: 6.6 GB, most: 9.5 GB, window: "128K" }, { tag: "gemma4:12b", size: 7.7 GB, most: 8.0 GB, window: "256K" }, { tag: "gemma4:26b", size: 16 GB, most: 19 GB, window: "256K" }] }
-    - { name: "qwen3.5", family: "Qwen", in: [chat, reasoning, vision, agents, small], can: "vision, tools, thinking", pulls: "30.6M", tags: [{ tag: "qwen3.5:27b", size: 17 GB, most: 20 GB, window: "256K" }, { tag: "qwen3.5:35b-a3b", size: 22 GB, window: "256K" }, { tag: "qwen3.5:122b-a10b", size: 81 GB, window: "256K" }, { tag: "qwen3.5:2b", size: 2.7 GB, most: 3.1 GB, window: "256K" }, { tag: "qwen3.5:4b", size: 3.3 GB, most: 4.0 GB, window: "256K" }, { tag: "qwen3.5:9b", size: 6.6 GB, most: 7.6 GB, window: "256K" }, { tag: "qwen3.5:0.8b", size: 1.2 GB, most: 1.3 GB, window: "256K" }] }
+    - { name: "gemma4", family: "Gemma", in: [chat, coding, reasoning, vision, agents, audio], can: "vision, tools, thinking, audio", pulls: "31.8M", tags: [{ tag: "gemma4:31b", size: 20 GB, mac: 19 GB, window: "256K" }, { tag: "gemma4:e2b", size: 4.6 GB, mac: 7.5 GB, window: "128K" }, { tag: "gemma4:e4b", size: 6.6 GB, mac: 9.5 GB, window: "128K" }, { tag: "gemma4:12b", size: 8.0 GB, mac: 7.7 GB, window: "256K" }, { tag: "gemma4:26b", size: 19 GB, mac: 16 GB, window: "256K" }] }
+    - { name: "qwen3.5", family: "Qwen", in: [chat, reasoning, vision, agents, small], can: "vision, tools, thinking", pulls: "30.6M", tags: [{ tag: "qwen3.5:27b", size: 17 GB, mac: 20 GB, window: "256K" }, { tag: "qwen3.5:35b-a3b", size: 22 GB, window: "256K" }, { tag: "qwen3.5:122b-a10b", size: 81 GB, window: "256K" }, { tag: "qwen3.5:2b", size: 2.7 GB, mac: 3.1 GB, window: "256K" }, { tag: "qwen3.5:4b", size: 3.3 GB, mac: 4.0 GB, window: "256K" }, { tag: "qwen3.5:9b", size: 6.6 GB, mac: 7.6 GB, window: "256K" }, { tag: "qwen3.5:0.8b", size: 1.3 GB, mac: 1.2 GB, window: "256K" }] }
     - { name: "llama3", family: "Llama", in: [chat], can: "", pulls: "26.2M", tags: [{ tag: "llama3:8b", size: 4.7 GB, window: "8K" }, { tag: "llama3:70b", size: 40 GB, window: "8K" }] }
     - { name: "qwen2.5-coder", family: "Qwen", in: [chat, coding, reasoning, agents, small], can: "tools", pulls: "25.5M", tags: [{ tag: "qwen2.5-coder:3b", size: 1.9 GB, window: "32K" }, { tag: "qwen2.5-coder:7b", size: 4.7 GB, window: "32K" }, { tag: "qwen2.5-coder:14b", size: 9.0 GB, window: "32K" }, { tag: "qwen2.5-coder:32b", size: 20 GB, window: "32K" }, { tag: "qwen2.5-coder:0.5b", size: 398 MB, window: "32K" }, { tag: "qwen2.5-coder:1.5b", size: 986 MB, window: "32K" }] }
     - { name: "phi3", family: "Phi", in: [chat, small], can: "", pulls: "18.5M", tags: [{ tag: "phi3:3.8b", size: 2.2 GB, window: "128K" }, { tag: "phi3:14b", size: 7.9 GB, window: "128K" }] }
@@ -900,11 +901,11 @@ models:
     - { name: "qwen3-coder", family: "Qwen", in: [chat, coding, agents], can: "tools", pulls: "12.2M", tags: [{ tag: "qwen3-coder:30b", size: 19 GB, window: "256K" }, { tag: "qwen3-coder:480b", size: 290 GB, window: "256K" }] }
     - { name: "bge-m3", family: "BGE", in: [embeddings], can: "embedding", pulls: "9.8M", tags: [{ tag: "bge-m3", size: 1.2 GB, window: "8K" }] }
     - { name: "glm-ocr", family: "GLM", in: [vision, agents], can: "vision, tools", pulls: "9.7M", tags: [{ tag: "glm-ocr", size: 2.7 GB, window: "128K" }] }
-    - { name: "qwen3.8", family: "Qwen", in: [chat, coding, reasoning, vision, agents], can: "vision, tools, thinking", pulls: "9.3M", tags: [{ tag: "qwen3.8:27b", size: 18 GB, most: 19 GB, window: "256K" }] }
+    - { name: "qwen3.8", family: "Qwen", in: [chat, coding, reasoning, vision, agents], can: "vision, tools, thinking", pulls: "9.3M", tags: [{ tag: "qwen3.8:27b", size: 18 GB, mac: 19 GB, window: "256K" }] }
     - { name: "codellama", family: "CodeLlama", in: [chat, coding], can: "", pulls: "8.9M", tags: [{ tag: "codellama:7b", size: 3.8 GB, window: "16K" }, { tag: "codellama:13b", size: 7.4 GB, window: "16K" }, { tag: "codellama:34b", size: 19 GB, window: "16K" }, { tag: "codellama:70b", size: 39 GB, window: "2K" }] }
     - { name: "gemma", family: "Gemma", in: [chat, small], can: "", pulls: "8.6M", tags: [{ tag: "gemma:2b", size: 1.7 GB, window: "8K" }, { tag: "gemma:7b", size: 5.0 GB, window: "8K" }] }
     - { name: "qwen", family: "Qwen", in: [chat, small], can: "", pulls: "8.6M", tags: [{ tag: "qwen:0.5b", size: 395 MB, window: "32K" }, { tag: "qwen:1.8b", size: 1.1 GB, window: "32K" }, { tag: "qwen:4b", size: 2.3 GB, window: "32K" }, { tag: "qwen:7b", size: 4.5 GB, window: "32K" }, { tag: "qwen:14b", size: 8.2 GB, window: "32K" }, { tag: "qwen:32b", size: 18 GB, window: "32K" }, { tag: "qwen:72b", size: 41 GB, window: "32K" }, { tag: "qwen:110b", size: 63 GB, window: "32K" }] }
-    - { name: "qwen3.6", family: "Qwen", in: [chat, coding, reasoning, vision, agents], can: "vision, tools, thinking", pulls: "8.3M", tags: [{ tag: "qwen3.6:27b", size: 18 GB, most: 19 GB, window: "256K" }, { tag: "qwen3.6:35b-a3b", size: 23 GB, window: "256K" }, { tag: "qwen3.6:27b-coding", size: 18 GB, most: 19 GB, window: "256K" }, { tag: "qwen3.6:35b-coding", size: 23 GB, most: 24 GB, window: "256K" }] }
+    - { name: "qwen3.6", family: "Qwen", in: [chat, coding, reasoning, vision, agents], can: "vision, tools, thinking", pulls: "8.3M", tags: [{ tag: "qwen3.6:27b", size: 18 GB, mac: 19 GB, window: "256K" }, { tag: "qwen3.6:35b-a3b", size: 23 GB, window: "256K" }, { tag: "qwen3.6:27b-coding", size: 18 GB, mac: 19 GB, window: "256K" }, { tag: "qwen3.6:35b-coding", size: 23 GB, mac: 24 GB, window: "256K" }] }
     - { name: "qwen3-vl", family: "Qwen", in: [chat, reasoning, vision, agents, small], can: "vision, tools, thinking", pulls: "8.3M", tags: [{ tag: "qwen3-vl:2b", size: 1.9 GB, window: "256K" }, { tag: "qwen3-vl:4b", size: 3.3 GB, window: "256K" }, { tag: "qwen3-vl:8b", size: 6.2 GB, window: "256K" }, { tag: "qwen3-vl:32b", size: 21 GB, window: "256K" }, { tag: "qwen3-vl:235b", size: 143 GB, window: "256K" }, { tag: "qwen3-vl:30b", size: 20 GB, window: "256K" }] }
     - { name: "phi4", family: "Phi", in: [chat], can: "", pulls: "7.9M", tags: [{ tag: "phi4:14b", size: 9.1 GB, window: "16K" }] }
     - { name: "llama2", family: "Llama", in: [chat], can: "", pulls: "7.7M", tags: [{ tag: "llama2:7b", size: 3.8 GB, window: "4K" }, { tag: "llama2:13b", size: 7.4 GB, window: "4K" }, { tag: "llama2:70b", size: 39 GB, window: "4K" }] }
@@ -1013,13 +1014,13 @@ models:
     - { name: "xwinlm", family: "Xwinlm", in: [chat], can: "", pulls: "1.1M", tags: [{ tag: "xwinlm:7b", size: 3.8 GB, window: "4K" }, { tag: "xwinlm:13b", size: 7.4 GB, window: "4K" }] }
     - { name: "yarn-llama2", family: "Yarn", in: [chat], can: "", pulls: "1.1M", tags: [{ tag: "yarn-llama2:7b", size: 3.8 GB, window: "64K" }, { tag: "yarn-llama2:13b", size: 7.4 GB, window: "64K" }] }
     - { name: "granite3-dense", family: "Granite", in: [coding, agents, small], can: "tools", pulls: "1.1M", tags: [{ tag: "granite3-dense:2b", size: 1.6 GB, window: "4K" }, { tag: "granite3-dense:8b", size: 4.9 GB, window: "4K" }] }
-    - { name: "nemotron-3-nano", family: "Nemotron", in: [reasoning, agents, small], can: "tools, thinking", pulls: "1.1M", tags: [{ tag: "nemotron-3-nano:4b", size: 2.8 GB, most: 2.9 GB, window: "256K" }, { tag: "nemotron-3-nano:30b", size: 18 GB, most: 24 GB, window: "1M" }] }
+    - { name: "nemotron-3-nano", family: "Nemotron", in: [reasoning, agents, small], can: "tools, thinking", pulls: "1.1M", tags: [{ tag: "nemotron-3-nano:4b", size: 2.8 GB, mac: 2.9 GB, window: "256K" }, { tag: "nemotron-3-nano:30b", size: 24 GB, mac: 18 GB, window: "1M" }] }
     - { name: "granite3.1-dense", family: "Granite", in: [agents, small], can: "tools", pulls: "1.1M", tags: [{ tag: "granite3.1-dense:2b", size: 1.6 GB, window: "128K" }, { tag: "granite3.1-dense:8b", size: 5.0 GB, window: "128K" }] }
     - { name: "orca2", family: "Orca", in: [chat, reasoning], can: "", pulls: "1M", tags: [{ tag: "orca2:7b", size: 3.8 GB, window: "4K" }, { tag: "orca2:13b", size: 7.4 GB, window: "4K" }] }
     - { name: "stable-beluga", family: "Stable", in: [chat], can: "", pulls: "1M", tags: [{ tag: "stable-beluga:7b", size: 3.8 GB, window: "4K" }, { tag: "stable-beluga:13b", size: 7.4 GB, window: "4K" }, { tag: "stable-beluga:70b", size: 39 GB, window: "4K" }] }
     - { name: "wizardlm", family: "Wizardlm", in: [chat], can: "", pulls: "1M", tags: [{ tag: "wizardlm:7b-q4_0", size: 3.8 GB, window: "2K" }] }
     - { name: "deepcoder", family: "DeepCoder", in: [coding, small], can: "", pulls: "1M", tags: [{ tag: "deepcoder:1.5b", size: 1.1 GB, window: "128K" }, { tag: "deepcoder:14b", size: 9.0 GB, window: "128K" }] }
-    - { name: "nemotron-3.5-lightning", family: "Nemotron", in: [reasoning, agents], can: "tools, thinking", pulls: "1M", tags: [{ tag: "nemotron-3.5-lightning:30b-a3b", size: 19 GB, most: 25 GB, window: "1M" }] }
+    - { name: "nemotron-3.5-lightning", family: "Nemotron", in: [reasoning, agents], can: "tools, thinking", pulls: "1M", tags: [{ tag: "nemotron-3.5-lightning:30b-a3b", size: 25 GB, mac: 19 GB, window: "1M" }] }
     - { name: "granite3-moe", family: "Granite", in: [agents, small], can: "tools", pulls: "1M", tags: [{ tag: "granite3-moe:1b", size: 822 MB, window: "4K" }, { tag: "granite3-moe:3b", size: 2.1 GB, window: "4K" }] }
     - { name: "reader-lm", family: "Reader", in: [small], can: "", pulls: "1M", tags: [{ tag: "reader-lm:0.5b", size: 352 MB, window: "250K" }, { tag: "reader-lm:1.5b", size: 935 MB, window: "250K" }] }
     - { name: "shieldgemma", family: "Shieldgemma", in: [small, safety], can: "", pulls: "1M", tags: [{ tag: "shieldgemma:2b", size: 1.7 GB, window: "8K" }, { tag: "shieldgemma:9b", size: 5.8 GB, window: "8K" }, { tag: "shieldgemma:27b", size: 17 GB, window: "8K" }] }
@@ -1032,7 +1033,7 @@ models:
     - { name: "ornith", family: "Ornith", in: [coding, reasoning, agents], can: "tools, thinking", pulls: "883.1K", tags: [{ tag: "ornith:9b", size: 5.6 GB, window: "256K" }, { tag: "ornith:35b", size: 21 GB, window: "256K" }] }
     - { name: "command-r-plus", family: "Command", in: [agents], can: "tools", pulls: "874.8K", tags: [{ tag: "command-r-plus", size: 59 GB, window: "128K" }] }
     - { name: "exaone-deep", family: "EXAONE", in: [coding, reasoning, small, maths], can: "", pulls: "821.8K", tags: [{ tag: "exaone-deep:2.4b", size: 1.6 GB, window: "32K" }, { tag: "exaone-deep:7.8b", size: 4.8 GB, window: "32K" }, { tag: "exaone-deep:32b", size: 19 GB, window: "32K" }] }
-    - { name: "nemotron3", family: "Nemotron", in: [reasoning, vision, agents, audio], can: "vision, tools, thinking, audio", pulls: "811.8K", tags: [{ tag: "nemotron3:33b", size: 21 GB, most: 28 GB, window: "128K" }] }
+    - { name: "nemotron3", family: "Nemotron", in: [reasoning, vision, agents, audio], can: "vision, tools, thinking, audio", pulls: "811.8K", tags: [{ tag: "nemotron3:33b", size: 28 GB, mac: 21 GB, window: "128K" }] }
     - { name: "granite4.1", family: "Granite", in: [coding, agents, small], can: "tools", pulls: "788.8K", tags: [{ tag: "granite4.1:3b", size: 2.1 GB, window: "128K" }, { tag: "granite4.1:8b", size: 5.3 GB, window: "128K" }, { tag: "granite4.1:30b", size: 17 GB, window: "128K" }] }
     - { name: "medllama2", family: "Medllama", in: [chat, maths], can: "", pulls: "786.1K", tags: [{ tag: "medllama2:7b", size: 3.8 GB, window: "4K" }] }
     - { name: "deepseek-v3.1", family: "DeepSeek", in: [reasoning, agents], can: "tools, thinking", pulls: "784.2K", tags: [{ tag: "deepseek-v3.1:671b", size: 404 GB, window: "160K" }] }
@@ -1049,14 +1050,14 @@ models:
     - { name: "qwen3-next", family: "Qwen", in: [chat, reasoning, agents], can: "tools, thinking", pulls: "643.2K", tags: [{ tag: "qwen3-next:80b", size: 50 GB, window: "256K" }] }
     - { name: "athene-v2", family: "Athene", in: [coding, agents, maths], can: "tools", pulls: "638.5K", tags: [{ tag: "athene-v2:72b", size: 47 GB, window: "32K" }] }
     - { name: "nous-hermes2-mixtral", family: "Nous", in: [chat], can: "", pulls: "635K", tags: [{ tag: "nous-hermes2-mixtral:8x7b", size: 26 GB, window: "32K" }] }
-    - { name: "ornith-1.5", family: "Ornith", in: [reasoning, vision, agents], can: "vision, tools, thinking", pulls: "624.8K", tags: [{ tag: "ornith-1.5:397b", size: 242 GB, window: "256K" }, { tag: "ornith-1.5:9b", size: 6.6 GB, window: "256K" }, { tag: "ornith-1.5:35b", size: 23 GB, window: "256K" }, { tag: "ornith-1.5:122b", size: 73 GB, most: 77 GB, window: "256K" }] }
+    - { name: "ornith-1.5", family: "Ornith", in: [reasoning, vision, agents], can: "vision, tools, thinking", pulls: "624.8K", tags: [{ tag: "ornith-1.5:397b", size: 242 GB, window: "256K" }, { tag: "ornith-1.5:9b", size: 6.6 GB, window: "256K" }, { tag: "ornith-1.5:35b", size: 23 GB, window: "256K" }, { tag: "ornith-1.5:122b", size: 77 GB, mac: 73 GB, window: "256K" }] }
     - { name: "nuextract", family: "Nuextract", in: [chat, small], can: "", pulls: "616.5K", tags: [{ tag: "nuextract:3.8b", size: 2.2 GB, window: "4K" }] }
     - { name: "everythinglm", family: "Everythinglm", in: [chat], can: "", pulls: "615.3K", tags: [{ tag: "everythinglm:13b", size: 7.4 GB, window: "16K" }] }
     - { name: "megadolphin", family: "Megadolphin", in: [chat], can: "", pulls: "613.2K", tags: [{ tag: "megadolphin:120b", size: 68 GB, window: "4K" }] }
     - { name: "mathstral", family: "Mathstral", in: [chat, reasoning, maths], can: "", pulls: "610.6K", tags: [{ tag: "mathstral:7b", size: 4.1 GB, window: "32K" }] }
     - { name: "solar-pro", family: "Solar", in: [chat], can: "", pulls: "605.7K", tags: [{ tag: "solar-pro:22b", size: 13 GB, window: "4K" }] }
     - { name: "magicoder", family: "Magicoder", in: [chat, coding], can: "", pulls: "601.3K", tags: [{ tag: "magicoder:7b", size: 3.8 GB, window: "16K" }] }
-    - { name: "inkling-2-mini", family: "Inkling", in: [reasoning, vision, agents, small], can: "vision, tools, thinking", pulls: "596.8K", tags: [{ tag: "inkling-2-mini:26b-a5b", size: 19 GB, most: 20 GB, window: "1M" }] }
+    - { name: "inkling-2-mini", family: "Inkling", in: [reasoning, vision, agents, small], can: "vision, tools, thinking", pulls: "596.8K", tags: [{ tag: "inkling-2-mini:26b-a5b", size: 19 GB, mac: 20 GB, window: "1M" }] }
     - { name: "stablelm-zephyr", family: "StableLM", in: [chat, small], can: "", pulls: "589.1K", tags: [{ tag: "stablelm-zephyr:3b", size: 1.6 GB, window: "4K" }] }
     - { name: "notus", family: "Notus", in: [chat], can: "", pulls: "588.5K", tags: [{ tag: "notus:7b", size: 4.1 GB, window: "32K" }] }
     - { name: "falcon2", family: "Falcon", in: [chat], can: "", pulls: "584.3K", tags: [{ tag: "falcon2:11b", size: 6.4 GB, window: "2K" }] }
@@ -1087,7 +1088,7 @@ models:
     - { name: "command-r7b", family: "Command", in: [agents], can: "tools", pulls: "381.2K", tags: [{ tag: "command-r7b", size: 5.1 GB, window: "8K" }] }
     - { name: "alfred", family: "Alfred", in: [chat], can: "", pulls: "380.6K", tags: [{ tag: "alfred:40b", size: 24 GB, window: "2K" }] }
     - { name: "granite3-guardian", family: "Granite", in: [small, safety], can: "", pulls: "372.9K", tags: [{ tag: "granite3-guardian:2b", size: 2.7 GB, window: "8K" }, { tag: "granite3-guardian:8b", size: 5.8 GB, window: "8K" }] }
-    - { name: "embeddinggemma-2", family: "EmbeddingGemma", in: [vision, embeddings, audio], can: "vision, embedding, audio", pulls: "368.6K", tags: [{ tag: "embeddinggemma-2:440m", size: 671 MB, most: 714 MB, window: "256K" }, { tag: "embeddinggemma-2:740m", size: 1.3 GB, window: "256K" }, { tag: "embeddinggemma-2:270m", size: 304 MB, most: 378 MB, window: "256K" }, { tag: "embeddinggemma-2:570m", size: 918 MB, most: 990 MB, window: "256K" }] }
+    - { name: "embeddinggemma-2", family: "EmbeddingGemma", in: [vision, embeddings, audio], can: "vision, embedding, audio", pulls: "368.6K", tags: [{ tag: "embeddinggemma-2:440m", size: 671 MB, mac: 714 MB, window: "256K" }, { tag: "embeddinggemma-2:740m", size: 1.3 GB, window: "256K" }, { tag: "embeddinggemma-2:270m", size: 304 MB, mac: 378 MB, window: "256K" }, { tag: "embeddinggemma-2:570m", size: 918 MB, mac: 990 MB, window: "256K" }] }
     - { name: "phi4-mini-reasoning", family: "Phi", in: [chat, reasoning, small], can: "", pulls: "351.2K", tags: [{ tag: "phi4-mini-reasoning:3.8b", size: 3.2 GB, window: "128K" }] }
     - { name: "qwen3.8-flash-next", family: "Qwen", in: [chat, reasoning, vision, agents], can: "vision, tools, thinking", pulls: "349.4K", tags: [{ tag: "qwen3.8-flash-next:125b-a6b-q4_K_M", size: 120 GB, window: "256K" }] }
     - { name: "olmo-3.1", family: "OLMo", in: [reasoning, agents, maths], can: "tools, thinking", pulls: "344.5K", tags: [{ tag: "olmo-3.1:32b", size: 19 GB, window: "64K" }] }
@@ -1096,49 +1097,49 @@ models:
     - { name: "bonsai-2", family: "Bonsai", in: [reasoning, vision, agents, small], can: "vision, tools, thinking", pulls: "318K", tags: [{ tag: "bonsai-2:2b", size: 911 MB, window: "256K" }, { tag: "bonsai-2:4b", size: 1.6 GB, window: "256K" }, { tag: "bonsai-2:9b", size: 3.2 GB, window: "256K" }, { tag: "bonsai-2:27b", size: 8.3 GB, window: "256K" }] }
     - { name: "smallthinker", family: "Smallthinker", in: [chat, reasoning, small], can: "", pulls: "294.4K", tags: [{ tag: "smallthinker:3b", size: 3.6 GB, window: "32K" }] }
     - { name: "command-a", family: "Command", in: [agents], can: "tools", pulls: "269.8K", tags: [{ tag: "command-a:111b", size: 67 GB, window: "16K" }] }
-    - { name: "mimo-v2.6", family: "Mimo", in: [chat, coding, reasoning, vision, agents], can: "vision, tools, thinking", pulls: "269.5K", tags: [{ tag: "mimo-v2.6:9b", size: 6.6 GB, most: 8.7 GB, window: "256K" }] }
+    - { name: "mimo-v2.6", family: "Mimo", in: [chat, coding, reasoning, vision, agents], can: "vision, tools, thinking", pulls: "269.5K", tags: [{ tag: "mimo-v2.6:9b", size: 6.6 GB, mac: 8.7 GB, window: "256K" }] }
     - { name: "medgemma1.5", family: "MedGemma", in: [chat, vision, small], can: "vision", pulls: "269K", tags: [{ tag: "medgemma1.5", size: 3.3 GB, window: "128K" }] }
     - { name: "cogito-2.1", family: "Cogito", in: [chat], can: "", pulls: "267.7K", tags: [{ tag: "cogito-2.1:671b", size: 1300 GB, window: "160K" }] }
     - { name: "functiongemma", family: "Functiongemma", in: [chat, agents, small], can: "tools", pulls: "257.3K", tags: [{ tag: "functiongemma:270m", size: 301 MB, window: "32K" }] }
-    - { name: "tev1", family: "Tev", in: [reasoning, agents, small, safety], can: "tools, decision, thinking", pulls: "256.5K", tags: [{ tag: "tev1:0.8b", size: 834 MB, most: 1.5 GB, window: "256K" }, { tag: "tev1:4b", size: 4.4 GB, most: 4.6 GB, window: "256K" }] }
-    - { name: "d3", family: "D3", in: [vision, small, safety], can: "vision, decision", pulls: "251.7K", tags: [{ tag: "d3:2b", size: 3.1 GB, most: 3.2 GB, window: "256K" }, { tag: "d3:4b", size: 5.6 GB, most: 5.8 GB, window: "256K" }, { tag: "d3:9b", size: 10 GB, window: "256K" }, { tag: "d3:27b", size: 29 GB, most: 30 GB, window: "256K" }] }
+    - { name: "tev1", family: "Tev", in: [reasoning, agents, small, safety], can: "tools, decision, thinking", pulls: "256.5K", tags: [{ tag: "tev1:0.8b", size: 834 MB, mac: 1.5 GB, window: "256K" }, { tag: "tev1:4b", size: 4.6 GB, mac: 4.4 GB, window: "256K" }] }
+    - { name: "d3", family: "D3", in: [vision, small, safety], can: "vision, decision", pulls: "251.7K", tags: [{ tag: "d3:2b", size: 3.2 GB, mac: 3.1 GB, window: "256K" }, { tag: "d3:4b", size: 5.8 GB, mac: 5.6 GB, window: "256K" }, { tag: "d3:9b", size: 10 GB, window: "256K" }, { tag: "d3:27b", size: 30 GB, mac: 29 GB, window: "256K" }] }
     - { name: "marco-o1", family: "Marco", in: [reasoning], can: "", pulls: "244.7K", tags: [{ tag: "marco-o1:7b", size: 4.7 GB, window: "32K" }] }
-    - { name: "ripple-preview", family: "Ripple", in: [coding, reasoning, agents], can: "tools, thinking", pulls: "240.2K", tags: [{ tag: "ripple-preview:65b", size: 39 GB, most: 46 GB, window: "2M" }] }
+    - { name: "ripple-preview", family: "Ripple", in: [coding, reasoning, agents], can: "tools, thinking", pulls: "240.2K", tags: [{ tag: "ripple-preview:65b", size: 39 GB, mac: 46 GB, window: "2M" }] }
     - { name: "laguna-s-2.1", family: "Laguna", in: [reasoning, agents], can: "tools, thinking", pulls: "232.6K", tags: [{ tag: "laguna-s-2.1", size: 96 GB, window: "256K" }] }
     - { name: "command-r7b-arabic", family: "Command", in: [agents], can: "tools", pulls: "227.1K", tags: [{ tag: "command-r7b-arabic:7b", size: 5.1 GB, window: "16K" }] }
-    - { name: "nemotron-cascade-2", family: "Nemotron", in: [reasoning, agents], can: "tools, thinking", pulls: "220.4K", tags: [{ tag: "nemotron-cascade-2:30b", size: 18 GB, most: 24 GB, window: "256K" }] }
+    - { name: "nemotron-cascade-2", family: "Nemotron", in: [reasoning, agents], can: "tools, thinking", pulls: "220.4K", tags: [{ tag: "nemotron-cascade-2:30b", size: 24 GB, mac: 18 GB, window: "256K" }] }
     - { name: "phonon", family: "Phonon", in: [chat, audio], can: "", pulls: "217.9K", tags: [{ tag: "phonon", size: 113 MB, window: "8K" }] }
     - { name: "laguna-xs-2.1", family: "Laguna", in: [coding, reasoning, agents], can: "tools, thinking", pulls: "200K", tags: [{ tag: "laguna-xs-2.1", size: 20 GB, window: "256K" }] }
     - { name: "gpt-oss-safeguard", family: "GPT-OSS", in: [reasoning, agents, safety], can: "tools, thinking", pulls: "198.7K", tags: [{ tag: "gpt-oss-safeguard:20b", size: 14 GB, window: "128K" }, { tag: "gpt-oss-safeguard:120b", size: 65 GB, window: "128K" }] }
-    - { name: "clef", family: "Clef", in: [vision, safety], can: "vision, decision", pulls: "194.1K", tags: [{ tag: "clef:27b", size: 18 GB, most: 20 GB, window: "256K" }] }
-    - { name: "lfm3", family: "LFM", in: [reasoning, agents, small], can: "tools, thinking", pulls: "188.9K", tags: [{ tag: "lfm3:1.7b", size: 1.1 GB, most: 1.7 GB, window: "256K" }] }
+    - { name: "clef", family: "Clef", in: [vision, safety], can: "vision, decision", pulls: "194.1K", tags: [{ tag: "clef:27b", size: 20 GB, mac: 18 GB, window: "256K" }] }
+    - { name: "lfm3", family: "LFM", in: [reasoning, agents, small], can: "tools, thinking", pulls: "188.9K", tags: [{ tag: "lfm3:1.7b", size: 1.1 GB, mac: 1.7 GB, window: "256K" }] }
     - { name: "d1", family: "D1", in: [vision, small, safety], can: "vision, decision", pulls: "166.2K", tags: [{ tag: "d1:3b", size: 3.7 GB, window: "32K" }, { tag: "d1:2b", size: 3.9 GB, window: "125K" }] }
-    - { name: "nimble", family: "Nimble", in: [reasoning, agents, safety], can: "tools, decision, thinking", pulls: "163.6K", tags: [{ tag: "nimble:9b", size: 9.3 GB, most: 9.5 GB, window: "256K" }] }
-    - { name: "nemotron-3.5-bolt", family: "Nemotron", in: [coding, reasoning, vision, agents, audio], can: "vision, tools, thinking, audio", pulls: "161.9K", tags: [{ tag: "nemotron-3.5-bolt:74b-a9b", size: 25 GB, window: "256K" }, { tag: "nemotron-3.5-bolt:e2b", size: 4.0 GB, most: 4.1 GB, window: "128K" }, { tag: "nemotron-3.5-bolt:e4b", size: 7.2 GB, most: 7.9 GB, window: "128K" }] }
+    - { name: "nimble", family: "Nimble", in: [reasoning, agents, safety], can: "tools, decision, thinking", pulls: "163.6K", tags: [{ tag: "nimble:9b", size: 9.5 GB, mac: 9.3 GB, window: "256K" }] }
+    - { name: "nemotron-3.5-bolt", family: "Nemotron", in: [coding, reasoning, vision, agents, audio], can: "vision, tools, thinking, audio", pulls: "161.9K", tags: [{ tag: "nemotron-3.5-bolt:74b-a9b", size: 25 GB, window: "256K" }, { tag: "nemotron-3.5-bolt:e2b", size: 4.1 GB, mac: 4.0 GB, window: "128K" }, { tag: "nemotron-3.5-bolt:e4b", size: 7.9 GB, mac: 7.2 GB, window: "128K" }] }
     - { name: "flint", family: "Flint", in: [coding, reasoning, agents], can: "tools, thinking", pulls: "161K", tags: [{ tag: "flint:40b", size: 23 GB, window: "256K" }] }
     - { name: "strands-decider", family: "Strands", in: [small, safety], can: "decision", pulls: "157.1K", tags: [{ tag: "strands-decider:2b", size: 2.0 GB, window: "4K" }] }
-    - { name: "clef-flash", family: "Clef", in: [vision, safety], can: "vision, decision", pulls: "154.1K", tags: [{ tag: "clef-flash:9b", size: 11 GB, most: 12 GB, window: "256K" }] }
+    - { name: "clef-flash", family: "Clef", in: [vision, safety], can: "vision, decision", pulls: "154.1K", tags: [{ tag: "clef-flash:9b", size: 11 GB, mac: 12 GB, window: "256K" }] }
     - { name: "minicpm-v4.6", family: "MiniCPM", in: [vision, small], can: "vision", pulls: "141.5K", tags: [{ tag: "minicpm-v4.6", size: 1.6 GB, window: "256K" }] }
     - { name: "autotrust-jev", family: "Autotrust", in: [vision, safety], can: "vision, decision", pulls: "135.5K", tags: [{ tag: "autotrust-jev:9b", size: 11 GB, window: "256K" }, { tag: "autotrust-jev:35b", size: 26 GB, window: "256K" }] }
     - { name: "d1-omni", family: "D1", in: [vision, small, safety, audio], can: "vision, decision, audio", pulls: "134.4K", tags: [{ tag: "d1-omni:600m", size: 850 MB, window: "125K" }, { tag: "d1-omni:2b", size: 4.4 GB, window: "125K" }] }
-    - { name: "lfm3-omni", family: "LFM", in: [vision, agents, small, audio], can: "vision, tools, audio", pulls: "130.7K", tags: [{ tag: "lfm3-omni:2b", size: 2.0 GB, most: 2.4 GB, window: "125K" }] }
+    - { name: "lfm3-omni", family: "LFM", in: [vision, agents, small, audio], can: "vision, tools, audio", pulls: "130.7K", tags: [{ tag: "lfm3-omni:2b", size: 2.0 GB, mac: 2.4 GB, window: "125K" }] }
     - { name: "molmo3", family: "Molmo", in: [vision, small], can: "vision", pulls: "129.7K", tags: [{ tag: "molmo3:4b", size: 4.5 GB, window: "16K" }, { tag: "molmo3:8b", size: 7.4 GB, window: "16K" }] }
     - { name: "north-mini-code-1.0", family: "North", in: [coding, reasoning, agents, small], can: "tools, thinking", pulls: "119.2K", tags: [{ tag: "north-mini-code-1.0", size: 19 GB, window: "488K" }] }
-    - { name: "lfm3-vl", family: "LFM", in: [reasoning, vision, agents, small], can: "vision, tools, thinking", pulls: "110.6K", tags: [{ tag: "lfm3-vl:2b", size: 1.5 GB, most: 1.7 GB, window: "125K" }] }
+    - { name: "lfm3-vl", family: "LFM", in: [reasoning, vision, agents, small], can: "vision, tools, thinking", pulls: "110.6K", tags: [{ tag: "lfm3-vl:2b", size: 1.5 GB, mac: 1.7 GB, window: "125K" }] }
     - { name: "minicpm-v4.5", family: "MiniCPM", in: [vision, small], can: "vision", pulls: "108.6K", tags: [{ tag: "minicpm-v4.5:8b", size: 6.1 GB, window: "40K" }] }
     - { name: "pplx-decider", family: "Pplx", in: [vision, safety], can: "vision, decision", pulls: "95.2K", tags: [{ tag: "pplx-decider:27b", size: 17 GB, window: "256K" }] }
     - { name: "pplx-decider-flash", family: "Pplx", in: [vision, small, safety], can: "vision, decision", pulls: "93.7K", tags: [{ tag: "pplx-decider-flash:4b", size: 5.6 GB, window: "256K" }] }
-    - { name: "lfm3-audio", family: "LFM", in: [vision, agents, small, audio], can: "vision, tools, audio", pulls: "93.1K", tags: [{ tag: "lfm3-audio:2b", size: 1.7 GB, most: 2.1 GB, window: "125K" }] }
-    - { name: "nemotron-3.5-super", family: "Nemotron", in: [coding, reasoning, vision, agents], can: "vision, tools, thinking", pulls: "83.5K", tags: [{ tag: "nemotron-3.5-super:120b", size: 80 GB, most: 90 GB, window: "1M" }] }
-    - { name: "kev", family: "Kev", in: [safety], can: "decision", pulls: "80.4K", tags: [{ tag: "kev", size: 5.6 GB, most: 6.7 GB, window: "256K" }] }
-    - { name: "medgemma2", family: "MedGemma", in: [chat, reasoning, vision, agents, audio], can: "vision, tools, thinking, audio", pulls: "79.9K", tags: [{ tag: "medgemma2:e4b", size: 6.6 GB, most: 7.5 GB, window: "128K" }, { tag: "medgemma2:26b", size: 18 GB, most: 19 GB, window: "256K" }] }
-    - { name: "laya", family: "Laya", in: [embeddings, safety], can: "embedding, decision", pulls: "78.9K", tags: [{ tag: "laya", size: 844 MB, most: 846 MB, window: "8K" }] }
+    - { name: "lfm3-audio", family: "LFM", in: [vision, agents, small, audio], can: "vision, tools, audio", pulls: "93.1K", tags: [{ tag: "lfm3-audio:2b", size: 1.7 GB, mac: 2.1 GB, window: "125K" }] }
+    - { name: "nemotron-3.5-super", family: "Nemotron", in: [coding, reasoning, vision, agents], can: "vision, tools, thinking", pulls: "83.5K", tags: [{ tag: "nemotron-3.5-super:120b", size: 90 GB, mac: 80 GB, window: "1M" }] }
+    - { name: "kev", family: "Kev", in: [safety], can: "decision", pulls: "80.4K", tags: [{ tag: "kev", size: 5.6 GB, mac: 6.7 GB, window: "256K" }] }
+    - { name: "medgemma2", family: "MedGemma", in: [chat, reasoning, vision, agents, audio], can: "vision, tools, thinking, audio", pulls: "79.9K", tags: [{ tag: "medgemma2:e4b", size: 6.6 GB, mac: 7.5 GB, window: "128K" }, { tag: "medgemma2:26b", size: 19 GB, mac: 18 GB, window: "256K" }] }
+    - { name: "laya", family: "Laya", in: [embeddings, safety], can: "embedding, decision", pulls: "78.9K", tags: [{ tag: "laya", size: 844 MB, mac: 846 MB, window: "8K" }] }
     - { name: "granite4.1-guardian", family: "Granite", in: [reasoning, agents, safety], can: "tools, thinking", pulls: "74.6K", tags: [{ tag: "granite4.1-guardian:8b", size: 6.9 GB, window: "128K" }] }
     - { name: "laguna-xs.2", family: "Laguna", in: [coding, reasoning, agents], can: "tools, thinking", pulls: "70.8K", tags: [{ tag: "laguna-xs.2", size: 23 GB, window: "128K" }] }
-    - { name: "nimble-v3", family: "Nimble", in: [reasoning, agents, safety], can: "tools, decision, thinking", pulls: "66.1K", tags: [{ tag: "nimble-v3:9b", size: 9.3 GB, most: 9.5 GB, window: "32K" }] }
+    - { name: "nimble-v3", family: "Nimble", in: [reasoning, agents, safety], can: "tools, decision, thinking", pulls: "66.1K", tags: [{ tag: "nimble-v3:9b", size: 9.5 GB, mac: 9.3 GB, window: "32K" }] }
     - { name: "muse-glimmer-1.5", family: "Muse", in: [coding, reasoning, vision, agents], can: "vision, tools, thinking", pulls: "50.7K", tags: [{ tag: "muse-glimmer-1.5:30b", size: 19 GB, window: "1M" }] }
     - { name: "flint-1.1", family: "Flint", in: [coding, reasoning, agents], can: "tools, thinking", pulls: "44.5K", tags: [{ tag: "flint-1.1", size: 24 GB, window: "256K" }] }
-    - { name: "nemotron-3.5-decision", family: "Nemotron", in: [safety], can: "decision", pulls: "32.7K", tags: [{ tag: "nemotron-3.5-decision:8b", size: 7.2 GB, most: 8.9 GB, window: "128K" }] }
-    - { name: "molmoweb2", family: "MolmoWeb", in: [vision, small], can: "vision", pulls: "13.3K", tags: [{ tag: "molmoweb2:2b", size: 2.0 GB, most: 2.6 GB, window: "256K" }, { tag: "molmoweb2:4b", size: 3.4 GB, most: 4.4 GB, window: "256K" }, { tag: "molmoweb2:9b", size: 6.6 GB, most: 9.8 GB, window: "256K" }, { tag: "molmoweb2:27b", size: 18 GB, most: 23 GB, window: "256K" }] }
-    - { name: "embeddinggemma-biomed", family: "EmbeddingGemma", in: [vision, embeddings, maths, audio], can: "vision, embedding, audio", pulls: "8,933", tags: [{ tag: "embeddinggemma-biomed:740m", size: 1.3 GB, most: 1.4 GB, window: "256K" }] }
+    - { name: "nemotron-3.5-decision", family: "Nemotron", in: [safety], can: "decision", pulls: "32.7K", tags: [{ tag: "nemotron-3.5-decision:8b", size: 8.9 GB, mac: 7.2 GB, window: "128K" }] }
+    - { name: "molmoweb2", family: "MolmoWeb", in: [vision, small], can: "vision", pulls: "13.3K", tags: [{ tag: "molmoweb2:2b", size: 2.0 GB, mac: 2.6 GB, window: "256K" }, { tag: "molmoweb2:4b", size: 3.4 GB, mac: 4.4 GB, window: "256K" }, { tag: "molmoweb2:9b", size: 6.6 GB, mac: 9.8 GB, window: "256K" }, { tag: "molmoweb2:27b", size: 18 GB, mac: 23 GB, window: "256K" }] }
+    - { name: "embeddinggemma-biomed", family: "EmbeddingGemma", in: [vision, embeddings, maths, audio], can: "vision, embedding, audio", pulls: "8,933", tags: [{ tag: "embeddinggemma-biomed:740m", size: 1.3 GB, mac: 1.4 GB, window: "256K" }] }
     - { name: "d3.1-nano", family: "D3", in: [vision, small, safety], can: "vision, decision", pulls: "7,482", tags: [{ tag: "d3.1-nano:2b", size: 2.6 GB, window: "256K" }] }

@@ -65,12 +65,11 @@ export async function catalogueContent() {
     let about = '', best: number | undefined;
     const places = new Map<string, number>();
     const embeds = entry.can.split(', ').includes('embedding');
-    // Some tags are one download on a Mac and another elsewhere: both are shown, and the larger is
-    // the one that has to fit.
-    const most = new Map(entry.tags.map((tag) => [tag.tag, tag.most]));
-    const sized = <T extends { tag: string; size: string; gb: number }>(tag: T, ranked: boolean) => {
-      const larger = most.get(tag.tag);
-      return { ...tag, ranked, most: larger ? gigabytes(larger) : tag.gb, shown: larger ? `${tag.size} – ${larger}` : tag.size };
+    // A tag can be another download on a Mac than on a PC: its size is the PC's, and mac the Mac's.
+    const mac = new Map(entry.tags.map((tag) => [tag.tag, tag.mac]));
+    const sized = <T extends { tag: string }>(tag: T, ranked: boolean) => {
+      const own = mac.get(tag.tag);
+      return { ...tag, ranked, mac: own, macGb: own ? gigabytes(own) : undefined };
     };
     const tags = new Map(entry.tags.map((tag) => [tag.tag, sized(measured(tag, embeds), false)]));
     for (const group of groups) {
@@ -90,7 +89,7 @@ export async function catalogueContent() {
       // The jobs it is ranked for, then those it is only listed under.
       jobs: jobs.filter((job) => places.has(job.id) || entry.in.includes(job.id))
         .map((job) => ({ ...job, place: places.get(job.id) })).sort((a, b) => (a.place ?? Infinity) - (b.place ?? Infinity) || 0),
-      tags: [...tags.values()].sort((a, b) => a.most - b.most),
+      tags: [...tags.values()].sort((a, b) => a.gb - b.gb),
     };
   });
   // The ranked first, then the rest in the file's order, the most downloaded first.
