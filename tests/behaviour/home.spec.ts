@@ -367,3 +367,29 @@ test('desktop-1440 › the scrolling parts have layers while the page scrolls an
   expect(await page.evaluate(() => scrollY)).toBe(1500);
   await context.close();
 });
+
+// Step 38: the desktop's grain is inked on and its leaves are flat only while the page scrolls.
+for (const paper of ['light', 'dark'] as const) {
+  test(`desktop-1440 › ${paper} paper: the grain is plain and the leaves flat while the page scrolls, and the design's at rest`, async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: paper });
+    await serveFixtures(context);
+    const page = await context.newPage();
+    await page.goto(urlFor('fixture', VIEWS[2], 'home'));
+    await page.evaluate(() => {
+      const css = (s: string) => getComputedStyle(document.querySelector(s)!);
+      Object.assign(window, { drawn: () => [css('.grain').mixBlendMode, css('.grain').backgroundImage, css('.leaf').transformStyle] });
+    });
+    const drawn = () => page.evaluate(() => (window as unknown as { drawn: () => string[] }).drawn());
+    const atRest = await drawn();
+    expect([atRest[0], atRest[2]]).toEqual([paper === 'light' ? 'multiply' : 'screen', 'preserve-3d']);
+    const during = await page.evaluate(() => new Promise<string[]>((done) => {
+      addEventListener('scroll', () => done((window as unknown as { drawn: () => string[] }).drawn()), { once: true });
+      scrollTo({ top: 1500, behavior: 'smooth' });
+    }));
+    expect([during[0], during[2]]).toEqual(['normal', 'flat']);
+    // Black ink on light paper, white on dark: the ink's own colour is the filter's last step.
+    expect(during[1]).toContain(paper === 'light' ? "operator='out'" : "operator='in'");
+    await expect.poll(drawn).toEqual(atRest);
+    await context.close();
+  });
+}
