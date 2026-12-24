@@ -77,8 +77,31 @@ export const SPEED_PROPERTIES: Record<Edition, { name: string; syntax: string; i
   ],
 };
 
+// Speed (CLAUDE.md, allowed change 4, step 38). While the page scrolls, and only then, two things
+// are drawn a cheaper way. The grain's blend made the graphics chip read the whole screen back on
+// every frame. Multiplying by a grey of strength a is the same as inking black at a(1 - grey), and
+// screening by it the same as white at a x grey, so the grain is drawn as that ink, laid on plainly:
+// within 1 or 2 shades of 255, all of it rounding. And a leaf that keeps its insides in 3D has every
+// card on it sorted and drawn as its own layer in depth; nothing on a leaf stands off it directly, so
+// a flat leaf looks the same, but for the smoothing of its letters' edges. At rest both are the
+// design's own, so no screenshot changes. Measured at 1x, 1707 px wide at 1.5 times the pixels, in a
+// window on this laptop's Intel UHD graphics (165 Hz), wheel-scrolled at 2000 px a second,
+// six runs each, alternated, the middle one: the home page went from 69 to 91 frames drawn a second
+// and the models page from 76 to 101, where the leaves had moved only 6 times a second and now move
+// 39. At 4x CPU slowdown, four runs each: 70 to 91 and 79 to 106 frames, the slowest 5% of the
+// leaves' movements from 246 to 82 ms apart and from 1927 to 138.
+// Pocket has none: it already draws every frame (164 a second).
+const WHILE_SCROLLING = `
+/* speed (allowed change 4): while the page scrolls, the grain is inked on rather than blended, and a leaf is one flat sheet */
+.scrolling .grain{mix-blend-mode:normal; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0' result='g'/%3E%3CfeColorMatrix type='luminanceToAlpha' color-interpolation-filters='sRGB' result='l'/%3E%3CfeComposite in='g' in2='l' operator='out'/%3E%3CfeColorMatrix color-interpolation-filters='sRGB' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E")}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]).scrolling .grain{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0' result='g'/%3E%3CfeColorMatrix type='luminanceToAlpha' color-interpolation-filters='sRGB' result='l'/%3E%3CfeComposite in='g' in2='l' operator='in'/%3E%3CfeColorMatrix color-interpolation-filters='sRGB' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E")}}
+:root[data-theme="dark"].scrolling .grain{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0' result='g'/%3E%3CfeColorMatrix type='luminanceToAlpha' color-interpolation-filters='sRGB' result='l'/%3E%3CfeComposite in='g' in2='l' operator='in'/%3E%3CfeColorMatrix color-interpolation-filters='sRGB' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E")}
+.scrolling .leaf{transform-style:flat}
+`;
+
 export const speedCss = (edition: Edition): string => '\n/* speed (allowed change 4): set on every frame of a scroll and read only where set */\n'
-  + SPEED_PROPERTIES[edition].map((p) => `@property ${p.name}{syntax:"${p.syntax}"; inherits:false; initial-value:${p.initial}}\n`).join('');
+  + SPEED_PROPERTIES[edition].map((p) => `@property ${p.name}{syntax:"${p.syntax}"; inherits:false; initial-value:${p.initial}}\n`).join('')
+  + (edition === 'desktop' ? WHILE_SCROLLING : '');
 
 // The export wrapper's own small stylesheet, the same in both files.
 export const wrapperCss = (): string => styleBlocks(designHtml('desktop')).wrapper;
@@ -211,7 +234,7 @@ const SPEED_WHY = 'allowed change 4: each leaf\'s --c goes onto the parts that r
 const SCROLL_LISTENERS = '  window.addEventListener("scroll",ask,{passive:true});\n  window.addEventListener("resize",ask,{passive:true});\n  run();\n';
 const LAYERS = `  /* speed (allowed change 4): while the page scrolls, the binding and the progress bar have layers of their own */
   var layered=[bind,frame.querySelector(".prog")], lastY=window.scrollY;
-  function layers(on){layered.forEach(function(el){el.style.willChange=on?"transform":"";});}
+  function layers(on){layered.forEach(function(el){el.style.willChange=on?"transform":"";}); document.documentElement.classList.toggle("scrolling",on);}
   if("onscrollend" in window){
     window.addEventListener("scroll",function(){if(window.scrollY!==lastY){lastY=window.scrollY;layers(true);}},{passive:true});
     window.addEventListener("scrollend",function(){layers(false);});
@@ -322,7 +345,7 @@ export const SCRIPT_CHANGES: Change[] = [
   ].map(([from, to]): Change => ({ script: 'pocket', from, to, times: 1, why: 'the home page\'s parts are found in each page that has them (step 5, as decided for pages in step 4)' })),
   { script: 'desktop', from: RUN, to: `${putC('desktop')}${RUN}`, times: 1, why: SPEED_WHY },
   { script: 'desktop', from: 'el.style.setProperty("--c",c.toFixed(3));', to: 'putC(el,c.toFixed(3));', times: 1, why: SPEED_WHY },
-  { script: 'desktop', from: SCROLL_LISTENERS, to: LAYERS + SCROLL_LISTENERS, times: 1, why: 'allowed change 4: the binding and the progress bar have layers of their own while the page scrolls, so moving them paints only them' },
+  { script: 'desktop', from: SCROLL_LISTENERS, to: LAYERS + SCROLL_LISTENERS, times: 1, why: 'allowed change 4: the binding and the progress bar have layers of their own while the page scrolls, so moving them paints only them; and the page says it is scrolling, for the CSS above (step 38)' },
   { script: 'pocket', from: RUN, to: `${putC('pocket')}${RUN}`, times: 1, why: SPEED_WHY },
   { script: 'pocket', from: 'el.style.setProperty("--c",(c<-1?-1:c>1?1:c).toFixed(3));', to: 'putC(el,(c<-1?-1:c>1?1:c).toFixed(3));', times: 1, why: SPEED_WHY },
   { script: 'router', from: REDUCE, to: 'var reduce=false;', times: 1, why: 'allowed change 1: reduce is always off' },
