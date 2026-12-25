@@ -8,11 +8,21 @@ front:
     lede: An engineering lab, a research notebook and an open-source AI hub, kept by one student who is still training.
     now: { label: Now, text: "Researching small language models, 40M to 100M parameters" }
     # The buttons down to each entry.
-    pills: { projects: Projects, models: Models, writing: Writing, videos: Videos, ideas: Ideas, about: About }
+    pills: { projects: Projects, models: Models, writing: Writing, videos: Videos, ideas: Ideas, about: About, resume: Resume }
   projects:
     eyebrow: Entry 01 · projects
     title: Open-source AI projects
     all: View all projects
+    # The contribution table (step 39). Its numbers are contributions.json's: npm run contributions.
+    github:
+      eyebrow: On GitHub
+      total: "{count} contributions in the last year"
+      until: "Up to {date}"
+      day: 1 contribution on {date}
+      days: "{count} contributions on {date}"
+      less: Less
+      more: More
+      link: See my GitHub
   models:
     eyebrow: Entry 02 · open models
     title: Local AI model catalogue
@@ -46,6 +56,15 @@ front:
     title: About Pratyush P
     lede: I’m Pratyush, a third-year BTech student in computer science and data science at Manipal University Jaipur, and co-founder of The Hallucinated Lab. I build AI that runs on your own computer, and write down how it works.
     more: More about me
+    # The resume (step 39): a PDF in public/, and the picture of its page in public/images/.
+    resume:
+      head: Resume · Pratyush P
+      file: pratyush-resume.pdf
+      picture: pratyush-resume.png
+      alt: The first page of Pratyush’s resume
+      open: Open the resume as a PDF
+      download: Download my resume
+      size: "PDF, one page, {size}"
     copy: Copy email
     copied: "Copied: {command}"
     uncopied: "Copy this address: {command}"

@@ -1,0 +1,19 @@
+/* The home page's contribution table and framed resume (step 39), from the design's tokens. The
+   table stands in the playground's plot and the resume in the about page's reader's card; only
+   what those do not have is set here. It travels inside the page that shows it. */
+/* A busier day is more of the one accent ink, so the order reads the same in both papers. */
+.contribs{display:grid; grid-template-columns:minmax(0,1fr); gap:var(--space-14px) 0; padding:var(--space-16px); translate:none}
+.contribs svg{display:block; width:100%; height:auto; overflow:visible}
+.contribs text{font-family:var(--mono); font-size:var(--font-size-12px); fill:var(--ink-2)}
+.contribs path,.contribkey path{fill:var(--well)}
+.contribs rect,.contribkey rect{fill:var(--accent-text)}
+.contribs .l1,.contribkey .l1{fill-opacity:.42}
+.contribs .l2,.contribkey .l2{fill-opacity:.6}
+.contribs .l3,.contribkey .l3{fill-opacity:.8}
+.contribkey{display:flex; align-items:center; gap:var(--space-8px)}
+.contribkey svg{width:var(--size-76px); height:auto}
+@media (min-width:760px){.contribs{grid-template-columns:repeat(2,minmax(0,1fr)); padding:var(--space-24px)}}
+#resume{scroll-margin-top:var(--space-72px)}
+.resumeframe{display:block; padding:var(--space-16px); background:var(--well)}
+.resumeframe img{display:block; width:100%; height:auto; box-sizing:border-box; border:1px solid var(--rule-major)}
+.resumeframe:focus-visible{outline:4px solid var(--accent-text); outline-offset:4px}

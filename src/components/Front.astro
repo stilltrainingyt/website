@@ -5,10 +5,12 @@
 // small line and Echo's words are the design's own (home.yaml). The projects' grid is the scroll
 // effects' #deck, and #premise and #why are where the skip links lead.
 import { getCollection } from 'astro:content';
+import Contributions from './Contributions.astro';
 import Highlights from './Highlights.astro';
 import Ideas from './Ideas.astro';
 import PlayerFallback from './PlayerFallback.astro';
 import TapHint from './TapHint.astro';
+import frontCss from '../styles/front.css?raw';
 import modelsCss from '../styles/models.css?raw';
 import type { FrontContent } from './front';
 import type { HomeContent } from './home';
@@ -16,12 +18,13 @@ import { shownAddress } from './pieces';
 import { site } from './content';
 
 interface Props { front: FrontContent; cover: HomeContent['copy']['cover'] }
-const { front: { copy, projects, finder, jobs, rows, first, total, articles, board }, cover } = Astro.props;
+const { front: { copy, projects, finder, jobs, rows, first, total, articles, board, contributions, resumeSize }, cover } = Astro.props;
 const [study] = await getCollection('study');
 const pills = Object.entries(copy.cover.pills).filter(([to]) => to !== 'ideas' || board);
+const { resume } = copy.about;
 const short = (id: string) => `https://www.youtube.com/shorts/${id}`;
 ---
-<style is:inline set:html={modelsCss}></style>
+<style is:inline set:html={modelsCss + frontCss}></style>
 <div class="stage" data-edition="desktop">
 <section class="leaf gridded" id="cover" data-leaf>
   <span class="washi tl" aria-hidden="true"></span><span class="washi tr" aria-hidden="true"></span>
@@ -67,6 +70,7 @@ const short = (id: string) => `https://www.youtube.com/shorts/${id}`;
       <a class={i % 2 ? 'pfile alt' : 'pfile'} href={file.href} {...(file.outside ? { target: '_blank', rel: 'noopener' } : { 'data-route': 'project' })} style="text-decoration:none"><span class="ftab">{file.kind}</span><h3>{file.title}</h3><p>{file.summary}</p>
         <div class="row">{file.tags.map((tag) => <span class="chip">{tag}</span>)}</div></a>))}</div>
     <div class="row"><a class="mini" href="/projects/" data-route="projects">{copy.projects.all} &#8594;</a></div>
+    <Contributions copy={copy.projects.github} grid={contributions} />
   </div>
 </section></div>
 
@@ -120,8 +124,15 @@ const short = (id: string) => `https://www.youtube.com/shorts/${id}`;
   <div class="stack" data-copies data-copied={copy.about.copied} data-uncopied={copy.about.uncopied}>
     <p class="eyebrow">{copy.about.eyebrow}</p>
     <h2>{copy.about.title}</h2>
-    <p class="lede">{copy.about.lede}</p>
-    <div class="row"><a class="mini" href="/about/" data-route="about">{copy.about.more} &#8594;</a></div>
+    <div class="aboutpair">
+      <div class="stack">
+        <p class="lede">{copy.about.lede}</p>
+        <div class="row"><a class="btn" href={`/${resume.file}`} download><span class="lbl">{resume.download}</span><span class="arrow">&#8595;</span></a></div>
+        <p class="small">{resumeSize}</p>
+        <div class="row"><a class="mini" href="/about/" data-route="about">{copy.about.more} &#8594;</a></div>
+      </div>
+      <div class="idcard" id="resume"><p class="idhead">{resume.head}</p><a class="resumeframe" href={`/${resume.file}`} target="_blank" rel="noopener" aria-label={resume.open}><img src={`/images/${resume.picture}`} alt={resume.alt} width="900" height="1273" loading="lazy"></a></div>
+    </div>
     <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr)); gap:var(--space-24px)">
       {copy.about.emails.map(({ label, address }) => <div class="linkrow"><span>{label}<br><span class="u">{address}</span></span><button class="mini" type="button" data-copy={address} aria-label={`${copy.about.copy}: ${address}`}>{copy.about.copy}</button></div>)}
       {copy.about.links.map(({ label, href }) => <a class="linkrow" href={href} target="_blank" rel="noopener"><span>{label}</span><span class="u">{shownAddress(href)} &#8599;</span></a>)}

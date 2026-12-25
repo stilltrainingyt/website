@@ -1,0 +1,21 @@
+---
+// The GitHub contribution table on the home page (step 39), drawn once for both editions: the
+// playground's plot as its frame, with GitHub's grid inside in the design's accent (front.css).
+// A day's count shows when the pointer rests on it.
+import { CELL, STEP, type ContributionsContent } from './contributions';
+import type { FrontContent } from './front';
+import { site } from './content';
+
+interface Props { copy: FrontContent['copy']['projects']['github']; grid: ContributionsContent }
+const { copy, grid } = Astro.props;
+const total = copy.total.replace('{count}', grid.total);
+---
+<div class="stack" id="github">
+  <p class="eyebrow">{copy.eyebrow}</p>
+  <h3>{total}</h3>
+  <div class="plot contribs" role="img" aria-label={`${total}, ${copy.until.replace('{date}', grid.until)}`}>{grid.halves.map((half) => (
+    <svg viewBox={`0 0 ${grid.width} ${grid.height}`} aria-hidden="true">{half.months.map((m) => <text x={m.x} y="11">{m.name}</text>)}<path d={half.quiet}></path>{half.active.map((d) => <rect class={`l${d.level}`} x={d.x} y={d.y} width={CELL} height={CELL}><title>{d.says}</title></rect>)}</svg>))}</div>
+  <div class="row between"><p class="small">{copy.until.replace('{date}', grid.until)}</p>
+    <p class="small contribkey" aria-hidden="true">{copy.less}<svg viewBox={`0 0 ${STEP * 5} ${CELL}`}><path d={`M0 0h${CELL}v${CELL}h-${CELL}z`}></path>{[1, 2, 3, 4].map((level) => <rect class={`l${level}`} x={level * STEP} y="0" width={CELL} height={CELL}></rect>)}</svg>{copy.more}</p></div>
+  <div class="row"><a class="mini" href={site.links.githubPersonal} target="_blank" rel="noopener">{copy.link} &#8599;</a></div>
+</div>
