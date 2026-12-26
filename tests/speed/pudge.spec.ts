@@ -7,7 +7,7 @@ import { test, expect, VIEWS, urlFor, settle, serveSite } from '../targets';
 // but for the frame it was in: so it adds no long task there. The page's own rare long task is not
 // Pudge's (one scroll in six without it, on 2026-12-26), so of three scrolls the best is taken. The
 // longest piece of work while its 3D wakes is printed, not budgeted: a press is still answered in
-// between, which is measured by pressing while it wakes. The browser draws with the computer's own
+// between, and its 3D waits while a visitor keeps pressing, which is measured by pressing as it wakes. The browser draws with the computer's own
 // graphics, as a visitor's does; the drawing used is printed too.
 type Seen = Window & { presses: number[]; long: number[]; drawn: number[] };
 const watch = (page: Page) => page.evaluate(() => {

@@ -236,8 +236,14 @@ const rootEl = document.documentElement;
 const token = (name) => getComputedStyle(rootEl).getPropertyValue(name).trim();
 const darkQuery = matchMedia('(prefers-color-scheme: dark)');
 const isDark = () => (rootEl.dataset.theme ? rootEl.dataset.theme === 'dark' : darkQuery.matches);
-/* lets a waiting press be answered between two pieces of work */
-const breath = () => new Promise((done) => { setTimeout(done); });
+/* Between two pieces of work: lets a waiting press be answered, and while the visitor is pressing
+   or typing, waits until they pause. The still picture stands in for as long as that takes. */
+let pressed = -Infinity;
+for (const type of ['pointerdown', 'keydown']) document.addEventListener(type, () => { pressed = performance.now(); }, { capture: true, passive: true });
+const breath = async () => {
+  do await new Promise((done) => { setTimeout(done, performance.now() - pressed < 300 ? 60 : 0); });
+  while (performance.now() - pressed < 300);
+};
 
 /* a tileable noise canvas, for the faint grain of clay */
 function fabricNoise(size, cells) {
@@ -299,8 +305,20 @@ export async function bring({ button, still, lines, say }) {
 
   /* ---------------------------------------------------------------- lights
      A small studio: white key with a soft shadow, a rim from behind, a grey fill. */
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  const pmrem = new THREE.PMREMGenerator(renderer), room = new RoomEnvironment();
+  /* The graphics chip prepares the studio beside the page, not in its way: as it will be drawn, onto
+     a picture and with its light left as it is. */
+  const onto = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, colorSpace: THREE.LinearSRGBColorSpace });
+  const { toneMapping } = renderer;
+  renderer.toneMapping = THREE.NoToneMapping;
+  renderer.setRenderTarget(onto);
+  const ready = renderer.compileAsync(room, new THREE.PerspectiveCamera(90, 1, 0.1, 100));
+  renderer.setRenderTarget(null);
+  renderer.toneMapping = toneMapping;
+  await ready;
+  await breath();
+  scene.environment = pmrem.fromScene(room, 0.04).texture;
+  onto.dispose();
   scene.environmentIntensity = 0.55;
   pmrem.dispose();
 

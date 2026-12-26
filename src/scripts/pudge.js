@@ -66,9 +66,12 @@ if (root) {
   // A model named in the question: the longest name that is there, with or without its spaces.
   function modelIn(asked, models) {
     let best, length = 0;
+    const run = asked.replaceAll(' ', '');
     const clear = /\b(model|models|run|fit|fits|size|sizes|big|download|ollama|gb|about|what is|whats)\b/.test(asked) || asked.split(' ').length < 3;
     for (const model of models) {
-      const name = plain(model.name);
+      // Hundreds of names, so each is made plain once, and only one whose letters are there is read closely.
+      const name = (model.plain ??= plain(model.name));
+      if (!run.includes(name.replaceAll(' ', ''))) continue;
       // A name that is also an everyday word (solar, reflection) needs to be asked about as a model.
       if (name.length <= length || (/^[a-z]+$/.test(name) && !clear)) continue;
       const loose = name.replaceAll('.', '\\.').replace(/([a-z])(?=\d)/g, '$1 ?').replaceAll(' ', ' ?').replaceAll(' ??', ' ?');
@@ -282,10 +285,12 @@ if (root) {
     log.scrollTop = said.asked ? log.scrollHeight : last.offsetTop - log.offsetTop - (last.previousElementSibling?.offsetHeight ?? 0) - 14;
   }
 
+  const painted = () => new Promise((done) => { requestAnimationFrame(() => setTimeout(done)); });
   async function ask(question) {
     const asked = question.trim();
     if (!asked) return;
     show({ asked });
+    await painted();                // the question is on the screen before its answer is worked out
     move('squint', { quiet: true });
     let said;
     try {
