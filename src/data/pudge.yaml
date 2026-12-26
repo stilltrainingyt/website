@@ -1,0 +1,136 @@
+# Pudge, the mascot in the corner of every page (step 40): its name, every word it says, and the
+# words it listens for. What it knows comes from the site's other files (src/components/pudge.ts).
+# A site without this file, as the design samples are, has no Pudge.
+pudge:
+  # Its name, in this one place. {name} below is this.
+  name: Pudge
+  # The panel. A press on Pudge opens it, and after that squishes Pudge.
+  open: Ask {name}
+  squish: Squish {name}
+  close: Close
+  hide: Hide {name}
+  field: { label: "Ask {name} a question", placeholder: "What can I run on 16 GB?", send: Ask }
+  game: Will it fit?
+  moves: Moves
+  greeting: Hi, I’m {name}. I know what is on this site. Ask me about it, or play a game with me.
+  suggestions:
+    - What can my laptop run?
+    - Show me the projects
+    - What’s new?
+    - Who made this site?
+
+  # What it says when it answers. Words in {braces} are filled in from the site's files.
+  answers:
+    help: I can find a model for your computer, tell you about a project, search the articles, take you to a page, or change the paper. Everything I say comes from this site.
+    honest: I am not a chatbot like the big ones. I look things up on this site, here in your browser. Nothing you type leaves it, and when I don’t know, I say so.
+    thanks: Any time.
+    memory: How much memory does your computer have?
+    memoryAsk: What can I run on {memory} GB?
+    memoryAskJob: What can I run on {memory} GB for {job}?
+    picks: "{job} on {memory} GB. The best ranked that fit:"
+    picksAll: "The best that fits {memory} GB, for each job:"
+    noPicks: Nothing ranked for {job} fits in {memory} GB.
+    pick: "{tag} · {size}"
+    pickJob: "{job}: {tag} · {size}"
+    rule: Fits means the download, plus 20% for the conversation, is within your memory. Tap one to copy its command.
+    allFor: Everything for {memory} GB
+    browse: Browse the models
+    model: "{model} comes in {count} sizes, from {smallest} to {largest}."
+    modelOne: "{model} comes in one size, {smallest}."
+    modelTap: Tap a size to copy its command.
+    fits: "{tag} is a {size} download. With 20% for the conversation it needs {need} GB, so it fits in {memory} GB."
+    big: "{tag} is a {size} download. With 20% for the conversation it needs {need} GB, so it is too big for {memory} GB."
+    projects: "The projects on this site:"
+    version: Version {version}.
+    projectPage: Open its page
+    download: Download for {system}
+    code: See the code
+    new: "The newest articles:"
+    found: "I found this for “{words}”:"
+    aboutPage: More about {author}
+    resume: "{author}’s resume is a one-page PDF."
+    resumeOpen: Open the resume
+    contact: Write to {author} at either address. Tap one to copy it.
+    videos: The videos are on the home page, and all of them are on YouTube.
+    videosPage: Watch them here
+    videosAll: Open the YouTube channel
+    sections: "Jump to:"
+    unnamed: "This page is “{title}”."
+    going: "Turning to {page}."
+    here: You are already there.
+    dark: Dark paper it is.
+    light: Light paper it is.
+    unknown: I don’t know that one. I only know what is on this site.
+    search: Search the site
+    copyEmail: Copy the email address
+    copied: "Copied: {text}"
+    uncopied: "Copy this: {text}"
+    broken: I can’t reach my notes just now. Please try again in a moment.
+    pickMove: Pick a move.
+    noMoves: I can only move in 3D, and your browser can’t show me that way.
+
+  # The game: a real model, a real size, and a guess.
+  play:
+    ask: "A laptop has {memory} GB of memory. Will {tag} fit?"
+    fits: It fits
+    big: Too big
+    right: Right!
+    wrong: Not quite.
+    score: "Your score: {right} out of {played}."
+    again: Another one
+
+  # What it says with each move, and the moves' names on their buttons.
+  lines:
+    awake: hm?
+    asleep: z z z…
+    squish: squish!
+    thrown: wheee!
+    moves: { hop: boing!, nod: mm-hmm, shake: "no, no", spin: wheee!, wink: ";)", squint: hehe, laugh: ha ha ha, sneeze: a-choo!, wiggle: wobble wobble, stretch: stretch…, cold: brrr…, hot: too hot…, sad: hmph…, shy: oh… hi, doze: mm…, sleeping: z z z… }
+  names: { hop: Hop, nod: Nod, shake: Shake, spin: Spin, wink: Wink, squint: Squint, laugh: Laugh, sneeze: Sneeze, wiggle: Wiggle, stretch: Stretch, cold: Cold, hot: Hot, sad: Sad, shy: Shy, doze: Doze, sleeping: Sleep }
+
+  # The words it listens for. Add more to any list.
+  hears:
+    hello: [hi, hello, hey, hiya, yo, namaste]
+    thanks: [thanks, thank you, thx, cheers]
+    help: [help, what can you do, what do you do, who are you, your name]
+    honest: [are you ai, are you an ai, are you real, are you a bot, are you a robot, chatgpt, how do you work]
+    game: [game, play, will it fit, quiz]
+    moves: [moves, move, dance, trick, tricks]
+    dark: [dark paper, dark mode, dark theme, lamp off, lights off, light off, night mode]
+    light: [light paper, light mode, light theme, lamp on, lights on, light on, day mode]
+    computer: [laptop, computer, pc, mac, macbook, ram, memory, gpu, vram, graphics card, can i run, can run, run on my, run locally]
+    model: [model, models, llm, llms, ollama]
+    projects: [project, projects, app, apps, built, tools]
+    new: [new, newest, latest, recent, article, articles, writing, blog, posts]
+    resume: [resume, résumé, cv]
+    contact: [contact, email, mail, reach, hire, message, linkedin, github]
+    about: [who made, who is, who built, about you, author, creator, pratyush, kaka, still training, stilltraining]
+    videos: [video, videos, youtube, shorts, episode, episodes, channel, watch]
+    page: [this page, what is this, what’s this, where am i, on this page]
+    go: [take me to, go to, turn to, open, visit, bring me to]
+    # A model's job, by its id in models.yaml.
+    jobs:
+      chat: [chat, chatting, talking, everyday, general]
+      coding: [coding, code, programming, developer]
+      agents: [agent, agents, tool use]
+      reasoning: [reasoning, thinking, maths, math, logic, science]
+      vision: [vision, images, image, pictures, ocr, screenshots]
+      audio: [audio, speech, voice, transcribe, transcription]
+      embeddings: [embedding, embeddings, rag]
+      small: [phone, tiny, raspberry pi, edge]
+      safety: [safety, moderation]
+      translation: [translation, translate, translating]
+      domain: [medical, medicine, sql, database]
+  # Words left out when it searches the articles.
+  skips: [a, an, and, any, anything, are, about, can, do, does, explain, find, for, from, have, how, i, in, is, it, know, me, more, of, on, or, please, read, say, search, show, something, tell, that, the, there, this, to, us, want, was, what, whats, when, where, which, who, why, will, with, you, your]
+
+  # The pages it can turn to, and what they are called.
+  places:
+    - { to: home, label: the home page, words: [home, home page, start] }
+    - { to: projects, label: Projects, words: [projects, project] }
+    - { to: models, label: the models catalogue, words: [models, model catalogue, catalogue, models page] }
+    - { to: writing, label: Writing, words: [writing, articles, blog] }
+    - { to: episodes, label: Episodes, words: [episodes, videos] }
+    - { to: about, label: About, words: [about, about page] }
+    - { to: subscribe, label: Subscribe, words: [subscribe, follow] }
+    - { to: search, label: Search, words: [search] }

@@ -1,0 +1,26 @@
+---
+// Pudge (step 40), on every page of a site with src/data/pudge.yaml: a button in the bottom left
+// corner, and the panel it opens. Journal.astro places it beside the pages, not inside one, so a
+// page turn leaves it and its conversation where they are. It is hidden until pudge.js shows it,
+// once the page itself has loaded; its two still pictures, one for each paper, carry their address
+// in data-src until then. The panel is made of the design's small buttons, field, chip and lines;
+// pudge.css places them.
+import pudgeCss from '../styles/pudge.css?raw';
+import { pudgeWords } from './pudge';
+
+const words = await pudgeWords();
+---
+{words && <Fragment>
+<style is:inline set:html={pudgeCss}></style>
+<aside class="pudge" id="pudge" aria-label={words.name} data-broken={words.answers.broken} hidden>
+<div class="pudgeshade" data-shade></div>
+<div class="pudgebox" id="pudgeBox" role="dialog" aria-label={words.open} tabindex="-1" hidden>
+<div class="row between"><p class="eyebrow">{words.open}</p><button class="mini" type="button" data-pudge="close">{words.close}</button></div>
+<div class="pudgelog" role="log" data-log><div class="pudgesaid"><p>{words.greeting}</p><div class="row">{words.suggestions.map((ask) => <button class="mini" type="button" data-ask={ask}>{ask}</button>)}</div></div></div>
+<form class="field" data-pudge="ask"><input type="text" name="pudge" autocomplete="off" maxlength="200" enterkeyhint="send" aria-label={words.field.label} placeholder={words.field.placeholder}><button class="mini" type="submit">{words.field.send}</button></form>
+<div class="row"><button class="mini" type="button" data-pudge="game">{words.game}</button><button class="mini" type="button" data-pudge="moves">{words.moves}</button><button class="mini" type="button" data-pudge="hide">{words.hide}</button></div>
+</div>
+<div class="pudgespot"><button class="pudgebtn" type="button" aria-label={words.open} data-open={words.open} data-squish={words.squish} data-pudge="open"><span class="pudgestill"><img class="lt" alt="" data-src="/images/pudge-light.webp" width="528" height="528"><img class="dk" alt="" data-src="/images/pudge-dark.webp" width="528" height="528"></span></button><span class="chip" aria-hidden="true" data-line></span></div>
+</aside>
+<script>import '../scripts/pudge.js';</script>
+</Fragment>}

@@ -229,16 +229,18 @@ function pageInside(html: string, name = '[a-z]+'): [number, number] | undefined
 // like: the built file at `address`, its page's contents (none, until that page's step) replaced
 // with `contents`. Registered after serveSite, so it answers first.
 // `sixEntries` also takes the Models entry (step 26), which the design does not have, out of the
-// navigation, so the page around the contents can be compared with the design's.
+// navigation, and Pudge (step 40), which it does not have either, off the page, so the page around
+// the contents can be compared with the design's.
 export async function standIn(context: BrowserContext, address: string, contents: string, sixEntries = false): Promise<void> {
   const file = path.join(SITE_DIR, address, address.endsWith('/') ? 'index.html' : '');
   const built = fs.readFileSync(file, 'utf8');
   const inside = pageInside(built);
   if (!inside) throw new Error(`${address}: no page to fill`);
   const models = /<(button|a) [^>]*data-route="models"[^>]*>Models<\/\1>/g;
-  const around = (html: string) => (sixEntries ? html.replace(models, '') : html);
+  const around = (html: string) => (sixEntries ? html.replace(models, '').replace(/<aside class="pudge"[\s\S]*?<\/aside>/, '') : html);
   const body = `${around(built.slice(0, inside[0]))}${contents}${around(built.slice(inside[1]))}`;
   if (sixEntries && /<(button|a) [^>]*data-route="models"/.test(body)) throw new Error(`${address}: the Models entry is still there`);
+  if (sixEntries && body.includes('id="pudge"')) throw new Error(`${address}: Pudge is still there`);
   await context.route(`${SITE_ORIGIN}${address}`, (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body }));
 }
 
