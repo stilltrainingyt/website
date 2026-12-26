@@ -1,0 +1,42 @@
+/* Pudge (step 40): where it stands, its panel and its words, from the design's tokens. It stands
+   bottom left on the desktop and above the dock on a phone. --lift is how far the models page's
+   comparison bar pushes it up (pudge.js). Its picture, still or live, is a square twice the
+   button's width, clear but for Pudge, so that it has room to jump and be thrown. */
+.pudge{--lift:0px; position:fixed; z-index:61; left:var(--space-32px); bottom:calc(var(--space-28px) + var(--lift)); display:flex; flex-direction:column; align-items:flex-start; gap:var(--space-32px); pointer-events:none}
+.pudge[hidden],.pudgebox[hidden],.pudgestill[hidden]{display:none}
+.pudgespot{position:relative}
+/* While the panel is open, a pool of light stands on it and on Pudge and the rest of the page is in
+   shadow. It is drawn once and only fades. */
+.pudgeshade{position:fixed; inset:0; z-index:-1; opacity:0; visibility:hidden; background:radial-gradient(ellipse 48% 82% at 15% 62%, transparent 0 46%, var(--cast-hard) 100%); transition:opacity .35s ease,visibility 0s .35s}
+.pudge.lit{z-index:63}
+.pudge.lit .pudgeshade{opacity:.76; visibility:visible; pointer-events:auto; transition:opacity .35s ease}
+.pudgebtn{appearance:none; display:block; width:var(--size-132px); height:var(--size-118px); padding:0; border:0; background:none; cursor:grab; pointer-events:auto; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent}
+.pudgebtn:active{cursor:grabbing}
+.pudgebtn:focus-visible{outline:4px solid var(--accent-text); outline-offset:4px}
+.pudgestill img,.pudgebtn canvas{position:absolute; left:-25%; bottom:0; width:200%; height:auto; aspect-ratio:1/1; max-width:none; pointer-events:none}
+.pudgestill .dk{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pudgestill .lt{display:none} :root:not([data-theme="light"]) .pudgestill .dk{display:block}}
+:root[data-theme="dark"] .pudgestill .lt{display:none}
+:root[data-theme="dark"] .pudgestill .dk{display:block}
+.pudgespot .chip{position:absolute; left:100%; bottom:var(--space-28px); white-space:nowrap; opacity:0; transition:opacity .18s ease}
+.pudgespot .chip.on{opacity:1}
+
+.pudgebox{pointer-events:auto; box-sizing:border-box; width:var(--size-430px); max-height:min(var(--size-620px), calc(100dvh - var(--size-118px) - var(--space-28px) - var(--space-32px) - var(--space-36px) - var(--lift))); display:flex; flex-direction:column; gap:var(--space-14px); padding:var(--space-16px); border:3px solid var(--ink); background:var(--leaf); box-shadow:5px 5px 0 var(--cast-hard)}
+.pudgebox:focus{outline:none}
+.pudgebox .row{gap:var(--space-8px)}
+.pudgebox .mini{min-height:44px; padding:var(--space-8px) var(--space-10px); letter-spacing:0; text-transform:none; text-align:left; text-decoration:none; white-space:normal; overflow-wrap:anywhere; box-shadow:3px 3px 0 var(--cast-hard)}
+.pudgebox .field{display:flex; align-items:stretch; flex-wrap:nowrap; gap:var(--space-8px)}
+.pudgebox .field input{flex:1 1 auto; width:auto; min-width:0; min-height:0; padding:var(--space-10px) var(--space-12px)}
+.pudgelog{flex:0 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; display:flex; flex-direction:column; gap:var(--space-14px); padding:0 var(--space-6px) var(--space-6px) 0}
+.pudgelog p{margin:0; font-size:var(--font-size-15px); line-height:var(--line-height-1_55); overflow-wrap:anywhere}
+.pudgelog .small{font-size:var(--font-size-12px)}
+.pudgesaid{display:flex; flex-direction:column; gap:var(--space-10px)}
+.pudgeasked{align-self:flex-end; padding:var(--space-8px) var(--space-12px); border:1px solid var(--rule-major); background:var(--accent-wash)}
+
+@media not all and (min-width:900px){
+  .pudge{left:var(--space-12px); right:var(--space-12px); bottom:calc(var(--size-88px) + env(safe-area-inset-bottom, 0px) + var(--lift)); gap:var(--space-24px)}
+  .pudgeshade{background:var(--cast-hard)}
+  .pudge.lit .pudgeshade{opacity:.66}
+  .pudgebtn{width:var(--size-96px); height:var(--size-88px)}
+  .pudgebox{width:100%; max-width:var(--size-430px); max-height:calc(100dvh - var(--size-88px) - var(--size-88px) - var(--space-24px) - var(--space-24px) - env(safe-area-inset-bottom, 0px) - var(--lift)); padding:var(--space-14px)}
+}

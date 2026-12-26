@@ -550,6 +550,40 @@ export const Front = z.strictObject({
   }),
 });
 
+// Pudge's words, src/data/pudge.yaml, under its one key, pudge: (step 40): what it says, what it
+// says with each of its moves, and the words it listens for. A job it hears is one of models.yaml's.
+const MOVES = ['hop', 'nod', 'shake', 'spin', 'wink', 'squint', 'laugh', 'sneeze', 'wiggle', 'stretch', 'cold', 'hot', 'sad', 'shy', 'doze', 'sleeping'] as const;
+const eachMove = z.strictObject(Object.fromEntries(MOVES.map((move) => [move, text])) as Record<(typeof MOVES)[number], typeof text>);
+const heard = z.array(text, required()).min(1, 'Required');
+export const PudgeWords = z.strictObject({
+  name: text, open: text, squish: text, close: text, hide: text,
+  field: z.strictObject({ label: text, placeholder: text, send: text }),
+  game: text, moves: text, greeting: text, suggestions: lines,
+  answers: z.strictObject({
+    help: text, honest: text, thanks: text,
+    memory: text, memoryAsk: says('memory'), memoryAskJob: says('memory', 'job'),
+    picks: says('job', 'memory'), picksAll: says('memory'), noPicks: says('job', 'memory'), pick: says('tag', 'size'), pickJob: says('job', 'tag', 'size'),
+    rule: text, allFor: says('memory'), browse: text,
+    model: says('model', 'count', 'smallest', 'largest'), modelOne: says('model', 'smallest'), modelTap: text,
+    fits: says('tag', 'size', 'need', 'memory'), big: says('tag', 'size', 'need', 'memory'),
+    projects: text, version: says('version'), projectPage: text, download: says('system'), code: text,
+    new: text, found: says('words'), aboutPage: text, resume: text, resumeOpen: text, contact: text,
+    videos: text, videosPage: text, videosAll: text, sections: text, unnamed: says('title'),
+    going: says('page'), here: text, dark: text, light: text,
+    unknown: text, search: text, copyEmail: text, copied: says('text'), uncopied: says('text'), broken: text, pickMove: text, noMoves: text,
+  }),
+  play: z.strictObject({ ask: says('memory', 'tag'), fits: text, big: text, right: text, wrong: text, score: says('right', 'played'), again: text }),
+  lines: z.strictObject({ awake: text, asleep: text, squish: text, thrown: text, moves: eachMove }),
+  names: eachMove,
+  hears: z.strictObject({
+    hello: heard, thanks: heard, help: heard, honest: heard, game: heard, moves: heard, dark: heard, light: heard, computer: heard, model: heard,
+    projects: heard, new: heard, resume: heard, contact: heard, about: heard, videos: heard, page: heard, go: heard,
+    jobs: z.record(z.string(), heard),
+  }),
+  skips: heard,
+  places: z.array(z.strictObject({ to: z.enum(['home', 'projects', 'models', 'writing', 'episodes', 'about', 'subscribe', 'search']), label: text, words: heard })).min(1),
+});
+
 // The ideas board (step 33): its words, src/data/ideas.yaml, and an idea clipped to it,
 // src/content/ideas/<address>.md, short enough for a small note.
 export const IdeasWords = z.strictObject({

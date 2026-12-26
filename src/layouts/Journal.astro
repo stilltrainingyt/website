@@ -31,6 +31,7 @@ import Tabs from '../components/Tabs.astro';
 import Dock from '../components/Dock.astro';
 import PageStrip from '../components/PageStrip.astro';
 import Missing from '../components/Missing.astro';
+import Pudge from '../components/Pudge.astro';
 import { DESKTOP_FROM, routeOf, type PageName } from '../components/nav';
 import { site } from '../components/content';
 import { PLACED, naming, troubleNaming } from '../components/findable';
@@ -125,6 +126,7 @@ const card = address && cardFor(address, shared, description);
 <div class="page" data-page={page} {...indexed}><slot /></div>
 </div>
 </main>
+<Pudge />
 <!-- The torn-out page telling of a turn that could not reach the site, or that the site failed
      to send (step 16). It travels inside every page, since when the connection is gone it can no
      longer be fetched; router.js places it as a turned page. -->

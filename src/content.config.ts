@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineCollection } from 'astro:content';
 import { file, glob, type Loader, type LoaderContext } from 'astro/loaders';
-import { ROOT, SLATE, AboutWords, Article, Episodes, FindableWords, Front, Home, Idea, IdeasWords, MissingWords, Models, Project, ProjectsWords, SearchWords, StudyWords, SubscribeWords, Transcript, Upcoming, Video, Writing, addressOf, parseVtt } from './components/content';
+import { ROOT, SLATE, AboutWords, Article, Episodes, FindableWords, Front, Home, Idea, IdeasWords, MissingWords, Models, Project, ProjectsWords, PudgeWords, SearchWords, StudyWords, SubscribeWords, Transcript, Upcoming, Video, Writing, addressOf, parseVtt } from './components/content';
 
 // Astro's loaders log some faults and carry on without the file: one they cannot read or
 // parse, an entry with no id. While a loader loads, each fault it logs stops the build instead.
@@ -146,6 +146,15 @@ const front: Loader = {
   },
 };
 
+// Pudge's words (step 40): a site without them, as the design samples are, has no Pudge.
+const pudge: Loader = {
+  name: 'pudge-loader',
+  load: async (context) => {
+    if (fs.existsSync(new URL(`./${ROOT}/data/pudge.yaml`, context.config.root))) await words('pudge', "Pudge's words").load(context);
+    else context.store.clear();
+  },
+};
+
 // The ideas board (step 33): its words and its ideas, which a site may be without.
 const ideasWords: Loader = {
   name: 'ideas-words-loader',
@@ -180,6 +189,7 @@ export const collections = {
   search: defineCollection({ loader: words('search', "the search page's words"), schema: SearchWords }),
   models: defineCollection({ loader: models, schema: Models }),
   front: defineCollection({ loader: front, schema: Front }),
+  pudge: defineCollection({ loader: pudge, schema: PudgeWords }),
   ideas: defineCollection({ loader: ideas, schema: Idea }),
   ideasWords: defineCollection({ loader: ideasWords, schema: IdeasWords }),
   study: defineCollection({ loader: study, schema: StudyWords }),
