@@ -510,14 +510,28 @@ export const StudyWords = z.strictObject({
 }).refine((study) => study.memory.sizes.includes(study.memory.start), 'memory: starts at one of its own sizes');
 
 // The home page's words, src/data/front.yaml, under its one key, front: (step 33).
+// The year of GitHub contributions the home page shows (step 39), src/data/contributions.json, as
+// contributions.mjs writes it: the first day, a Sunday, then a shade (0 to 4) and a count for each
+// day. A site without the home page's words, as the design samples are, has no such file.
+const Contributions = z.strictObject({
+  from: day.refine((date) => date.getUTCDay() === 0, 'starts on a Sunday, as each column does'),
+  levels: z.string().regex(/^[0-4]+$/, 'a shade from 0 to 4 for each day'),
+  counts: z.array(z.int().nonnegative()).min(1),
+}).refine(({ levels, counts }) => levels.length === counts.length, 'has a shade and a count for each day');
+export const contributions = fs.existsSync(path.join(ROOT, 'data', 'contributions.json'))
+  ? parsed(Contributions, readJson('contributions.json'), `${ROOT}/data/contributions.json`) : undefined;
+
 const frontLink = z.strictObject({ label: text, href: web });
 export const Front = z.strictObject({
   name: text,
   cover: z.strictObject({
     lede: text, now: z.strictObject({ label: text, text }),
-    pills: z.strictObject({ projects: text, models: text, writing: text, videos: text, ideas: text, about: text }),
+    pills: z.strictObject({ projects: text, models: text, writing: text, videos: text, ideas: text, about: text, resume: text }),
   }),
-  projects: z.strictObject({ eyebrow: text, title: text, all: text }),
+  projects: z.strictObject({
+    eyebrow: text, title: text, all: text,
+    github: z.strictObject({ eyebrow: text, total: says('count'), until: says('date'), day: says('date'), days: says('count', 'date'), less: text, more: text, link: text }),
+  }),
   models: z.strictObject({
     eyebrow: text, title: text, lede: text, memory: z.array(z.number().positive()).min(1), jobs: z.array(text).min(1),
     context: says('window'), find: text, all: says('count'),
@@ -531,6 +545,8 @@ export const Front = z.strictObject({
   about: z.strictObject({
     eyebrow: text, title: text, lede: text, more: text, copy: text, copied: says('command'), uncopied: says('command'),
     emails: z.array(z.strictObject({ label: text, address: z.email() })).min(1), links: z.array(frontLink).min(1),
+    // Step 39: the resume, a PDF in public/, and the picture of its page in public/images/.
+    resume: z.strictObject({ head: text, file: z.string().regex(/^[a-z0-9-]+\.pdf$/, 'a PDF in public/'), picture: z.string().regex(/^[a-z0-9-]+\.png$/, 'a PNG in public/images/'), alt: text, open: text, download: text, size: says('size') }),
   }),
 });
 

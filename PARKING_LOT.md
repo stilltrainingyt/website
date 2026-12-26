@@ -61,6 +61,7 @@ Ideas outside the agreed scope. Nothing here is built unless you pick it.
 - Speed in tokens a second on a few common machines, a "verified" mark for tool calling or strict formats, and a note of each model's known quirks. All three need tests run on real machines; the catalogue shows only what Ollama and BenchLM publish.
 - Three plain choices of compression per model (compact, balanced, best quality), each with its exact tag. The tags pages list them all; today only the default build of each size is shown.
 - The guide's and home page's "Copied" message (`.msaid`) is `position:sticky`, which the design's `body{overflow-x:hidden}` stops from sticking, so it can show below the screen. The catalogue's is fixed to the screen since step 34 (`.mfoot`); the other two could be given the same.
+- The home page's contribution table following GitHub by itself: a scheduled GitHub Action that runs `npm run contributions` each day. It would have to commit to `main`, or open a pull request each time, since the site is built from there.
 
 ## Found in the design files
 

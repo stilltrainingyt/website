@@ -8,6 +8,8 @@ import { test, expect, VIEWS, SITE_DIR, SITE_ORIGIN, editionOf, serveSite } from
 // stand-in that says it is ready, as in the episode page's tests, and keeps what it is told.
 const HOME = `${SITE_ORIGIN}/`;
 const IDEAS = fs.readdirSync('src/content/ideas').filter((name) => name.endsWith('.md')).length;
+const YEAR = JSON.parse(fs.readFileSync('src/data/contributions.json', 'utf8')) as { from: string; levels: string; counts: number[] };
+const TOTAL = `${YEAR.counts.reduce((sum, n) => sum + n, 0).toLocaleString('en')} contributions in the last year`;
 const EMAILS = ['stilltraining.ai@gmail.com', 'vnpratyush2006@gmail.com'];
 const PLAYER = `<script>addEventListener('message',function(e){var m=JSON.parse(e.data);
   if(m.event==='listening'){parent.postMessage(JSON.stringify({event:'onReady'}),'*');parent.postMessage(JSON.stringify({event:'onStateChange',info:1}),'*');}
@@ -36,6 +38,14 @@ test('without scripts, the page as built names every project, model, article, vi
   expect(html.match(/ data-idea /g) ?? []).toHaveLength(IDEAS);
   expect(html).not.toContain('id="gd"');
   expect(html.match(/<h1[ >]/g), 'one h1 for each edition').toHaveLength(2);
+});
+
+test('without scripts, the page as built gives the contribution total and a resume that is there', () => {
+  const html = fs.readFileSync(path.join(SITE_DIR, 'index.html'), 'utf8');
+  expect(html).toContain(TOTAL);
+  const file = /<a class="btn" href="\/([a-z0-9-]+\.pdf)" download/.exec(html)?.[1];
+  expect(file).toBeTruthy();
+  expect(fs.readFileSync(path.join(SITE_DIR, file!)).subarray(0, 5).toString()).toBe('%PDF-');
 });
 
 for (const view of VIEWS) {
@@ -93,6 +103,32 @@ for (const view of VIEWS) {
       }
       const first = page.frames().find((frame) => frame.url().includes('tXSXwpumkJI'))!;
       expect(await first.title()).toContain('pauseVideo');
+      expect(page.url()).toBe(HOME);
+      expect(errors).toEqual([]);
+    });
+
+    test('the contribution table has a square for each active day, shaded and named as GitHub has it', async ({ page }) => {
+      const errors = watchErrors(page);
+      await openHome(page);
+      const active = YEAR.counts.flatMap((count, i) => (count > 0 ? [{ count, level: YEAR.levels[i], date: new Date(Date.parse(YEAR.from) + i * 86_400_000) }] : []));
+      const drawn = await page.locator('#github .contribs rect').evaluateAll((all) => all.map((day) => [day.getAttribute('class'), day.textContent]));
+      expect(drawn).toEqual(active.map(({ count, level, date }) => [`l${level}`, `${count} contribution${count === 1 ? '' : 's'} on ${date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}`]));
+      const quiet = await page.locator('#github .contribs path').evaluateAll((all) => all.map((path) => path.getAttribute('d')!.split('M').length - 1).reduce((sum, n) => sum + n, 0));
+      expect(quiet + active.length).toBe(YEAR.counts.length);
+      await expect(page.getByRole('img', { name: TOTAL })).toHaveCount(1);
+      expect(errors).toEqual([]);
+    });
+
+    test('the cover leads to the framed resume, which opens, and downloads as a PDF', async ({ page }) => {
+      const errors = watchErrors(page);
+      await openHome(page);
+      await page.locator('#cover [data-go="resume"]').click();
+      await expect(page.locator('#resume')).toBeInViewport({ ratio: 0.5 });
+      await expect.poll(() => page.locator('#resume img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth / img.naturalHeight)).toBeCloseTo(900 / 1273, 3);
+      const button = page.locator('#about .btn[download]');
+      await expect(page.locator('#resume a')).toHaveAttribute('href', (await button.getAttribute('href'))!);
+      const [download] = await Promise.all([page.waitForEvent('download'), button.click()]);
+      expect(download.suggestedFilename()).toBe('pratyush-resume.pdf');
       expect(page.url()).toBe(HOME);
       expect(errors).toEqual([]);
     });

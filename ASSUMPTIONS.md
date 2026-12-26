@@ -572,3 +572,17 @@ You approved the three new screens as drawn on 2026-11-11: the episode page's no
 | The leaves still tilt | It is the design's motion. Without it the models page drew about 146 frames a second against 110 in the same runs | Your decision (`PARKING_LOT.md`) |
 | Phones are unchanged | At a phone's size this laptop already draws every frame, 164 a second. Not measured on a real phone | — |
 | The suites on 2026-12-24: `site`, `fixtures` and `behaviour` in one run, 385 passed, 30 skipped, 1 flaky (the desktop 1440 turn from writing to projects, halfway, passed on retry). `test:site-speed` at 4x, alternated with `main`, four runs each: long tasks while scrolling 0 in all four, against 10 in one of `main`'s; desktop page turn 193 to 237 ms against 218 to 563, over the 200 in three of four; pocket 173 to 207 against 193 to 326. Of two runs before those, one was slow throughout on the desktop: 8 long tasks, a turn of 302 ms and a press of 312 | The turn is a known miss: see `PARKING_LOT.md` | — |
+
+## Step 39, the GitHub table and the resume on the home page
+
+| Assumption | Why | To overrule |
+| --- | --- | --- |
+| The contribution table stands under the projects, and the resume beside the intro in "About Pratyush P", with a Resume button on the cover. Neither is an entry of its own | The page's turn is already over its budget, and each has an entry it belongs to | `src/components/Front.astro` |
+| Both are composed of the design's pieces: the table in the playground's plot, the resume in the about page's reader's card, its button the design's | New pieces are composed only from existing ones | — |
+| The squares are the design's accent ink at four strengths, not GitHub's green | No new colours. One ink reads in order in both papers | `src/styles/front.css` |
+| The numbers are a file, `src/data/contributions.json`, which `npm run contributions` reads again from the page GitHub shows everyone. The table says the day it runs up to | The site has no server, GitHub's own API needs a key, and a build that asked GitHub could fail or differ from one run to the next | See `PARKING_LOT.md` |
+| On a phone the year stands in two halves, one under the other | In one row its squares would be about 4 px wide | `src/styles/front.css` |
+| A day's count shows under a mouse pointer only; a phone shows the shades | It needs no script. The button below leads to GitHub's own table | — |
+| The site's copy of the resume leaves out the phone number, taken out of the PDF's own text and its picture; the email address stays. Your decision, 2026-12-25 | The site and this repository are public. The email is on the home page already | Take the number out of the next resume too, before it is committed |
+| The picture of the resume was drawn once from the PDF, 900 px wide in 16 greys | A new resume needs a new picture: replace both together | — |
+| The suites on 2026-12-25: `site`, `fixtures` and `behaviour` in one run, 385 passed, 30 skipped, 3 flaky (screenshots of the design samples, passed on retry), 5 failed with 14 tests at a time; those five passed when run again three at a time. After the phone number came out, the home page, content and findable tests ran again: 82 passed. `test:site-speed` at 4x, alternated with `main`, three runs each: page turn on desktop 205 to 271 ms against 300 to 314, on pocket 131 to 192 against 228 to 272; no long task while scrolling in either | The desktop turn is a known miss: see `PARKING_LOT.md` | — |

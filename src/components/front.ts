@@ -1,6 +1,8 @@
 // What the home page shows (step 33): its words (src/data/front.yaml), and from the content files
 // every project, the first ranked models for each job, the newest articles and the ideas.
+import fs from 'node:fs';
 import { getCollection } from 'astro:content';
+import { contributionsContent } from './contributions';
 import { boardContent } from './ideas';
 import { catalogueContent, finderContent } from './models';
 import { articleCard } from './pieces';
@@ -32,6 +34,10 @@ export async function frontContent() {
   const articles = (await getCollection('articles'))
     .sort((a, b) => b.data.published.getTime() - a.data.published.getTime() || a.id.localeCompare(b.id)).slice(0, ARTICLES)
     .map((article) => articleCard(article, copy.writing.minutes, copy.writing.read));
-  return { copy, projects, finder, jobs, rows, first: ROWS, total: (await catalogueContent()).models.length, articles, board: await boardContent() };
+  // The resume's size is read from the file itself, and a missing file or picture stops the build.
+  const { resume } = copy.about;
+  if (!fs.existsSync(`public/images/${resume.picture}`)) throw new Error(`front.yaml names public/images/${resume.picture}, which is not there`);
+  const resumeSize = resume.size.replace('{size}', `${Math.round(fs.statSync(`public/${resume.file}`).size / 1024)} KB`);
+  return { copy, contributions: contributionsContent(copy.projects.github), resumeSize, projects, finder, jobs, rows, first: ROWS, total: (await catalogueContent()).models.length, articles, board: await boardContent() };
 }
 export type FrontContent = NonNullable<Awaited<ReturnType<typeof frontContent>>>;
