@@ -1,0 +1,37 @@
+---
+// The great days of AI on the models page (step 43), as you approved them in the preview: the Senate
+// hearing across the whole page, then six doorways, each opening on a day and leading to the kind of
+// model that came of it. The words are in models.yaml, under catalogue.moments. The buttons are
+// models.js's own: data-way leads to a section, data-open opens the list at a job.
+import Border from './Border.astro';
+import Door from './Door.astro';
+import historyCss from '../styles/history.css?raw';
+import type { CatalogueContent } from './models';
+
+interface Props { moments: NonNullable<CatalogueContent['copy']['catalogue']['moments']>; jobs: readonly { id: string }[] }
+const { moments: { big, eyebrow, title, lede, days }, jobs } = Astro.props;
+for (const { job } of days) if (job && !jobs.some(({ id }) => id === job)) throw new Error(`models.yaml: catalogue.moments leads to a job the list does not have: ${job}`);
+---
+<style is:inline set:html={historyCss}></style>
+<Border pattern="steps" wide /><Border pattern="circuit" wide />
+<section class="mural" id="moments" aria-labelledby="moments-title">
+  <div class="view">{(['light', 'dark'] as const).map((paper) => <img class={`on${paper}`} alt={big.alt} src={`/images/${big.picture}-${paper}-1440.avif`} srcset={`/images/${big.picture}-${paper}-900.avif 900w, /images/${big.picture}-${paper}-1440.avif 1440w`} sizes="(min-width:900px) 100vw, 450px" width="1440" height="800" loading="lazy" decoding="async">)}</div>
+  <div class="tale"><p class="small">{big.when}</p><h2 id="moments-title" tabindex="-1">{big.title}</h2>{big.text.map((line) => <p>{line}</p>)}<p class="said">{big.said}</p></div>
+</section>
+<Border pattern="circuit" wide /><Border pattern="twist" wide />
+<div class="stage">
+<section class="leaf gridded footed" id="windows" data-leaf>
+<div class="stack">
+  <p class="eyebrow">{eyebrow}</p>
+  <h2>{title}</h2>
+  <p class="lede">{lede}</p>
+  <div class="doors">{days.map((day, i) => (
+    <a class="door" href={day.to} data-way={day.to} data-open={day.job} data-tilt aria-labelledby={`day-${i} way-${i}`}>
+      <Door shape={day.door} picture={day.picture} alt={day.alt} />
+      <span class="chip">{day.when}</span><h3 id={`day-${i}`}>{day.title}</h3><p>{day.text}</p><span class="go" id={`way-${i}`}>{day.go} &#8594;</span>
+    </a>
+  ))}</div>
+</div>
+<Border pattern="jaali" />
+</section>
+</div>

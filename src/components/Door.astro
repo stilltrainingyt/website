@@ -1,0 +1,16 @@
+---
+// A doorway with an engraving seen through it (step 43), as in the preview you approved: a Greek
+// gable, an Egyptian gate or an Indian arch. The shape, its shadow and its edge are drawn from the
+// tokens; the engraving is lines alone, already cut to the shape by engravings.py, whose DOORS are
+// these outlines. There is one picture for each paper, and a lazy picture that is not shown is not fetched.
+interface Props { shape: 'greece' | 'egypt' | 'india'; picture: string; alt: string }
+const { shape, picture, alt } = Astro.props;
+const path = {
+  greece: 'M10 92L160 14L310 92V112H298V296H22V112H10Z',
+  egypt: 'M36 14H284Q276 38 262 48L298 296H22L58 48Q44 38 36 14Z',
+  india: 'M30 296V186C6 104 82 62 130 46Q152 38 160 10Q168 38 190 46C238 62 314 104 290 186V296Z',
+}[shape];
+---
+<span class="pane"><svg viewBox="0 0 324 310" aria-hidden="true"><path class="shade" d={path} transform="translate(10 10)"></path><path class="edge" d={path}></path></svg>{
+  (['light', 'dark'] as const).map((paper) => <img class={`on${paper}`} alt={alt} src={`/images/${picture}-${paper}.avif`} width="648" height="620" loading="lazy" decoding="async">)
+}</span>

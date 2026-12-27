@@ -2,6 +2,7 @@
 // The models page (step 26), as you laid it out in step 36: four sheets, each with one job.
 //   1. Where to start: a search for a model by name, a button to each sheet below (step 37), and
 //      the laptop check, the size study and the guide.
+//   Then the great days of AI (step 43, Moments.astro), between the first sheet and the second.
 //   2. The catalogues: a card for each kind of work, the design's flip card, with its best model
 //      on the front and its best three on the back.
 //   3. The comparison board (step 34): the sunk leaf as a board, up to four models pinned to it as
@@ -15,6 +16,8 @@
 // without scripts and search engines read every model. What needs scripts is drawn from the start,
 // so nothing moves as the page loads, and is left out only where they are off (models.css): a
 // <noscript> would hide it after a page turn too, as router.js parses the page without scripts.
+import Border from './Border.astro';
+import Moments from './Moments.astro';
 import modelsCss from '../styles/models.css?raw';
 import ideasCss from '../styles/ideas.css?raw';
 import { getCollection } from 'astro:content';
@@ -23,6 +26,7 @@ import type { CatalogueContent } from './models';
 interface Props { catalogue: CatalogueContent }
 const { copy, models, families, jobs, shelf, lede, checked, snapshot, guide } = Astro.props.catalogue;
 const words = copy.catalogue;
+const { moments } = words;
 const compare = words.compare;
 // The size study (step 31), where the site has it.
 const [study] = await getCollection('study');
@@ -48,21 +52,23 @@ const ways = [{ to: '#jobs', label: words.ways.shelf }, { to: '#compare', label:
 <style is:inline set:html={`${modelsCss}:root{overflow-anchor:none}\n`}></style>
 <div data-finder data-first="12" data-count={words.count} data-counted={words.counted} data-copied={copy.copied} data-uncopied={copy.uncopied} data-fits={copy.fits} data-tight={copy.tight}>
 <div class="stage">
-<section class="leaf" id="models-start" data-leaf>
+<section class:list={['leaf', moments && 'footed']} id="models-start" data-leaf>
 <div class="stack">
   <p class="eyebrow">{words.eyebrow}</p>
   <h2 id="models-title" tabindex="-1">{words.title}</h2>
   <p class="lede">{lede}</p>
   <form class="field mlook mlive" role="search" data-look><input type="text" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" placeholder={copy.find.placeholder} aria-label={copy.find.label}><button class="mini" type="submit">{words.ways.find}</button></form>
-  <nav class="mways" aria-label={words.ways.label}>{ways.map((way) => <a class:list={['mini', way.to !== '#list' && 'mlive']} href={way.to} data-way={way.to}>{way.label}</a>)}</nav>
+  <nav class="mways" aria-label={words.ways.label}>{moments && <a class="mini" href="#moments" data-way="#moments-title" data-edition="desktop">{moments.way}</a>}{ways.map((way) => <a class:list={['mini', way.to !== '#list' && 'mlive']} href={way.to} data-way={way.to}>{way.label}</a>)}</nav>
   <div class="stepcards">{starts.map((start) => (
     <div class="stepcard mstart"><h3>{start.title}</h3><p>{start.text}</p><a class="mini" href={start.href} data-route={start.route} aria-label={start.title}>{words.start.open} &#8594;</a></div>
   ))}</div>
 </div>
+{moments && <Border pattern="ambi" />}
 </section>
 </div>
+{moments && <Moments moments={moments} jobs={jobs} />}
 <div class="stage mlive">
-<section class="leaf gridded" id="shelf" data-leaf>
+<section class:list={['leaf', 'gridded', moments && 'footed']} id="shelf" data-leaf>
 <div class="stack">
   <div class="mhead"><h2 id="jobs" tabindex="-1">{words.shelf.title}</h2><a class="mini mtop" href="#models-start" data-way="#models-start" aria-label={words.ways.back}>{words.ways.top} &#8593;</a></div>
   <p class="lede">{words.shelf.lede}</p>
@@ -76,6 +82,7 @@ const ways = [{ to: '#jobs', label: words.ways.shelf }, { to: '#compare', label:
     </div></article>
   ))}</div>
 </div>
+{moments && <Border pattern="vine" />}
 </section>
 </div>
 <div class="stage mlive">

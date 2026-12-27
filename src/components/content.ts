@@ -425,6 +425,12 @@ export const Models = z.strictObject({
     // Step 36: the page's sections. use:, on a job, is the line on its card.
     ways: z.strictObject({ find: text, label: text, shelf: text, board: text, list: text, top: text, back: text }),
     start: z.strictObject({ laptop: text, study: text, guide: text, open: text }),
+    // Step 43: the great days of AI. A day leads to a section, or opens the list at a job.
+    moments: z.strictObject({
+      way: text, eyebrow: text, title: text, lede: text,
+      big: z.strictObject({ picture: text, when: text, title: text, alt: text, text: z.array(text).min(1), said: text }),
+      days: z.array(z.strictObject({ door: z.enum(['greece', 'egypt', 'india']), picture: text, when: text, title: text, alt: text, text, go: text, to: z.enum(['#jobs', '#list']), job: text.optional() })).min(1),
+    }).optional(),
     shelf: z.strictObject({ title: text, lede: text, count: says('count'), flip: text, back: text, best: text, most: text, first: text, popular: text, all: says('count') }),
     list: z.strictObject({ title: text, more: text, job: text, drop: says('name') }),
     compare: z.strictObject({

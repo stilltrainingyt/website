@@ -1,0 +1,75 @@
+/* The history pieces (from step 43), as you approved them in the preview: borders, murals across the
+   page and doorways, from the design's tokens. This travels inside the pages that show them. Their
+   motion is tied to the scroll by the stylesheet alone, so it costs the page's scripts nothing; a
+   browser that cannot do that, or a visitor who asked for less motion, sees everything in place. The motion waits
+   for a page turn to end: while one runs, the browser works every such movement out again. */
+.ondark{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .onlight{display:none} :root:not([data-theme="light"]) .ondark{display:block}}
+:root[data-theme="dark"] .onlight{display:none}
+:root[data-theme="dark"] .ondark{display:block}
+/* Across the page: from 1080 px the shell stands 44 px right of the middle, beside the binding. */
+.mural,.border.wide{--aside:0px; margin-inline:calc(50% - 50vw - var(--aside)) calc(50% - 50vw + var(--aside))}
+@media (min-width:1080px){.mural,.border.wide{--aside:var(--space-44px)}}
+.border{--strip:var(--space-44px); overflow:clip; background:var(--leaf); border-block:var(--space-3px) solid var(--ink)}
+.border.thin{--strip:var(--space-38px)}
+.border+.border{border-top:0}
+.border i{display:block; height:var(--strip); width:calc(100% + var(--size-120px)); margin-left:calc(var(--size-60px) * -1); background:var(--light) 0 0/auto 100% repeat-x}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .border i{background-image:var(--dark)}}
+:root[data-theme="dark"] .border i{background-image:var(--dark)}
+.leaf.footed{padding-bottom:var(--space-104px)}
+.footed>.border{position:absolute; inset:auto 0 0; border-bottom:0; z-index:1}
+.mural{position:relative; background:var(--leaf)}
+.mural+.border{border-top:var(--space-3px) solid var(--ink)}
+.mural .view{overflow:clip}
+.mural img{width:100%; height:auto; min-height:var(--size-640px); max-height:100svh; object-fit:cover; object-position:86% 50%}
+.tale{position:absolute; left:var(--size-110px); bottom:var(--space-44px); width:var(--size-440px); z-index:2; display:flex; flex-direction:column; gap:var(--space-12px); padding:var(--space-26px) var(--space-28px) 0;
+  background:var(--leaf); border:var(--space-3px) solid var(--ink); box-shadow:12px 12px 0 var(--cast-hard)}
+.tale h2{font-size:var(--font-size-36px); line-height:1.06}
+.tale h2::after{content:none}
+.tale h2:focus-visible{outline:0}
+.tale p:not(.small,.said){font-size:var(--font-size-16px); color:var(--ink-2)}
+.tale .said{margin:var(--space-6px) calc(var(--space-28px) * -1) 0; padding:var(--space-14px) var(--space-28px) var(--space-16px); background:var(--accent-wash); border-top:var(--space-3px) solid var(--ink);
+  font-family:var(--hand); font-size:var(--font-size-18px); line-height:1.35; color:var(--accent-text)}
+.doors{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space-44px) var(--space-34px); padding-top:var(--space-14px)}
+.door{display:flex; flex-direction:column; gap:var(--space-14px); min-width:0; color:var(--ink); text-decoration:none; transition:transform .28s cubic-bezier(.2,.8,.3,1)}
+.door:focus-visible{outline:4px solid var(--accent-text); outline-offset:4px}
+.door .chip{align-self:flex-start}
+.door p{font-size:var(--font-size-15_5px); color:var(--ink-2)}
+.door .go{margin-top:auto; padding-top:var(--space-4px); font-family:var(--mono); font-size:var(--font-size-13px); font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--accent-text)}
+/* A doorway far from the screen is not worked out. Its height is known, so the page cannot jump. */
+.pane{display:block; position:relative; aspect-ratio:324/310; content-visibility:auto}
+.pane svg{display:block; width:100%; height:100%}
+.pane .shade{fill:var(--cast-hard)}
+.pane .edge{fill:var(--leaf); stroke:var(--ink); stroke-width:5; stroke-linejoin:round}
+.pane img{position:absolute; inset:0; width:100%; height:100%}
+@media (max-width:1180px){
+  .tale{left:var(--space-72px); bottom:var(--space-26px); width:var(--size-360px); gap:var(--space-9px); padding:var(--space-20px) var(--space-22px) 0}
+  .tale h2{font-size:var(--font-size-28px)}
+  .tale p:not(.small,.said){font-size:var(--font-size-14_5px)}
+  .tale .said{margin-inline:calc(var(--space-22px) * -1); padding:var(--space-10px) var(--space-22px) var(--space-12px); font-size:var(--font-size-16px)}
+}
+@media not all and (min-width:900px){
+  .mural{padding-bottom:var(--space-40px)}
+  .mural img{height:var(--size-300px); min-height:0}
+  .tale{position:relative; left:auto; bottom:auto; width:auto; margin:calc(var(--space-34px) * -1) var(--space-22px) 0; box-shadow:7px 7px 0 var(--cast-hard)}
+  .leaf.footed{padding-bottom:var(--space-72px)}
+  .doors{grid-template-columns:minmax(0,1fr)}
+}
+@media (min-width:700px) and (max-width:899px){.doors{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
+  .page:not(.arriving,.leaving) .border i{animation:strip linear both; animation-timeline:view()}
+  .page:not(.arriving,.leaving) .mural img{animation:drift linear both; animation-timeline:view()}
+  @media (min-width:900px){
+    .page:not(.arriving,.leaving) .mural .tale{animation:tale linear both; animation-timeline:view()}
+    .page:not(.arriving,.leaving) .door{animation:deal cubic-bezier(.2,.8,.3,1) both; animation-timeline:view(); animation-range:cover 0% cover 38%}
+    .page:not(.arriving,.leaving) .door:nth-child(3n+1){animation-name:dealleft}
+    .page:not(.arriving,.leaving) .door:nth-child(3n){animation-name:dealright}
+    .door:nth-child(3n+2){z-index:1}
+  }
+}}
+@keyframes strip{from{translate:-60px 0} to{translate:60px 0}}
+@keyframes drift{from{scale:1.11; translate:0 -4%} to{scale:1.11; translate:0 4%}}
+@keyframes tale{from{translate:0 34px} to{translate:0 -34px}}
+@keyframes deal{from{translate:0 30px}}
+@keyframes dealleft{from{translate:104% 30px; rotate:-10deg}}
+@keyframes dealright{from{translate:-104% 30px; rotate:10deg}}
