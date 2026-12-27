@@ -7,6 +7,10 @@ front:
   cover:
     lede: An engineering lab, a research notebook and an open-source AI hub, kept by one student who is still training.
     now: { label: Now, text: "Researching small language models, 40M to 100M parameters" }
+    # The engraving: what it shows, for those who cannot see it, and the line under it.
+    picture:
+      alt: "Engraving: a Greek temple, two pyramids and an Indian stupa on one shore, under a great sun"
+      caption: "Echo leaping off three shores: a Greek temple, the pyramids at Giza and the great stupa at Sanchi."
     # The buttons down to each entry.
     pills: { projects: Projects, models: Models, writing: Writing, videos: Videos, ideas: Ideas, about: About, resume: Resume }
   projects:

@@ -9,10 +9,11 @@ import Contributions from './Contributions.astro';
 import Highlights from './Highlights.astro';
 import Ideas from './Ideas.astro';
 import PlayerFallback from './PlayerFallback.astro';
+import Shore from './Shore.astro';
 import TapHint from './TapHint.astro';
 import frontCss from '../styles/front.css?raw';
 import modelsCss from '../styles/models.css?raw';
-import type { FrontContent } from './front';
+import { shore, SHORE_SIZES, type FrontContent } from './front';
 import type { HomeContent } from './home';
 import { shownAddress } from './pieces';
 import { site } from './content';
@@ -24,39 +25,32 @@ const pills = Object.entries(copy.cover.pills).filter(([to]) => to !== 'ideas' |
 const { resume } = copy.about;
 const short = (id: string) => `https://www.youtube.com/shorts/${id}`;
 ---
+{(['light', 'dark'] as const).map((paper) => <link rel="preload" as="image" type="image/avif" href={shore(paper).src} imagesrcset={shore(paper).srcset} imagesizes={SHORE_SIZES} media={`(prefers-color-scheme:${paper})`} fetchpriority="high">)}
 <style is:inline set:html={modelsCss + frontCss}></style>
 <div class="stage" data-edition="desktop">
-<section class="leaf gridded" id="cover" data-leaf>
-  <span class="washi tl" aria-hidden="true"></span><span class="washi tr" aria-hidden="true"></span>
-  <span class="ribbon" aria-hidden="true"></span><span class="pencil" aria-hidden="true"></span>
-  <span class="ring" style="right:-40px; bottom:-30px" aria-hidden="true"></span>
-  <div class="pair" style="align-items:center">
-    <div class="stack">
-      <h1>Still<br>Training</h1>
-      <hr class="hr">
-      <p class="lede">{copy.cover.lede}</p>
-      <div class="row"><span class="chip solid">{copy.cover.now.label}</span><span class="hand">{copy.cover.now.text}</span></div>
-      <div class="row">{pills.map(([to, label]) => <a class="mini" href={`#${to}`} data-go={to}>{label}</a>)}</div>
-    </div>
-    <div class="echowrap" id="echoWrap"><button class="echobtn" id="echoBtn" type="button" aria-label="Send Echo round for one more episode">
-      <img class="echo lt" id="echoLt" alt="" src="/images/echo-light.png" width="460" height="325">
-      <img class="echo dk" id="echoDk" alt="" src="/images/echo-dark.png" width="460" height="325">
-    </button><p class="chip" id="epCount" role="status">Episode 001</p><p class="hand">{cover.echo}</p></div>
-  </div>
-</section>
-</div>
-<section class="leaf gridded" id="cover" data-leaf data-edition="pocket">
-  <span class="washi l" aria-hidden="true"></span>
+<section class="leaf engraved" id="cover" data-leaf>
+  <div class="scene"><div class="title"><h1>Still<br>Training</h1></div><Shore alt={copy.cover.picture.alt} /></div>
   <div class="stack">
-    <div class="row" style="justify-content:flex-end"><button class="mini" id="themeBtn" type="button" data-theme-toggle aria-pressed="false">Dark paper</button></div>
-    <h1>Still<br>Training</h1>
-    <hr class="hr">
     <p class="lede">{copy.cover.lede}</p>
     <div class="row"><span class="chip solid">{copy.cover.now.label}</span><span class="hand">{copy.cover.now.text}</span></div>
     <div class="row">{pills.map(([to, label]) => <a class="mini" href={`#${to}`} data-go={to}>{label}</a>)}</div>
-    <div class="echowrap" id="echoWrap"><button class="echobtn" id="echoBtn" type="button" aria-label="Send Echo round for one more episode">
-      <img class="echo lt" alt="" src="/images/echo-light.png" width="460" height="325"><img class="echo dk" alt="" src="/images/echo-dark.png" width="460" height="325">
-    </button><div class="row" style="justify-content:center"><span class="chip" id="epCount" role="status">Episode 001</span><span class="hand">{cover.echo}</span></div></div>
+    <div class="row"><span class="chip" id="epCount" role="status">Episode 001</span><span class="hand">{cover.echo}</span></div>
+    <p class="small">{copy.cover.picture.caption}</p>
+  </div>
+</section>
+</div>
+<section class="leaf engraved" id="cover" data-leaf data-edition="pocket">
+  <div class="stack">
+    <div class="row" style="justify-content:flex-end"><button class="mini" id="themeBtn" type="button" data-theme-toggle aria-pressed="false">Dark paper</button></div>
+    <h1>Still<br>Training</h1>
+  </div>
+  <div class="scene"><Shore alt={copy.cover.picture.alt} /></div>
+  <div class="stack">
+    <p class="lede">{copy.cover.lede}</p>
+    <div class="row"><span class="chip solid">{copy.cover.now.label}</span><span class="hand">{copy.cover.now.text}</span></div>
+    <div class="row">{pills.map(([to, label]) => <a class="mini" href={`#${to}`} data-go={to}>{label}</a>)}</div>
+    <div class="row"><span class="chip" id="epCount" role="status">Episode 001</span><span class="hand">{cover.echo}</span></div>
+    <p class="small">{copy.cover.picture.caption}</p>
   </div>
 </section>
 

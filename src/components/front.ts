@@ -41,3 +41,11 @@ export async function frontContent() {
   return { copy, contributions: contributionsContent(copy.projects.github), resumeSize, projects, finder, jobs, rows, first: ROWS, total: (await catalogueContent()).models.length, articles, board: await boardContent() };
 }
 export type FrontContent = NonNullable<Awaited<ReturnType<typeof frontContent>>>;
+
+// The cover's engraving (step 42) for one paper, in the widths engrave-cover.py draws. On a phone it
+// asks for less than it stands at, so the sharpest screens take the middle one, not the largest.
+export const SHORE_SIZES = '(min-width:1240px) 1114px, (min-width:900px) 94vw, (min-width:700px) 590px, 360px';
+export const shore = (paper: 'light' | 'dark') => ({
+  src: `/images/shore-${paper}-1120.avif`,
+  srcset: [750, 1120, 1650].map((width) => `/images/shore-${paper}-${width}.avif ${width}w`).join(', '),
+});
