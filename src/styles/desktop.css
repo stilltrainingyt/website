@@ -413,7 +413,7 @@ html{overflow-x:clip}
 /* ================= multi-page ================= */
 .pages{position:relative}
 .page[hidden]{display:none}
-.page.leaving{position:absolute; top:0; left:0; right:0; z-index:5; pointer-events:none; animation:turnout .6s cubic-bezier(.5,0,.75,.35) forwards}
+.page.leaving{position:absolute; top:0; left:0; right:0; z-index:5; animation:turnout .6s cubic-bezier(.5,0,.75,.35) forwards}
 .page.arriving{animation:turnin .75s cubic-bezier(.2,.8,.3,1)}
 @keyframes turnin{from{transform:perspective(2000px) translateZ(-160px) translateY(26px); opacity:.25} to{transform:none; opacity:1}}
 .small{font-family:var(--mono); font-size:12.5px; color:var(--ink-3)}
@@ -525,6 +525,8 @@ a.mini{text-decoration:none}
 @property --lz{syntax:"<length>"; inherits:false; initial-value:0px}
 @property --wire{syntax:"<number>"; inherits:false; initial-value:0}
 @property --s{syntax:"<number>"; inherits:false; initial-value:0}
+@property --p{syntax:"<number>"; inherits:false; initial-value:1}
+h1::after,h2::after{--p:inherit}
 
 /* speed (allowed change 4): while the page scrolls, the grain is inked on rather than blended, and a leaf is one flat sheet */
 .scrolling .grain{mix-blend-mode:normal; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0' result='g'/%3E%3CfeColorMatrix type='luminanceToAlpha' color-interpolation-filters='sRGB' result='l'/%3E%3CfeComposite in='g' in2='l' operator='out'/%3E%3CfeColorMatrix color-interpolation-filters='sRGB' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E")}

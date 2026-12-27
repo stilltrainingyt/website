@@ -36,7 +36,7 @@ if(window.matchMedia("(min-width:900px)").matches){
   /* ---- wire binding ---- */
   var bind=document.getElementById("bind");
   function rings(){
-    var n=Math.ceil(window.innerHeight/34)+3, h="";
+    var n=Math.ceil(window.innerHeight/34)+3, h=""; if(bind.childElementCount===n)return;
     for(var i=0;i<n;i++)h+='<span style="top:'+(i*34-24)+'px"></span>';
     bind.innerHTML=h;
   }
@@ -424,6 +424,15 @@ if(window.matchMedia("(min-width:900px)").matches){
     if(!parts){parts=leaf.querySelectorAll(".washi,.ring,.ribbon,.clipart,.pencil,.note,.scrapwrap,.pad,.plot"); readsC.set(leaf,parts);}
     for(var k=0;k<parts.length;k++)parts[k].style.setProperty("--c",v);
   }
+  /* speed (allowed change 4): a leaf's --p goes onto the parts that read it, and only when it changes */
+  var readsP=new WeakMap();
+  function putP(leaf,v){
+    if(leaf.style.getPropertyValue("--p")===v)return;
+    var parts=readsP.get(leaf);
+    if(!parts){parts=leaf.querySelectorAll("h1,h2,.sw"); readsP.set(leaf,parts);}
+    leaf.style.setProperty("--p",v);
+    for(var k=0;k<parts.length;k++)parts[k].style.setProperty("--p",v);
+  }
   function run(){
     queued=false;
     var vh=window.innerHeight, y=window.scrollY||window.pageYOffset||0;
@@ -432,10 +441,10 @@ if(window.matchMedia("(min-width:900px)").matches){
     bind.style.setProperty("--wire",(-((y*0.35)%34)).toFixed(1));
     for(var i=0;i<leaves.length;i++){
       var el=leaves[i], r=el.getBoundingClientRect();
-      if(r.bottom<-200||r.top>vh+200){ if(r.top>vh+200)el.style.setProperty("--p","0"); continue; }
+      if(r.bottom<-200||r.top>vh+200){ if(r.top>vh+200)putP(el,"0"); continue; }
       // the first leaf is already on the desk when the page opens
       var p=i===0?1:ease(clamp((vh-r.top)/(vh*0.62)));
-      el.style.setProperty("--p",p.toFixed(3));
+      putP(el,p.toFixed(3));
       var c=(r.top+r.height/2-vh/2)/vh; c=c<-1?-1:c>1?1:c;
       putC(el,c.toFixed(3));
     }
@@ -452,8 +461,16 @@ if(window.matchMedia("(min-width:900px)").matches){
   var layered=[bind,frame.querySelector(".prog")], lastY=window.scrollY;
   function layers(on){layered.forEach(function(el){el.style.willChange=on?"transform":"";}); document.documentElement.classList.toggle("scrolling",on);}
   if("onscrollend" in window){
-    window.addEventListener("scroll",function(){if(window.scrollY!==lastY){lastY=window.scrollY;layers(true);}},{passive:true});
-    window.addEventListener("scrollend",function(){layers(false);});
+    var resting=0, moves=0;
+    window.addEventListener("scroll",function(){
+      if(window.scrollY===lastY)return;
+      lastY=window.scrollY; clearTimeout(resting);
+      if(++moves===2)layers(true);
+    },{passive:true});
+    window.addEventListener("scrollend",function(){
+      clearTimeout(resting);
+      resting=setTimeout(function(){if(moves>1)layers(false);moves=0;},120);
+    });
   }
   window.addEventListener("scroll",ask,{passive:true});
   window.addEventListener("resize",ask,{passive:true});

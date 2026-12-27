@@ -38,6 +38,7 @@ test('without scripts, the page as built names every project, model, article, vi
   expect(html.match(/ data-idea /g) ?? []).toHaveLength(IDEAS);
   expect(html).not.toContain('id="gd"');
   expect(html.match(/<h1[ >]/g), 'one h1 for each edition').toHaveLength(2);
+  expect(html, 'no small label on the cover (step 41)').not.toMatch(/(Field journal|Pocket edition) · vol/i);
 });
 
 test('without scripts, the page as built gives the contribution total and a resume that is there', () => {

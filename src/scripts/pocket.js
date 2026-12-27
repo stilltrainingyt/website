@@ -44,6 +44,15 @@ if(!window.matchMedia("(min-width:900px)").matches){
     if(!parts){parts=leaf.querySelectorAll(".washi"); readsC.set(leaf,parts);}
     for(var k=0;k<parts.length;k++)parts[k].style.setProperty("--c",v);
   }
+  /* speed (allowed change 4): a leaf's --p goes onto the parts that read it, and only when it changes */
+  var readsP=new WeakMap();
+  function putP(leaf,v){
+    if(leaf.style.getPropertyValue("--p")===v)return;
+    var parts=readsP.get(leaf);
+    if(!parts){parts=leaf.querySelectorAll("h1,h2"); readsP.set(leaf,parts);}
+    leaf.style.setProperty("--p",v);
+    for(var k=0;k<parts.length;k++)parts[k].style.setProperty("--p",v);
+  }
   function run(){
     queued=false;
     var vh=window.innerHeight, y=window.scrollY||0, max=Math.max(1,root.scrollHeight-vh);
@@ -51,9 +60,9 @@ if(!window.matchMedia("(min-width:900px)").matches){
     for(var i=0;i<leaves.length;i++){
       var el=leaves[i], r=el.getBoundingClientRect();
       if(reduce)continue;
-      if(r.top>vh+200){el.style.setProperty("--p","0");continue;}
+      if(r.top>vh+200){putP(el,"0");continue;}
       if(r.bottom<-200)continue;
-      el.style.setProperty("--p",(i===0?1:ease(clamp((vh-r.top)/(vh*0.5)))).toFixed(3));
+      putP(el,(i===0?1:ease(clamp((vh-r.top)/(vh*0.5)))).toFixed(3));
       var c=(r.top+r.height/2-vh/2)/vh; putC(el,(c<-1?-1:c>1?1:c).toFixed(3));
     }
     if(!reduce){

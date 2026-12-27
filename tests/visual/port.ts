@@ -53,6 +53,14 @@ export const CSS_CHANGES: { edition: Edition; from: string; to: string; why: str
   // files, the site or any design-sample site has a .corner inside a .card, so the browser parses
   // and matches it for nothing. 169 bytes of the desktop stylesheet; the saving at 4x CPU
   // slowdown is below what the speed test can tell apart from run to run.
+  // Speed (CLAUDE.md, allowed change 4, step 41): the page turning out let presses through to the page
+  // under it, a value every element on it inherits, so starting the turn restyled the whole home page.
+  // Without it the turn restyles only the page's own box. For the 0.6 s it turns, a press on the old
+  // page now lands on that page. Measured at 4x CPU slowdown, desktop 1440 px, 11 turns each,
+  // alternated, with the other step 41 changes: styles 118 to 61 ms a turn, all the turn's work 386
+  // to 307 ms. On a busier laptop, 6 turns each: 208 to 89 and 583 to 451; phone 135 to 44 and 445 to 398.
+  { edition: 'desktop', from: 'z-index:5; pointer-events:none; animation:turnout', to: 'z-index:5; animation:turnout', why: 'allowed change 4, step 41: starting a turn no longer restyles everything on the page that leaves' },
+  { edition: 'pocket', from: 'z-index:5; pointer-events:none; animation:turnout', to: 'z-index:5; animation:turnout', why: 'allowed change 4, step 41: the same' },
   { edition: 'desktop', from: '.card .corner{position:absolute; right:0; bottom:0; width:34px; height:34px;\n  background:var(--well); border-left:3px solid var(--ink); border-top:3px solid var(--ink)}\n', to: '', why: 'allowed change 4, step 14: a rule nothing draws' },
 ];
 
@@ -70,12 +78,21 @@ export const SPEED_PROPERTIES: Record<Edition, { name: string; syntax: string; i
     { name: '--lz', syntax: '<length>', initial: '0px' },
     { name: '--wire', syntax: '<number>', initial: '0' },
     { name: '--s', syntax: '<number>', initial: '0' },
+    { name: '--p', syntax: '<number>', initial: '1' },
   ],
   pocket: [
     { name: '--wire', syntax: '<number>', initial: '0' },
     { name: '--s', syntax: '<number>', initial: '0' },
+    { name: '--p', syntax: '<number>', initial: '1' },
   ],
 };
+
+// Speed (CLAUDE.md, allowed change 4, step 41): a leaf's lift, --p, was handed down to everything on
+// the leaf, up to 224 elements restyled on each frame of a scroll. Only the leaf, the line under its
+// heading and the about page's swatches read it, so it is written onto those (putP below) and handed
+// down no further than from a heading to its line. Measured with the scrolling change below.
+export const P_READERS: Record<Edition, string> = { desktop: 'h1,h2,.sw', pocket: 'h1,h2' };
+export const P_LINES = 'h1::after,h2::after{--p:inherit}\n';
 
 // Speed (CLAUDE.md, allowed change 4, step 38). While the page scrolls, and only then, two things
 // are drawn a cheaper way. The grain's blend made the graphics chip read the whole screen back on
@@ -101,6 +118,7 @@ const WHILE_SCROLLING = `
 
 export const speedCss = (edition: Edition): string => '\n/* speed (allowed change 4): set on every frame of a scroll and read only where set */\n'
   + SPEED_PROPERTIES[edition].map((p) => `@property ${p.name}{syntax:"${p.syntax}"; inherits:false; initial-value:${p.initial}}\n`).join('')
+  + P_LINES
   + (edition === 'desktop' ? WHILE_SCROLLING : '');
 
 // The export wrapper's own small stylesheet, the same in both files.
@@ -219,6 +237,17 @@ const putC = (edition: Edition) => '  /* speed (allowed change 4): a leaf\'s --c
   + `    if(!parts){parts=leaf.querySelectorAll("${C_READERS[edition]}"); readsC.set(leaf,parts);}\n`
   + '    for(var k=0;k<parts.length;k++)parts[k].style.setProperty("--c",v);\n'
   + '  }\n';
+// Step 41: a leaf's --p, onto the leaf and the parts P_READERS names.
+const putP = (edition: Edition) => '  /* speed (allowed change 4): a leaf\'s --p goes onto the parts that read it, and only when it changes */\n'
+  + '  var readsP=new WeakMap();\n'
+  + '  function putP(leaf,v){\n'
+  + '    if(leaf.style.getPropertyValue("--p")===v)return;\n'
+  + '    var parts=readsP.get(leaf);\n'
+  + `    if(!parts){parts=leaf.querySelectorAll("${P_READERS[edition]}"); readsP.set(leaf,parts);}\n`
+  + '    leaf.style.setProperty("--p",v);\n'
+  + '    for(var k=0;k<parts.length;k++)parts[k].style.setProperty("--p",v);\n'
+  + '  }\n';
+const P_WHY = 'allowed change 4, step 41: each leaf\'s --p goes onto the parts that read it, so a scroll restyles only them';
 const SPEED_WHY = 'allowed change 4: each leaf\'s --c goes onto the parts that read it, so a scroll restyles only them';
 
 // The binding and the reading-progress bar move on every frame of a scroll, and had no layers of
@@ -231,13 +260,27 @@ const SPEED_WHY = 'allowed change 4: each leaf\'s --c goes onto the parts that r
 // the screen rose from 12 to 19-20 a second, and the slowest 5% of frames fell from 103 to 61-67 ms.
 // At 1x, four runs each: from 14-17 to 50-59 a second, and from 61-85 to 30 ms. Pocket has
 // none: it kept up already (124-136 a second), and layers saved it nothing.
+// Step 41: a scroll made of many small ones (a wheel's notches, keys, a script) ends after each, so the
+// page left and entered its scrolling state on every frame and restyled every leaf twice. It now rests
+// 0.12 s after the last one ends, and a lone jump never enters it: painted once in that state, Chrome
+// drew some edges a shade differently afterwards. Measured with --p above at 4x CPU slowdown, desktop 1440 px,
+// alternated, long tasks while scrolling at the median: 7 to 1 in four runs each, before the lone jump
+// was set apart, and 36 to 22 in six runs each as it stands, on a busier laptop.
 const SCROLL_LISTENERS = '  window.addEventListener("scroll",ask,{passive:true});\n  window.addEventListener("resize",ask,{passive:true});\n  run();\n';
 const LAYERS = `  /* speed (allowed change 4): while the page scrolls, the binding and the progress bar have layers of their own */
   var layered=[bind,frame.querySelector(".prog")], lastY=window.scrollY;
   function layers(on){layered.forEach(function(el){el.style.willChange=on?"transform":"";}); document.documentElement.classList.toggle("scrolling",on);}
   if("onscrollend" in window){
-    window.addEventListener("scroll",function(){if(window.scrollY!==lastY){lastY=window.scrollY;layers(true);}},{passive:true});
-    window.addEventListener("scrollend",function(){layers(false);});
+    var resting=0, moves=0;
+    window.addEventListener("scroll",function(){
+      if(window.scrollY===lastY)return;
+      lastY=window.scrollY; clearTimeout(resting);
+      if(++moves===2)layers(true);
+    },{passive:true});
+    window.addEventListener("scrollend",function(){
+      clearTimeout(resting);
+      resting=setTimeout(function(){if(moves>1)layers(false);moves=0;},120);
+    });
   }
 `;
 
@@ -343,10 +386,15 @@ export const SCRIPT_CHANGES: Change[] = [
     ['  function ask(){if(!queued){queued=true;requestAnimationFrame(run);}}\n',
       '  window.addEventListener("st:placed",function(e){var c=e.detail.querySelector("#cover"); if(c){cover=c; echoWrap=e.detail.querySelector("#echoWrap");}});\n  function ask(){if(!queued){queued=true;requestAnimationFrame(run);}}\n'],
   ].map(([from, to]): Change => ({ script: 'pocket', from, to, times: 1, why: 'the home page\'s parts are found in each page that has them (step 5, as decided for pages in step 4)' })),
-  { script: 'desktop', from: RUN, to: `${putC('desktop')}${RUN}`, times: 1, why: SPEED_WHY },
+  { script: 'desktop', from: RUN, to: `${putC('desktop')}${putP('desktop')}${RUN}`, times: 1, why: SPEED_WHY },
   { script: 'desktop', from: 'el.style.setProperty("--c",c.toFixed(3));', to: 'putC(el,c.toFixed(3));', times: 1, why: SPEED_WHY },
+  { script: 'desktop', from: 'el.style.setProperty("--p","0");', to: 'putP(el,"0");', times: 1, why: P_WHY },
+  { script: 'desktop', from: 'el.style.setProperty("--p",p.toFixed(3));', to: 'putP(el,p.toFixed(3));', times: 1, why: P_WHY },
+  { script: 'pocket', from: 'el.style.setProperty("--p","0");', to: 'putP(el,"0");', times: 1, why: P_WHY },
+  { script: 'pocket', from: 'el.style.setProperty("--p",(i===0?1:ease(clamp((vh-r.top)/(vh*0.5)))).toFixed(3));', to: 'putP(el,(i===0?1:ease(clamp((vh-r.top)/(vh*0.5)))).toFixed(3));', times: 1, why: P_WHY },
+  { script: 'desktop', from: '    var n=Math.ceil(window.innerHeight/34)+3, h="";\n', to: '    var n=Math.ceil(window.innerHeight/34)+3, h=""; if(bind.childElementCount===n)return;\n', times: 1, why: 'allowed change 4, step 41: every turn asks for the binding\'s rings again; they are drawn again only when their number changes' },
   { script: 'desktop', from: SCROLL_LISTENERS, to: LAYERS + SCROLL_LISTENERS, times: 1, why: 'allowed change 4: the binding and the progress bar have layers of their own while the page scrolls, so moving them paints only them; and the page says it is scrolling, for the CSS above (step 38)' },
-  { script: 'pocket', from: RUN, to: `${putC('pocket')}${RUN}`, times: 1, why: SPEED_WHY },
+  { script: 'pocket', from: RUN, to: `${putC('pocket')}${putP('pocket')}${RUN}`, times: 1, why: SPEED_WHY },
   { script: 'pocket', from: 'el.style.setProperty("--c",(c<-1?-1:c>1?1:c).toFixed(3));', to: 'putC(el,(c<-1?-1:c>1?1:c).toFixed(3));', times: 1, why: SPEED_WHY },
   { script: 'router', from: REDUCE, to: 'var reduce=false;', times: 1, why: 'allowed change 1: reduce is always off' },
   { script: 'router', from: ROUTER_GO, to: addressBlock(), times: 1, why: 'every page has its own address (your decision, step 4): go fetches and places the next page, then turns to it' },

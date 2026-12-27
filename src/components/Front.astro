@@ -1,8 +1,8 @@
 ---
 // The home page (step 33), as you approved its mock-up: the cover, then projects, models, writing
 // and videos, ideas, and about and contact, composed of the design's own pieces. All but the cover
-// is drawn once for both editions. Its words are src/data/front.yaml's (front.ts); the cover's
-// small line and Echo's words are the design's own (home.yaml). The projects' grid is the scroll
+// is drawn once for both editions. Its words are src/data/front.yaml's (front.ts); Echo's words
+// are the design's own (home.yaml). The projects' grid is the scroll
 // effects' #deck, and #premise and #why are where the skip links lead.
 import { getCollection } from 'astro:content';
 import Contributions from './Contributions.astro';
@@ -32,7 +32,6 @@ const short = (id: string) => `https://www.youtube.com/shorts/${id}`;
   <span class="ring" style="right:-40px; bottom:-30px" aria-hidden="true"></span>
   <div class="pair" style="align-items:center">
     <div class="stack">
-      <p class="eyebrow">{cover.eyebrow.desktop}</p>
       <h1>Still<br>Training</h1>
       <hr class="hr">
       <p class="lede">{copy.cover.lede}</p>
@@ -49,7 +48,7 @@ const short = (id: string) => `https://www.youtube.com/shorts/${id}`;
 <section class="leaf gridded" id="cover" data-leaf data-edition="pocket">
   <span class="washi l" aria-hidden="true"></span>
   <div class="stack">
-    <div class="row between"><p class="eyebrow">{cover.eyebrow.pocket}</p><button class="mini" id="themeBtn" type="button" data-theme-toggle aria-pressed="false">Dark paper</button></div>
+    <div class="row" style="justify-content:flex-end"><button class="mini" id="themeBtn" type="button" data-theme-toggle aria-pressed="false">Dark paper</button></div>
     <h1>Still<br>Training</h1>
     <hr class="hr">
     <p class="lede">{copy.cover.lede}</p>
