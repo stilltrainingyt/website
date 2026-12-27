@@ -43,7 +43,9 @@ const PLACES = [0, 1, 2, 3];
 const ways = [{ to: '#jobs', label: words.ways.shelf }, { to: '#compare', label: words.ways.board }, { to: '#list', label: words.ways.list }];
 ---
 <style is:inline set:html={ideasCss}></style>
-<style is:inline set:html={modelsCss}></style>
+{/* models.js keeps the thing pressed in its place itself. The rule stands here, on the one page with a
+   board: asked with :has() from the shared stylesheet, every page checked it at each change. */}
+<style is:inline set:html={`${modelsCss}:root{overflow-anchor:none}\n`}></style>
 <div data-finder data-first="12" data-count={words.count} data-counted={words.counted} data-copied={copy.copied} data-uncopied={copy.uncopied} data-fits={copy.fits} data-tight={copy.tight}>
 <div class="stage">
 <section class="leaf" id="models-start" data-leaf>

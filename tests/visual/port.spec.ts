@@ -3,7 +3,7 @@ import path from 'node:path';
 import { test, expect, SITE_DIR } from '../targets';
 import { EDITIONS } from './materials';
 import {
-  C_READERS, DESKTOP_FROM, OMITTED, SCRIPTS, SCRIPT_CHANGES, SPEED_PROPERTIES, changedScripts, omit, portedCss, portedScript,
+  C_READERS, DESKTOP_FROM, OMITTED, P_LINES, P_READERS, SCRIPTS, SCRIPT_CHANGES, SPEED_PROPERTIES, changedScripts, omit, portedCss, portedScript,
   withoutHeader, wrapperCss,
 } from './port';
 
@@ -28,7 +28,7 @@ test.describe('as written', () => {
   // fallback every var() gives it and is set by no rule, and --c reaches every part that reads it.
   test('the speed changes leave every value as it was (allowed change 4)', () => {
     for (const edition of EDITIONS) {
-      const css = portedCss(edition).replace(/\/\*[\s\S]*?\*\//g, '').replace(/@property[^{]*\{[^}]*\}/g, '');
+      const css = portedCss(edition).replace(P_LINES, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/@property[^{]*\{[^}]*\}/g, '');
       for (const p of SPEED_PROPERTIES[edition]) {
         const fallbacks = [...css.matchAll(new RegExp(`var\\(${p.name}\\s*,\\s*([^)]*)\\)`, 'g'))].map((m) => m[1].trim());
         expect(fallbacks.length, `${edition}: ${p.name} is read`).toBeGreaterThan(0);
@@ -44,6 +44,14 @@ test.describe('as written', () => {
       const js = src(`scripts/${edition}.js`);
       expect(js.match(/setProperty\("--c"/g), `${edition}: --c is written only by putC`).toHaveLength(1);
       expect(js).toContain('parts[k].style.setProperty("--c",v);');
+      // --p reaches the leaf, the headings whose lines read it, and the swatches (step 41).
+      const lifted = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+        .filter((m) => /var\(--p\b/.test(m[2]))
+        .flatMap((m) => m[1].split(','))
+        .map((selector) => selector.trim().split(/\s+/).at(-1)!)
+        .filter((part) => part !== '.leaf');
+      for (const part of lifted) expect(P_READERS[edition].split(','), `${edition}: --p is written onto ${part}`).toContain(part.replace('::after', ''));
+      expect(js.match(/setProperty\("--p"/g), `${edition}: --p is written only by putP`).toHaveLength(2);
     }
   });
 

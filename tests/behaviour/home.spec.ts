@@ -351,6 +351,7 @@ for (const view of VIEWS) {
 // The site's own home page (step 33) is another page: front.spec.ts.
 
 // Step 27: the desktop's binding and progress bar have layers of their own only while the page scrolls.
+// Since step 41 that starts with a scroll's second movement: a lone jump draws as the page at rest.
 test('desktop-1440 › the scrolling parts have layers while the page scrolls and none at rest', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   await serveFixtures(context);
@@ -359,12 +360,23 @@ test('desktop-1440 › the scrolling parts have layers while the page scrolls an
   const layers = () => page.evaluate(() => ['.bind', '.frame .prog'].map((s) => getComputedStyle(document.querySelector(s)!).willChange));
   expect(await layers()).toEqual(['auto', 'auto']);
   const during = await page.evaluate(() => new Promise<string[]>((done) => {
-    addEventListener('scroll', () => done(['.bind', '.frame .prog'].map((s) => getComputedStyle(document.querySelector(s)!).willChange)), { once: true });
+    let moves = 0;
+    addEventListener('scroll', function look() {
+      if (++moves < 2) return;
+      removeEventListener('scroll', look);
+      done(['.bind', '.frame .prog'].map((s) => getComputedStyle(document.querySelector(s)!).willChange));
+    });
     scrollTo({ top: 1500, behavior: 'smooth' });
   }));
   expect(during).toEqual(['transform', 'transform']);
   await expect.poll(layers).toEqual(['auto', 'auto']);
   expect(await page.evaluate(() => scrollY)).toBe(1500);
+  const jumped = await page.evaluate(() => new Promise<string[]>((done) => {
+    addEventListener('scroll', () => done([getComputedStyle(document.querySelector('.bind')!).willChange, document.documentElement.className]), { once: true });
+    scrollTo({ top: 600, behavior: 'instant' });
+  }));
+  expect(jumped[0]).toBe('auto');
+  expect(jumped[1]).not.toContain('scrolling');
   await context.close();
 });
 
@@ -383,7 +395,12 @@ for (const paper of ['light', 'dark'] as const) {
     const atRest = await drawn();
     expect([atRest[0], atRest[2]]).toEqual([paper === 'light' ? 'multiply' : 'screen', 'preserve-3d']);
     const during = await page.evaluate(() => new Promise<string[]>((done) => {
-      addEventListener('scroll', () => done((window as unknown as { drawn: () => string[] }).drawn()), { once: true });
+      let moves = 0;
+      addEventListener('scroll', function look() {
+        if (++moves < 2) return;
+        removeEventListener('scroll', look);
+        done((window as unknown as { drawn: () => string[] }).drawn());
+      });
       scrollTo({ top: 1500, behavior: 'smooth' });
     }));
     expect([during[0], during[2]]).toEqual(['normal', 'flat']);

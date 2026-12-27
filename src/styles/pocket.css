@@ -227,7 +227,7 @@ input[type=range]::-moz-range-thumb{width:30px; height:30px; border-radius:0; ba
 /* ================= multi-page ================= */
 .pages{position:relative}
 .page[hidden]{display:none}
-.page.leaving{position:absolute; top:0; left:0; right:0; z-index:5; pointer-events:none; animation:turnout .6s cubic-bezier(.5,0,.75,.35) forwards}
+.page.leaving{position:absolute; top:0; left:0; right:0; z-index:5; animation:turnout .6s cubic-bezier(.5,0,.75,.35) forwards}
 .page.arriving{animation:turnin .75s cubic-bezier(.2,.8,.3,1)}
 @keyframes turnin{from{transform:perspective(2000px) translateZ(-160px) translateY(26px); opacity:.25} to{transform:none; opacity:1}}
 .small{font-family:var(--mono); font-size:12.5px; color:var(--ink-3)}
@@ -337,3 +337,5 @@ a.mini{text-decoration:none}
 /* speed (allowed change 4): set on every frame of a scroll and read only where set */
 @property --wire{syntax:"<number>"; inherits:false; initial-value:0}
 @property --s{syntax:"<number>"; inherits:false; initial-value:0}
+@property --p{syntax:"<number>"; inherits:false; initial-value:1}
+h1::after,h2::after{--p:inherit}

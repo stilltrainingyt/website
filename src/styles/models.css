@@ -68,7 +68,6 @@
 /* The models page's four sheets (step 36), from the design's own pieces: its step cards for where
    to start, its flip cards for the jobs, its note and clip (ideas.css) on the sunk leaf for the
    board, and its field, which its menus follow. */
-:root:has(#board){overflow-anchor:none} /* models.js keeps the thing pressed in its place itself */
 #shelf h2,#board h2,#catalogue h2{scroll-margin-top:var(--space-72px)}
 #models-start h2,#shelf h2,#board h2,#catalogue h2{outline:none}
 /* The ways around the page (step 37): the design's field and small buttons. */

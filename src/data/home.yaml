@@ -5,6 +5,7 @@
 # what the cabinet's folders hold, come from the content files.
 home:
   cover:
+    # Only the design's own home page shows this line; the site's leaves it out (step 41).
     eyebrow:
       desktop: Field journal · vol. 01 · no. 1
       pocket: Pocket edition · vol. 01
