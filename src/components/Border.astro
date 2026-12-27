@@ -1,0 +1,8 @@
+---
+// A border from the preview you approved (step 43): a strip of ornament, drawn along the foot of a
+// leaf, or across the whole page with `wide`. The patterns are files in public/images/, one for each
+// paper, and repeat along the strip (history.css).
+interface Props { pattern: 'ambi' | 'steps' | 'vine' | 'twist' | 'jaali' | 'circuit'; wide?: boolean }
+const { pattern, wide } = Astro.props;
+---
+<div class:list={['border', wide && 'wide', pattern === 'circuit' && 'thin']} aria-hidden="true"><i style={`--light:url(/images/border-${pattern}-light.svg);--dark:url(/images/border-${pattern}-dark.svg)`}></i></div>

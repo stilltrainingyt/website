@@ -91,6 +91,77 @@ models:
       study: What 4,486 models say about size and skill.
       guide: The best models for each job, and why each stands where it does.
       open: Open
+    # The great days of AI (step 43). picture: names files in public/images/, drawn by engravings.py. A
+    # day leads to a section of the page, or with job: opens the whole list at that job.
+    # The Senate's words and the oath are from the hearing's transcript (techpolicy.press, 3 December 2026).
+    moments:
+      way: Big moments
+      big:
+        picture: moment-senate
+        when: 3 December 2026 · Washington
+        title: The chips go before the Senate
+        alt: "Engraving: Jensen Huang stands with his right hand raised before a curved bench of senators, under a computer chip drawn as a sun"
+        text:
+          - "Jensen Huang, Nvidia’s chief executive, is sworn in by the Senate Banking Committee. The subject is export rules: who may buy the most powerful AI chips."
+          - "This page is the other end of that story: models small enough to run at home."
+        said: "He told them: “open models are important to America’s freedom to innovate.”"
+      eyebrow: Big moments · 1956 to 2025
+      title: Six windows on how we got here
+      lede: Each window opens on a day that changed what these models can do, and points to a kind of model you can try today.
+      days:
+        - door: greece
+          picture: moment-dart
+          when: 1956 · Dartmouth College
+          title: A field gets its name
+          alt: "Engraving: four people around a blackboard that asks “A.I.?”, before a college hall"
+          text: "A few mathematicians and engineers meet for a summer workshop. Their proposal, written a year earlier, is credited with the words “artificial intelligence”."
+          go: See the full list
+          to: "#list"
+        - door: egypt
+          picture: moment-chess
+          when: 11 May 1997 · New York
+          title: The champion resigns
+          alt: "Engraving: a man plays chess against a tall computer, a fallen king on the floor"
+          text: IBM’s Deep Blue beats Garry Kasparov 3½ to 2½. It can play chess, and nothing else.
+          go: Specialist models
+          to: "#list"
+          job: domain
+        - door: india
+          picture: moment-cards
+          when: 2012 · Toronto
+          title: Two graphics cards
+          alt: "Engraving: two graphics cards above photographs of a cat, a flower and a boat"
+          text: AlexNet learns to name photographs on two gaming cards. Its error rate is 15.3%. The runner-up’s is 26.2%.
+          go: Vision models
+          to: "#list"
+          job: vision
+        - door: greece
+          picture: moment-go
+          when: March 2016 · Seoul
+          title: Move 37
+          alt: "Engraving: a Go board stretching to a palace and hills, one black stone shining"
+          text: AlphaGo beats Lee Sedol 4 to 1. By its own estimate, a human would have played this move once in 10,000 times.
+          go: Reasoning models
+          to: "#list"
+          job: reasoning
+        - door: egypt
+          picture: moment-chat
+          when: 30 November 2022
+          title: A box you can type in
+          alt: "Engraving: a speech bubble reading “Ask me anything” rises like a sun over a sea of small boats"
+          text: ChatGPT opens to the public. Talking to a computer stops being science fiction and becomes a habit.
+          go: General chat models
+          to: "#list"
+          job: chat
+        - door: india
+          picture: moment-weights
+          when: 20 January 2025
+          title: The weights are shared
+          alt: "Engraving: ones and zeros stream from an open chest to a laptop, an unlocked padlock beside it"
+          text: DeepSeek releases R1 under the MIT licence, with six smaller versions. The smallest can run on a laptop.
+          go: Models for small computers
+          to: "#list"
+          job: small
     shelf:
       title: Browse by the work you do
       lede: Each card names the best model for a job. Turn it over for the best three, and press one to pin it to the comparison board below.

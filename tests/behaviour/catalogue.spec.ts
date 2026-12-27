@@ -48,7 +48,10 @@ test('without scripts every family is there to read', async ({ browser }) => {
   await expect(page.locator('#models-start .stepcards a')).toHaveCount(3);
   // What needs scripts is left out; the way to the list is a plain link.
   await expect(page.locator('[data-look]')).toBeHidden();
-  await expect(page.locator('.mways a:visible')).toHaveText(['Full list']);
+  await expect(page.locator('.mways a:visible')).toHaveText(['Big moments', 'Full list']);
+  // The great days of AI are there to read, and each leads to the list.
+  await expect(page.locator('#windows .door:visible')).toHaveCount(6);
+  expect(await page.locator('#windows .door').evaluateAll((all) => all.map((a) => a.getAttribute('href')))).toEqual(Array(6).fill('#list'));
   await context.close();
 });
 
@@ -182,12 +185,12 @@ for (const view of VIEWS) {
       await expect(page.locator('[data-compare]')).toContainText('21 GB');
     });
 
-    test('the page is four sheets, and a job\'s card opens the list at that job', async ({ page }) => {
+    test('the page is four sheets with the great days of AI among them, and a job\'s card opens the list at that job', async ({ page }) => {
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(e.message));
       await page.goto(PAGE);
       await expect(page.locator('#models-start, #shelf, #board, #catalogue')).toHaveCount(4);
-      expect(await page.locator('[data-finder] section').evaluateAll((all) => all.map((sheet) => sheet.id))).toEqual(['models-start', 'shelf', 'board', 'catalogue']);
+      expect(await page.locator('[data-finder] section').evaluateAll((all) => all.map((sheet) => sheet.id))).toEqual(['models-start', 'moments', 'windows', 'shelf', 'board', 'catalogue']);
       expect(await page.locator('#models-start .stepcards a').evaluateAll((all) => all.map((a) => a.getAttribute('href')))).toEqual(['/laptop/', '/bigger-or-better/', '/writing/best-local-llms-ollama-models-2027/']);
       // One card for each job; the best three are the guide's.
       await expect(page.locator('#shelf .flipcard')).toHaveCount(12);
@@ -222,9 +225,11 @@ for (const view of VIEWS) {
         await expect(page.locator(title)).toBeInViewport({ ratio: 0.99 });
       };
       // The search and every way are on the first screen, and the ways on one line.
-      const look = page.locator('[data-look] input'), ways = page.locator('.mways a');
+      const look = page.locator('[data-look] input'), ways = page.locator('.mways a:visible');
+      // A phone's screen has no room for the way to the great days, which come next there anyway.
+      const big = view.width >= 900 ? ['Big moments'] : [];
       await expect(look).toBeInViewport({ ratio: 0.99 });
-      await expect(ways).toHaveText(['By job', 'Compare', 'Full list']);
+      await expect(ways).toHaveText([...big, 'By job', 'Compare', 'Full list']);
       for (const way of await ways.all()) await expect(way).toBeInViewport({ ratio: 0.99 });
       expect(new Set(await ways.evaluateAll((all) => all.map((way) => Math.round(way.getBoundingClientRect().top)))).size).toBe(1);
 
@@ -255,6 +260,32 @@ for (const view of VIEWS) {
       await lands('#jobs');
       const cards = await page.locator('#shelf .card.front').evaluateAll((all) => all.map((one) => { const box = one.getBoundingClientRect(); return { left: box.left, right: box.right, spare: one.clientWidth - one.scrollWidth }; }));
       for (const one of cards) { expect(one.left).toBeGreaterThanOrEqual(0); expect(one.right).toBeLessThanOrEqual(view.width); expect(one.spare).toBeGreaterThanOrEqual(0); }
+      expect(errors).toEqual([]);
+    });
+
+    test('the great days of AI show their own paper\'s pictures, stand within the screen, and lead to the list at their job', async ({ page }) => {
+      const errors: string[] = [], fetched: string[] = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      page.on('request', (r) => { if (/\/(moment|border)-/.test(r.url())) fetched.push(r.url()); });
+      await page.goto(PAGE);
+      const doors = page.locator('#windows .door');
+      for (const door of await doors.all()) { await door.scrollIntoViewIfNeeded(); await expect.poll(() => door.locator('img:visible').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0); }
+      await page.locator('#moments img:visible').scrollIntoViewIfNeeded();
+      await expect.poll(() => page.locator('#moments img:visible').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+      expect(fetched.length).toBeGreaterThan(0);
+      for (const url of fetched) expect(url).toContain('-light');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+      // Scrolled well into view, each doorway has come to rest in its own place.
+      await doors.nth(2).evaluate((door) => scrollTo({ top: door.getBoundingClientRect().top + scrollY - 60, behavior: 'instant' }));
+      await expect.poll(() => doors.nth(2).evaluate((door) => new DOMMatrix(getComputedStyle(door).transform).isIdentity && ['none', '0px', '0%'].includes(getComputedStyle(door).translate))).toBe(true);
+      // The one whose job the list has opens it there; the one without a job leads to the whole list.
+      const vision = doors.filter({ hasText: 'Two graphics cards' });
+      await vision.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(400);
+      await vision.click();
+      await expect(page.locator('#list')).toBeFocused();
+      await expect(page.locator('[data-undo]')).toHaveText(['Vision and OCR ×']);
+      expect(new URL(page.url()).hash).toBe('');
       expect(errors).toEqual([]);
     });
 
