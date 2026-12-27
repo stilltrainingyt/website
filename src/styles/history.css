@@ -13,7 +13,7 @@
 .border{--strip:var(--space-44px); overflow:clip; background:var(--leaf); border-block:var(--space-3px) solid var(--ink)}
 .border.thin{--strip:var(--space-38px)}
 .border+.border{border-top:0}
-.border i{display:block; height:var(--strip); width:calc(100% + var(--size-120px)); margin-left:calc(var(--size-60px) * -1); background:var(--light) repeat-x}
+.border i{display:block; height:var(--strip); width:calc(100% + var(--size-120px)); margin-left:calc(var(--size-60px) * -1); background:var(--light) 0 0/auto 100% repeat-x}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .border i{background-image:var(--dark)}}
 :root[data-theme="dark"] .border i{background-image:var(--dark)}
 .leaf.footed{padding-bottom:var(--space-104px)}
