@@ -163,3 +163,35 @@ for (const view of VIEWS) {
     });
   });
 }
+
+// The cover's engraving (step 42).
+for (const view of VIEWS) {
+  for (const paper of ['light', 'dark'] as const) {
+    test(`${view.name} › ${paper} paper: the cover fetches its own engraving alone, Echo leaps, and the other paper brings the other`, async ({ browser }) => {
+      const context = await browser.newContext({ viewport: { width: view.width, height: view.height }, isMobile: view.mobile, hasTouch: view.mobile, colorScheme: paper });
+      const page = await context.newPage();
+      const errors = watchErrors(page);
+      const fetched: string[] = [];
+      page.on('request', (r) => { if (/\/images\/(echo-)?shore-/.test(r.url())) fetched.push(r.url()); });
+      await openHome(page);
+      const shown = () => page.locator('.shore img').filter({ visible: true }).evaluateAll((all) => (all as HTMLImageElement[]).filter((img) => img.naturalWidth > 0).map((img) => img.currentSrc));
+      const other = paper === 'light' ? 'dark' : 'light';
+      await expect.poll(shown).toHaveLength(2);
+      for (const src of [...await shown(), ...fetched]) expect(src).toContain(`shore-${paper}`);
+      // Asked for ahead and shown, but fetched once.
+      expect(new Set(fetched).size).toBe(fetched.length);
+
+      const echo = page.getByRole('button', { name: 'Send Echo round for one more episode' });
+      await echo.click();
+      expect(await echo.evaluate((button) => getComputedStyle(button).animationName)).toBe('leap');
+      await expect(page.locator('#epCount').filter({ visible: true })).toHaveText('Episode 002');
+      await expect(echo).not.toHaveClass(/\bgo\b/);
+
+      await page.locator('#themeBtn').filter({ visible: true }).click();
+      await expect.poll(async () => (await shown()).filter((src) => src.includes(`shore-${other}`))).toHaveLength(2);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+      expect(errors).toEqual([]);
+      await context.close();
+    });
+  }
+}

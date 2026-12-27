@@ -6,5 +6,6 @@ design-reference/** -text
 
 *.png binary
 *.webp binary
+*.avif binary
 *.woff2 binary
 *.pdf binary

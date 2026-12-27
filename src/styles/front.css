@@ -17,3 +17,30 @@
 .resumeframe{display:block; padding:var(--space-16px); background:var(--well)}
 .resumeframe img{display:block; width:100%; height:auto; box-sizing:border-box; border:1px solid var(--rule-major)}
 .resumeframe:focus-visible{outline:4px solid var(--accent-text); outline-offset:4px}
+
+/* The cover's engraving (step 42), as you approved it in the preview. The percentages are Echo's place
+   on the picture, as engrave-cover.py prints them. */
+.engraved{padding:0}
+.engraved::before{z-index:1}
+.engraved .scene{position:relative; border-bottom:var(--space-3px) solid var(--ink)}
+.engraved>.stack{padding:var(--space-22px) var(--space-50px) var(--space-40px)}
+.engraved .title{position:absolute; left:var(--space-50px); top:var(--space-46px); z-index:2}
+.shore{position:relative}
+.shore .land{display:block; width:100%; height:auto}
+.shore .land.dk{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .shore .land.lt{display:none} :root:not([data-theme="light"]) .shore .land.dk{display:block}}
+:root[data-theme="dark"] .shore .land.lt{display:none}
+:root[data-theme="dark"] .shore .land.dk{display:block}
+.shore .echowrap{display:block; position:absolute; left:46.55%; top:64.27%; width:26%; z-index:2; perspective:900px;
+  translate:calc(var(--s,0) * 130px) calc(var(--s,0) * -44px); rotate:calc(var(--s,0) * 22deg)}
+.shore .echobtn{width:100%}
+.shore .echo{width:100%; filter:none; transform:rotateX(var(--ex,0deg)) rotateY(var(--ey,0deg))}
+.shore .echobtn.go{animation:leap 1.3s cubic-bezier(.3,.1,.3,1)}
+@keyframes leap{0%{transform:none; opacity:1} 30%{transform:translate(26%,-22%) rotate(8deg); opacity:1} 55%{transform:translate(58%,24%) rotate(40deg); opacity:0}
+  56%{transform:translate(-26%,34%) rotate(-38deg); opacity:0} 80%{transform:translate(-4%,-12%) rotate(-6deg); opacity:1} 100%{transform:none; opacity:1}}
+@media not all and (min-width:900px){
+  .engraved>.stack{padding:var(--space-26px) var(--space-20px)}
+  .engraved .scene{overflow:hidden; border-top:var(--space-3px) solid var(--ink)}
+  .shore{--wide:max(100%,calc(var(--size-250px) * 2)); width:var(--wide); margin-left:calc((100% - var(--wide)) * .66)}
+  .shore .echowrap{translate:calc(var(--s,0) * 40px) calc(var(--s,0) * -14px)}
+}

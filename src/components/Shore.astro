@@ -1,0 +1,19 @@
+---
+// The home cover's engraving (step 42), as you approved it in the preview: three shores under one
+// sun, drawn by engrave-cover.py, and Echo leaping from the sea on a picture of its own, so the
+// design's scroll, tilt and "one more episode" move it. It is placed and sized in front.css.
+//
+// Each picture comes for light and for dark paper, and both editions' covers are in the page. A
+// lazy picture that is not shown is not fetched, so a visitor gets only the one in front of them.
+// Front.astro asks for the one of the visitor's own setting ahead, or it would wait for the styles.
+import { shore, SHORE_SIZES } from './front';
+interface Props { alt: string }
+const { alt } = Astro.props;
+const papers = [['light', 'lt', 'echoLt'], ['dark', 'dk', 'echoDk']] as const;
+---
+<div class="shore">
+  {papers.map(([paper, shown]) => <img class={`land ${shown}`} alt={alt} {...shore(paper)} sizes={SHORE_SIZES} width="1650" height="1125" loading="lazy" fetchpriority="high">)}
+  <div class="echowrap" id="echoWrap"><button class="echobtn" id="echoBtn" type="button" aria-label="Send Echo round for one more episode">
+    {papers.map(([paper, shown, id]) => <img class={`echo ${shown}`} id={id} alt="" src={`/images/echo-shore-${paper}.webp`} width="429" height="264" loading="lazy">)}
+  </button></div>
+</div>

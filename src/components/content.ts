@@ -526,6 +526,8 @@ export const Front = z.strictObject({
   name: text,
   cover: z.strictObject({
     lede: text, now: z.strictObject({ label: text, text }),
+    // The engraving over the words (step 42): what it shows, and the line under it.
+    picture: z.strictObject({ alt: text, caption: text }),
     pills: z.strictObject({ projects: text, models: text, writing: text, videos: text, ideas: text, about: text, resume: text }),
   }),
   projects: z.strictObject({
