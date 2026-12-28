@@ -66,6 +66,61 @@ for (const view of VIEWS) {
       expect(errors).toEqual([]);
     });
 
+    for (const how of ['opened', 'turned to']) test(`the long walk stays folded until it nears, holds the window while the scroll carries it past, and lets go, ${how}`, async ({ page }) => {
+      const errors = watchErrors(page);
+      await openHome(page);
+      if (how === 'turned to') {
+        await page.locator('[data-route="episodes"]:visible').first().click();
+        await expect(page.locator('[data-page="home"]')).toHaveCount(0);
+        await page.goBack();
+        await expect(page.locator('.arriving')).toHaveCount(0);
+      }
+      const pin = page.locator('.walkpin');
+      await expect(pin, 'opened once the page is still, so it can be read and searched').not.toHaveClass(/far/, { timeout: 8000 });
+      const start = () => page.locator('.walk').evaluate((walk) => walk.getBoundingClientRect().top + scrollY);
+      const go = async (y: number) => { await page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), y); };
+      await go(await start() - 40);
+      await expect(page.locator('.walktrack')).toHaveClass(/tied/);
+      const from = await start();
+      const run = await page.locator('.walk').evaluate((walk) => (walk as HTMLElement).offsetHeight - walk.querySelector<HTMLElement>('.walkpin')!.offsetHeight);
+      const top = () => pin.evaluate((e) => Math.abs(e.getBoundingClientRect().top));
+      const lefts: number[] = [];
+      for (const part of [0, 0.5, 1]) {
+        await go(from + run * part);
+        await expect.poll(top, `held at ${part}`).toBeLessThan(2);
+        lefts.push(await page.locator('.walktrack').evaluate((e) => e.getBoundingClientRect().left));
+      }
+      expect(lefts[0]! - lefts[1]!).toBeGreaterThan(run * 0.4);
+      const end = await page.locator('.walktrack').evaluate((e) => e.getBoundingClientRect().right - innerWidth);
+      expect(Math.abs(end), 'the last drawing ends at the edge of the window').toBeLessThan(2);
+      await go(from + run + 200);
+      await expect.poll(top, 'let go').toBeGreaterThan(190);
+      for (const img of await page.locator('.walktrack img:visible').all()) await expect.poll(() => img.evaluate((e) => (e as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+      expect(errors).toEqual([]);
+    });
+
+    test('a dot of the long walk leads to its stop, and shows where the visitor is', async ({ page }) => {
+      await openHome(page);
+      await page.locator('.walk').scrollIntoViewIfNeeded();
+      await page.evaluate(() => scrollTo({ top: document.querySelector('.walk')!.getBoundingClientRect().top + scrollY, behavior: 'instant' }));
+      await expect(page.locator('.walktrack')).toHaveClass(/tied/);
+      await page.locator('[data-stop="5"]').click();
+      const lit = () => page.locator('[data-stop] span').evaluateAll((all) => all.flatMap((dot, i) => getComputedStyle(dot, '::after').opacity === '1' ? [i] : []));
+      await expect.poll(lit).toEqual([5]);
+      await expect.poll(() => page.locator('.walktrack figure').nth(5).evaluate((e) => { const box = e.getBoundingClientRect(); return Math.abs(box.left + box.width / 2 - innerWidth / 2); })).toBeLessThan(30);
+    });
+
+    test('for a visitor who asked for less motion, the long walk is a strip to scroll sideways', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await openHome(page);
+      const view = page.locator('.walkview');
+      await view.scrollIntoViewIfNeeded();
+      await expect(page.locator('.walkbar')).toBeHidden();
+      expect(await page.locator('.walk').evaluate((e) => (e as HTMLElement).offsetHeight - e.querySelector<HTMLElement>('.walkpin')!.offsetHeight)).toBeLessThan(2);
+      expect(await view.evaluate((e) => { e.scrollLeft = 1e6; return e.scrollLeft; })).toBeGreaterThan(500);
+      await expect(page.getByRole('heading', { name: 'A city grown from a chip' })).toBeInViewport();
+    });
+
     test('the finder shows the models that fit, copies a command, and hands a name to the catalogue', async ({ page }) => {
       const errors = watchErrors(page);
       await copies(page);

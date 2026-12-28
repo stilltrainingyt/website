@@ -5,6 +5,7 @@
 // models.js's own: data-way leads to a section, data-open opens the list at a job.
 import Border from './Border.astro';
 import Door from './Door.astro';
+import borderCss from '../styles/border.css?raw';
 import historyCss from '../styles/history.css?raw';
 import type { CatalogueContent } from './models';
 
@@ -12,7 +13,7 @@ interface Props { moments: NonNullable<CatalogueContent['copy']['catalogue']['mo
 const { moments: { big, eyebrow, title, lede, days }, jobs } = Astro.props;
 for (const { job } of days) if (job && !jobs.some(({ id }) => id === job)) throw new Error(`models.yaml: catalogue.moments leads to a job the list does not have: ${job}`);
 ---
-<style is:inline set:html={historyCss}></style>
+<style is:inline set:html={borderCss + historyCss}></style>
 <Border pattern="steps" wide /><Border pattern="circuit" wide />
 <section class="mural" id="moments" aria-labelledby="moments-title">
   <div class="view">{(['light', 'dark'] as const).map((paper) => <img class={`on${paper}`} alt={big.alt} src={`/images/${big.picture}-${paper}-1440.avif`} srcset={`/images/${big.picture}-${paper}-900.avif 900w, /images/${big.picture}-${paper}-1440.avif 1440w`} sizes="(min-width:900px) 100vw, 450px" width="1440" height="800" loading="lazy" decoding="async">)}</div>

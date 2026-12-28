@@ -355,7 +355,290 @@ def weights():
     echo(s,536,440,150)
     s.out('moment-weights',(648,),'india')
 
-PICTURES=[senate,dart,chess,cards,go,chat,weights]
+# The home page's long walk (step 45): one wind from a cave to a city of chips, in ten tiles that join edge to edge.
+H=900; G=720
+TW=[1080,720,720,720,720,720,720,720,720,1080]; X0=[sum(TW[:i]) for i in range(10)]
+R0,R1=790,862     # the road: two unbroken lines, and a surface that changes with the age
+def pyramid(s,ax,ay,hw,h,base):
+    x,y=s.x,s.y; L=(ax-hw,base);R=(ax+hw,base);A=(ax,ay);M=(ax+hw*.34,base)
+    s.poly([A,L,M],.16+.1*np.sin(y/9.)*0,y,9); s.poly([A,M,R],.72,y+.25*x,7,cross=True)
+    n=int((base-ay)/17)
+    for i in range(1,n):
+        yy=ay+(base-ay)*i/n; q=i/n
+        for j in range(int(q*8)+1):
+            xx=ax-hw*q+(hw*q*1.34)*((j+.5*(i%2))/(q*8+1)); s.ln([(xx,yy),(xx,yy+(base-ay)/n)],1)
+        s.ln([(ax-hw*q,yy),(ax+hw*.34*q,yy)],1)
+def temple(s,x0,base,w,h):
+    x,y=s.x,s.y; st=h*.05
+    for i in range(3): s.poly([(x0-(3-i)*st,base-i*st),(x0+w+(3-i)*st,base-i*st),(x0+w+(3-i)*st,base-(i+1)*st),(x0-(3-i)*st,base-(i+1)*st)],.12,line=2)
+    b=base-3*st; top=b-h*.55
+    s.poly([(x0+w*.02,b),(x0+w*.98,b),(x0+w*.98,top),(x0+w*.02,top)],.86,y,6,2,True)
+    n=6; cw=w/(n*1.62)
+    for i in range(n):
+        c=x0+w*(.055+.89*i/(n-1)); m=[(c-cw*.5,b),(c+cw*.5,b),(c+cw*.42,top+h*.045),(c-cw*.42,top+h*.045)]
+        s.poly(m,np.clip(.08+.75*((x-c)/cw+.12),0,.8),x,5,2)
+        for k in(-.2,.05,.27): s.ln([(c+cw*k,b),(c+cw*k*.85,top+h*.05)],1)
+        s.poly([(c-cw*.62,top),(c+cw*.62,top),(c+cw*.42,top+h*.05),(c-cw*.42,top+h*.05)],.05,line=2)
+    s.poly([(x0-w*.02,top),(x0+w*1.02,top),(x0+w*1.02,top-h*.13),(x0-w*.02,top-h*.13)],.14,y,8,3)
+    for i in range(13): c=x0+w*(i+.5)/13; [s.ln([(c+k,top-h*.11),(c+k,top-h*.02)],2) for k in(-4,0,4)]
+    e=top-h*.13; s.poly([(x0-w*.06,e),(x0+w*1.06,e),(x0+w*.5,e-h*.25)],.1,y,8,4); s.poly([(x0+w*.06,e-h*.03),(x0+w*.94,e-h*.03),(x0+w*.5,e-h*.21)],.55,y+.3*x,6,2)
+def stupa(s,cx,base,r):
+    x,y=s.x,s.y; b=base-r*.32
+    s.poly([(cx-r*1.22,base),(cx+r*1.22,base),(cx+r*1.16,b),(cx-r*1.16,b)],np.clip(.2+.35*(x-cx)/r,.08,.7),y,8,3)
+    d=np.hypot(x-cx,(y-b)*1.08); m=(d<r)&(y<b); q=np.clip(d/r,0,1)
+    s.put(m,np.clip(.2+.55*((x-cx)*.75+(y-(b-r*.5))*.25)/r+.1*q,.04,.8),r*1.0*np.arcsin(np.clip((b-y)/np.sqrt(np.maximum(r*r-(x-cx)**2,1)),-1,1))*1.0,8,True)
+    ImageDraw.Draw(s.edge).arc([cx-r,b-r/1.08,cx+r,b+r/1.08],180,360,fill=255,width=4)
+    t=b-r/1.08
+    s.poly([(cx-r*.2,t+6),(cx+r*.2,t+6),(cx+r*.2,t-r*.2),(cx-r*.2,t-r*.2)],.25,x,7,3)
+    for k in range(4): s.ln([(cx-r*.2,t-r*.05*k),(cx+r*.2,t-r*.05*k)],2)
+    s.ln([(cx,t-r*.2),(cx,t-r*.62)],4)
+    for i,f in enumerate((.2,.15,.1)): yy=t-r*(.32+.1*i); s.poly([(cx+r*f*math.cos(v*math.pi/12),yy-r*.055*math.sin(v*math.pi/12)) for v in range(13)],.95,line=2)
+    for i in range(3):
+        yy=base-r*(.03+.1*i); s.ln([(cx-r*1.5,yy),(cx+r*1.5,yy)],3)
+    for i in range(31): c=cx-r*1.5+3*r*i/30; s.ln([(c,base),(c,base-r*.27)],3)
+def torana(s,cx,base,h):
+    x=s.x; w=h*.56
+    for sg in(-1,1): s.poly([(cx+sg*w*.42-h*.045,base),(cx+sg*w*.42+h*.045,base),(cx+sg*w*.42+h*.045,base-h*.98),(cx+sg*w*.42-h*.045,base-h*.98)],np.clip(.3+(x-cx-sg*w*.42)/(h*.1),.05,.75),x*0+s.y,6,3)
+    for i in range(3):
+        yy=base-h*(.6+.15*i); W=w*.82; p=[(cx-W+2*W*k/20,yy-h*.035*math.cos((k/20-.5)*math.pi)) for k in range(21)]
+        s.poly(p+[(a,b-h*.065) for a,b in p[::-1]],.18,s.y,7,3)
+        for sg in(-1,1): ImageDraw.Draw(s.edge).ellipse([cx+sg*W-h*.035,yy-h*.07,cx+sg*W+h*.035,yy],outline=255,width=3)
+    c,cy=cx,base-h*1.09; r=h*.07; ImageDraw.Draw(s.edge).ellipse([c-r,cy-r,c+r,cy+r],outline=255,width=4)
+    for k in range(8): s.ln([(c,cy),(c+r*math.cos(k*math.pi/4),cy+r*math.sin(k*math.pi/4))],2)
+def palm(s,x0,base,h,lean=0):
+    top=(x0+lean,base-h); tw=h*.028
+    s.poly([(x0-tw*1.3,base),(x0+lean*.35-tw,base-h*.5),(top[0]-tw*.7,top[1]),(top[0]+tw*.7,top[1]),(x0+lean*.35+tw,base-h*.5),(x0+tw*1.3,base)],.55,s.y,6,2)
+    for ang,L in((-172,.46),(-150,.5),(-122,.46),(-90,.4),(-58,.46),(-30,.5),(-8,.46)):
+        a=math.radians(ang); L*=h; mid=[]
+        for i in range(13): q=i/12; mid.append((top[0]+L*q*math.cos(a),top[1]+L*q*math.sin(a)*.8+L*.62*q*q))
+        up=[];dn=[]
+        for i,(px,py) in enumerate(mid):
+            q=i/12; wd=h*.05*math.sin(math.pi*min(1,q*.9+.08)); up.append((px,py-wd*.7)); dn.append((px,py+wd*(1.5 if i%2 else .6)))
+        s.poly(up+dn[::-1],.8,s.x*.7+s.y*.7,5,2); s.ln(mid,1)
+def cypress(s,x0,base,h):
+    p=[(x0+h*.12*math.sin(q*math.pi)**.7*sg,base-h*q) for sg,R in((1,[i/14 for i in range(15)]),(-1,[i/14 for i in range(14,-1,-1)])) for q in R]
+    s.poly(p,.78,s.x+.5*s.y,6,2)
+def robed(s,x,b,h,f=1,arm='down',seat=False,beard=True,tone=.3):
+    k=h/100.; ph=s.x*.95+s.y*.12
+    if seat:
+        shp(s,x,b,k,f,[(-22,0),(16,0),(16,26),(-22,26)],.15,s.y,7,3,False,9)
+        body=[(-14,62),(-4,66),(8,60),(12,42),(32,38),(36,30),(34,4),(20,1),(16,22),(-8,20),(-17,30)]; hd=(1,74)
+    else: body=[(-13,78),(-3,84),(8,80),(14,68),(13,44),(17,3),(6,0),(-13,1),(-17,4),(-15,40)]; hd=(0,91)
+    shp(s,x,b,k,f,body,np.clip(tone+.4*np.sin((s.x-x)/(3.4*k))*.6+.25*f*(s.x-x)/(20*k),.04,.85),ph,6,3,True,11)
+    top=body[0][1]
+    for q in range(4): s.ln([(x+f*(-10+q*6)*k,b-(top-6-q*3)*k),(x+f*(-2+q*5)*k,b-(top*.55)*k),(x+f*(-9+q*8)*k,b-(8 if not seat else 24)*k)],2)
+    A={'up':[(6,76),(12,79),(17,92),(19,106),(16,107),(12,93),(5,72)],'out':[(6,74),(14,72),(28,69),(38,70),(38,66),(27,64),(8,64)],'down':[(8,74),(13,66),(14,50),(11,42),(8,50),(6,66)],'chin':[(6,58),(14,52),(16,62),(6,71),(3,68),(10,60),(9,57)]}[arm]
+    if seat and arm!='chin': A=[(a,c-17) for a,c in A]
+    shp(s,x,b,k,f,A,.12,None,6,3)
+    hx,hy=x+f*hd[0]*k,b-hd[1]*k
+    shp(s,hx,hy,k,f,[(-6,-4),(-7,3),(-3,8),(3,8),(6,4),(6.5,1),(8.6,-1),(6.4,-2.4),(5.6,-6),(1,-8),(-4,-7)],.08,None,6,3,True,7)
+    shp(s,hx,hy,k,f,[(-7.4,-5),(-8,3),(-4,9),(3,8.6),(4,6),(-1,5),(-3,0),(-4,-6)],.8,s.x,5,2)
+    if beard: shp(s,hx,hy,k,f,[(0,-3),(6.6,-3.4),(7,-8),(3,-15),(-2,-9)],.6,s.x,5,2)
+    s.ln([(hx+f*3.4*k,hy-2.2*k),(hx+f*5.2*k,hy-2.0*k)],3)
+def wheel(s,x,y,r,n=6):
+    s.put(np.hypot(s.x-x,s.y-y)<r*1.08,0.);
+    for q in(r,r*.86,r*.16): ImageDraw.Draw(s.edge).ellipse([x-q,y-q,x+q,y+q],outline=255,width=5)
+    for k in range(n): s.ln([(x,y),(x+r*.9*math.cos(k*2*math.pi/n+.3),y+r*.9*math.sin(k*2*math.pi/n+.3))],5)
+def tile(i):
+    s=Scene(TW[i],H); g=s.x+X0[i]; s.g=g
+    ph=s.y+30*np.sin(g/210+s.y/130)+11*np.sin(g/67+s.y/90)
+    s.put(s.y<G,np.clip(.2+.2*np.sin(g/260+s.y/70)+.3*(1-s.y/420),.04,.72).astype(np.float32),ph,8)
+    s.put(s.y>=G,(.17+.13*np.sin(g/140+s.y/33)).astype(np.float32),s.y+6*np.sin(g/90+s.y/40),9); s.ln([(-5,G),(s.w+5,G)],3)
+    return s
+def road(s,kind):
+    g=s.g; y=s.y; v=(y-R0)/(R1-R0); m=(y>=R0)&(y<R1); ph=y; per=6
+    if kind=='dirt': t=.12+.35*(np.sin(g/23+np.sin(y/9)*2)*np.sin(y/8+g/90)>.55)
+    elif kind=='rut': t=.12+.75*((np.abs(v-.3)<.09)|(np.abs(v-.75)<.09))
+    elif kind=='slab': r=np.floor(v*2); t=.1+.85*((((g+r*60)%120)<5)|(np.abs(v-.5)<.03))
+    elif kind=='tile': r=np.floor(v*2); t=np.where((np.floor(g/60)+r)%2>0,.6,.08)
+    elif kind=='brick': r=np.floor(v*4); t=.22+.7*((((g+r*24)%48)<4)|((v*4)%1<.1))
+    elif kind=='rail': t=np.where((np.abs(v-.18)<.07)|(np.abs(v-.82)<.07),1.,np.where((g%40)<16,.75,.08))
+    elif kind=='floor': t=.06+.9*((((g+0)%90)<4)|(np.abs(v-.5)<.03))
+    else:
+        t=np.zeros_like(g)+.08
+        for j,(q,p) in enumerate(((.15,240),(.38,180),(.62,216),(.85,154))): t=np.where((np.abs(v-q)<.045),.95,t); t=np.where((np.hypot(((g+j*50)%p)-p/2,(v-q)*72)<8),1.,t)
+    s.put(m,t.astype(np.float32),ph,per); s.ln([(-5,R0),(s.w+5,R0)],4); s.ln([(-5,R1),(s.w+5,R1)],4)
+def hand(x,y,r,f=1,rot=0):
+    # an open hand, as polygons, for the first print and the last
+    P=[]; c,q=math.cos(rot),math.sin(rot); T=lambda u,v:(x+f*(u*c-v*q)*r,y-(u*q+v*c)*r)
+    P.append([T(.42*math.cos(a),.45*math.sin(a)-.05) for a in np.linspace(0,6.28,24)])
+    for a,L,w in((62,1.08,.095),(80,1.2,.1),(98,1.17,.1),(118,1.02,.09),(20,.86,.105)):
+        a=math.radians(a); dx,dy=math.cos(a),math.sin(a); n=(-dy*w,dx*w); b=(.22*dx,.22*dy); e=(L*dx,L*dy)
+        P.append([T(b[0]+n[0],b[1]+n[1]),T(e[0]+n[0]*.9,e[1]+n[1]*.9),T(e[0]+dx*w,e[1]+dy*w),T(e[0]-n[0]*.9,e[1]-n[1]*.9),T(b[0]-n[0],b[1]-n[1])])
+    return P
+def hands(s,x,y,r,f=1,rot=0,pos=False):
+    P=hand(x,y,r,f,rot); m=s.mask(lambda d:[d.polygon(p,fill=255) for p in P])
+    if pos: halo(s,m,9); s.put(m,1.,s.y,5); return
+    d=np.hypot(s.x-x,s.y-y+r*.35); s.put(d<r*1.65+6*np.sin(np.arctan2(s.y-y,s.x-x)*11),.93,d,6); s.put(m,0.)
+def primal(s,x,b,h,f=1,arm='up',tone=.62):
+    k=h/100.
+    for q in([(-9,42),(0,42),(-2,22),(-3,4),(4,0),(-12,0),(-10,20)],[(0,42),(10,42),(13,24),(9,4),(17,0),(4,0),(5,20)]): shp(s,x,b,k,f,q,.14,s.x,6,3,True,7)
+    shp(s,x,b,k,f,[(-12,76),(-3,81),(7,78),(13,62),(13,38),(8,43),(5,34),(0,41),(-5,33),(-8,40),(-14,34),(-15,56)],np.clip(tone+.3*np.sin(s.x/7)*np.sin(s.y/9),.2,.95),None,6,4,True,9)
+    A={'up':[(4,75),(13,82),(22,97),(26,95),(20,78),(9,65)],'out':[(5,75),(16,70),(33,73),(34,69),(18,62),(7,64)],'down':[(7,75),(14,64),(16,48),(12,46),(8,58)]}[arm]
+    shp(s,x,b,k,f,A,.12,None,6,3)
+    if arm=='up': [s.poly(p,.06,None,6,2) for p in hand(x+f*25*k,b-100*k,7*k,f,-.3)]
+    hx,hy=x+f*2*k,b-88*k
+    shp(s,hx,hy,k,f,[(-6,-5),(-7,3),(-3,8),(3,7),(6.4,4),(6.4,1),(9,-1),(6.6,-2.6),(6,-7),(1,-9),(-4,-8)],.08,None,6,3,True,7)
+    shp(s,hx,hy,k,f,[(5,5),(2,10),(-2,8),(-5,12),(-8,7),(-12,6),(-9,1),(-13,-5),(-9,-6),(-10,-13),(-5,-9),(-3,-2),(-1,4)],.88,s.x*.7+s.y*.4,5,3)
+    shp(s,hx,hy,k,f,[(-1,-4),(6,-4),(7,-9),(3,-18),(-3,-14),(-4,-7)],.8,s.x,5,2); s.ln([(hx+f*3*k,hy-2*k),(hx+f*5.4*k,hy-1.6*k)],3)
+def lady(s,x,b,h,f=1,arm='up',tone=.7):
+    k=h/100.
+    for q in((-5,1),(3,9)): shp(s,x,b,k,f,[(q[0],22),(q[1]-1,22),(q[1]-1.5,4),(q[1]+3,0),(q[0]+1,0)],.1,s.x,6,3,False,6)
+    shp(s,x,b,k,f,[(-8,52),(8,52),(14,18),(-13,18)],tone,s.x,5,3,False,8); shp(s,x,b,k,f,[(-9,78),(-3,83),(5,82),(10,76),(9,62),(8,50),(-8,50),(-8,64)],.18,s.y,7,3,True,8)
+    A={'up':[(5,77),(14,80),(25,90),(28,87),(18,72),(7,67)],'out':[(5,76),(16,70),(29,70),(30,66),(15,62),(6,66)]}[arm]; shp(s,x,b,k,f,A,.08,None,6,3)
+    hx,hy=x+f*1*k,b-91*k; shp(s,hx,hy,k,f,[(-5,-5),(-6,3),(-3,8),(3,8),(5.4,4),(5.8,1),(7.4,-1),(5.6,-2.4),(5,-7),(1,-9),(-3,-7)],.05,None,6,3,True,7)
+    shp(s,hx,hy,k,f,[(5,5),(3,10),(-4,10.5),(-9,6),(-11,-2),(-9,-9),(-5,-8),(-4,0),(0,5)],.85,s.x*.5+s.y,5,3); s.ln([(hx+f*3*k,hy-1.6*k),(hx+f*4.8*k,hy-1.5*k)],3)
+def gear(s,x,y,r,n,tone=.4,hole=.2,sp=5):
+    p=[]
+    for i in range(n):
+        for q,rr in((-.3,.86),(-.17,1),(.17,1),(.3,.86)): a=(i+q)*2*math.pi/n; p.append((x+r*rr*math.cos(a),y+r*rr*math.sin(a)))
+    halo(s,s.mask(lambda d:d.polygon(p,fill=255)),7); s.poly(p,tone,np.hypot(s.x-x,s.y-y),6,4); circ(s,x,y,r*.66,.06,3)
+    for i in range(sp): a=i*2*math.pi/sp+.3; s.ln([(x,y),(x+r*.66*math.cos(a),y+r*.66*math.sin(a))],max(4,int(r*.09)))
+    circ(s,x,y,r*hole,tone,3)
+def ox(s,x,b,k,f=1):
+    for q in([(16,30),(25,30),(24,2),(16,0)],[(74,30),(83,30),(82,2),(74,0)]): shp(s,x,b,k,f,q,.85,s.x,5,3,False)
+    shp(s,x,b,k,f,[(4,52),(2,34),(8,26),(24,24),(70,22),(84,26),(92,36),(98,38),(108,30),(116,30),(118,37),(110,48),(104,58),(94,60),(84,64),(66,60),(40,58),(16,60)],np.clip(.35+.4*(s.y-(b-42*k))/(22*k),.08,.85),s.y+.3*s.x+4*np.sin(s.x/16),7,4,True,9)
+    for q in([(6,34),(18,32),(16,2),(8,0)],[(64,30),(75,30),(72,2),(64,0)]): shp(s,x,b,k,f,q,.3,s.y,6,3,False)
+    s.ln(cr([(x+f*100*k,b-58*k),(x+f*101*k,b-72*k),(x+f*112*k,b-77*k)],6,False),8); circ(s,x+f*106*k,b-47*k,1.7*k,1.,1); s.ln(cr([(x+f*3*k,b-54*k),(x-f*4*k,b-40*k),(x-f*1*k,b-20*k)],6,False),5)
+def wafer(s,x,y,r):
+    m=np.hypot(s.x-x,s.y-y)<r; halo(s,m,15); c=r/5.2; t=np.where((((s.x-x)%c)<4)|(((s.y-y)%c)<4),0.,.25+.6*((np.floor((s.x-x)/c)*3+np.floor((s.y-y)/c)*5)%4)/4); circ(s,x,y,r,t.astype(np.float32),6,s.x+s.y,6); s.poly([(x-r*.16,y+r*1.02),(x+r*.16,y+r*1.02),(x,y+r*.84)],0.,None,6,3)
+def bunny(s,x,b,h,f=1):
+    k=h/100.
+    shp(s,x,b,k,f,[(-13,48),(13,48),(13,6),(16,0),(2,0),(1,36),(-2,36),(-3,0),(-15,0),(-13,6)],.08,s.x,8,4,False,9)
+    shp(s,x,b,k,f,[(-14,78),(-5,84),(6,84),(13,78),(15,58),(14,42),(-14,42),(-16,58)],.12,s.x+s.y*.4,8,4,True,9); s.ln([(x,b-82*k),(x+f*1*k,b-44*k)],3)
+    hx,hy=x+f*1*k,b-92*k; shp(s,hx,hy,k,f,[(-9,-9),(-10,2),(-6,10),(3,11),(9,6),(10,-3),(7,-10)],.08,s.x,8,4,True,7); shp(s,hx,hy,k,f,[(0,4),(9,4),(9.6,-1),(0,-1)],.92,s.y,5,3,False); shp(s,hx,hy,k,f,[(1,-2),(9.4,-2),(8,-8),(2,-8)],.0,None,6,3,False)
+def cave():
+    s=tile(0); d=np.hypot(s.x-560,s.y-650)
+    edge=cr([(1010,-20),(945,120),(905,270),(912,430),(890,560),(935,680),(985,G+4)],10,False); rock=[(-20,-20)]+edge+[(-20,G+4)]
+    s.poly(rock,np.clip(.05+.9*(np.clip(d-120,0,None)/760)**1.15+.09*np.sin(s.x/43+s.y/61)*np.sin(s.y/37),.03,.93),d+16*np.sin(s.x/57+s.y/80)+7*np.sin(s.y/23),8,5)
+    s.poly(edge+[(x-46-22*math.sin(i/4),y) for i,(x,y) in enumerate(edge)][::-1],.9,s.x+6*np.sin(s.y/20),6,4)
+    for x,w,h in((120,46,150),(250,30,95),(420,40,120),(560,26,80),(700,44,140),(820,28,90)): s.poly([(x-w,-10),(x+w,-10),(x+w*.3,h*.55),(x+3,h),(x-w*.35,h*.5)],np.clip(.55+.35*(s.x-x)/w,.2,.95),s.x,6,3)
+    # what they painted
+    bis=[(0,30),(3,44),(14,49),(24,60),(40,61),(56,50),(78,47),(94,42),(99,28),(96,12),(95,0),(90,0),(88,15),(76,19),(52,17),(40,13),(38,0),(32,0),(30,14),(20,13),(12,6),(3,13),(-2,21)]
+    shp(s,250,365,2.35,1,bis,.86,s.x*.4+s.y,6,5); s.ln(cr([(257,265),(236,250),(240,226)],6,False),6); s.ln(cr([(272,258),(262,238),(272,216)],6,False),6); circ(s,268,292,4,0.,1); s.ln([(400,270),(470,205)],4); s.ln([(360,250),(425,180)],4)
+    shp(s,640,330,1.5,-1,[(0,30),(6,42),(20,46),(60,44),(72,40),(78,30),(76,0),(72,0),(69,24),(24,24),(20,0),(15,0),(14,26),(8,28)],.8,s.y,6,4); shp(s,640,330,1.5,-1,[(4,40),(-6,58),(-18,60),(-18,54),(-6,48),(2,32)],.8,s.y,6,4)
+    for q in(-1,1): s.ln([(651,243),(655+q*10,214),(650+q*26,190)],4); s.ln([(655+q*10,214),(660+q*4,192)],4)
+    for x,y,r,f,t in((150,470,36,1,.15),(232,520,33,-1,-.1),(120,580,30,1,-.2)): hands(s,x,y,r,f,t)
+    hands(s,416,478,40,1,-.1)
+    for i in range(5): s.ln([(540+i*17,418-(i%2)*6),(546+i*17,452)],6)
+    q=np.clip((1010-s.x)/330,0,1); s.put(s.y>=G,(q*np.clip(.12+.6*np.clip(d-90,0,None)/560,.05,.85)+(1-q)*(.17+.13*np.sin(s.g/140+s.y/33))).astype(np.float32),s.y+6*np.sin(s.g/90+s.y/40),9); s.ln([(-5,G),(985,G)],4)
+    # the fire
+    x,b=590,748
+    for q in((-62,62,10),(62,-58,14),(-46,40,-4)): s.ln([(x+q[0],b),(x+q[1],b-16-q[2])],15)
+    halo(s,s.mask(lambda q:q.ellipse([x-46,b-130,x+46,b-6],fill=255)),3)
+    shp(s,x,b-12,1,1,[(-44,0),(-52,34),(-30,62),(-34,92),(-10,70),(-2,136),(18,92),(20,64),(38,84),(50,36),(42,0)],.0,None,6,5); shp(s,x,b-12,1,1,[(-24,0),(-28,26),(-10,44),(0,80),(12,44),(27,28),(22,0)],.55,s.x,6,3); shp(s,x,b-12,1,1,[(-10,0),(-11,14),(0,34),(11,14),(10,0)],.0,None,6,2)
+    primal(s,330,770,310,1,'up');
+    # the one who looks out
+    primal(s,785,772,270,1,'down',.45); s.ln([(828,772),(838,470)],8); s.poly([(829,474),(849,476),(841,428)],.85,s.x,5,3)
+    road(s,'dirt'); s.out('walk-1',(s.w*4//5,))
+def cart():
+    s=tile(1)
+    for x,h in((110,120),(420,140),(600,150)): shp(s,x,G,1,1,[(-60,0),(60,0),(52,h*.45),(-52,h*.45)],.2,s.x,7,3,False); shp(s,x,G,1,1,[(-78,h*.42),(78,h*.42),(0,h*1.15)],.7,s.x*.8+s.y*.5,6,4,False); shp(s,x,G,1,1,[(-14,0),(14,0),(12,h*.36),(-12,h*.36)],.95,None,5,3,False)
+    for x in range(-10,740,13): y=742+7*math.sin(x*.9); s.ln([(x,y+30),(x+5,y-32)],3); shp(s,x+5,y-26,1,1,[(-4,0),(4,0),(5,14),(0,24),(-5,14)],.5,s.y,5,2)
+    road(s,'rut'); ox(s,322,846,2.05,1)
+    s.ln([(110,748),(540,738)],9); s.poly([(50,752),(268,752),(280,654),(38,654)],.35,s.y,7,5,); [s.ln([(38+i*40.3,654),(50+i*36.3,752)],4) for i in range(7)]
+    for i,(x,y) in enumerate(((80,640),(134,630),(190,638),(240,644),(164,600),(110,606),(214,608))): ell(s,x,y,40,24,.25,3,s.x+s.y*.5,6); [s.ln([(x-24+q*16,y-14),(x-28+q*16,y+14)],2) for q in range(4)]
+    for r,t in((66,.18),): circ(s,158,780,r+7,0.,0); circ(s,158,780,r,t,6,s.x,8); [s.ln([(158+q,780-math.sqrt(r*r-q*q)),(158+q,780+math.sqrt(r*r-q*q))],4) for q in(-24,24)]; circ(s,158,780,14,.95,4)
+    s.ln(cr([(538,758),(585,790),(640,726)],8,False),4); robed(s,632,850,275,1,'down',tone=.35); s.out('walk-2',(s.w*4//5,))
+def scribe():
+    s=tile(2); d=np.hypot(s.x-190,s.y-190)
+    for k in range(28): a=k*math.pi/14; L=172 if k%2 else 214; s.poly([(190+92*math.cos(a-.07),190+92*math.sin(a-.07)),(190+L*math.cos(a),190+L*math.sin(a)),(190+92*math.cos(a+.07),190+92*math.sin(a+.07))],0.,line=2)
+    s.put(d<88,0.); circ(s,190,190,76,np.clip(.1+.5*((s.x-190)+(s.y-190))/150,.04,.6),4,d,7)
+    pyramid(s,430,330,300,300,G); pyramid(s,655,560,120,160,G); palm(s,150,G,250,12); palm(s,215,G,180,-8)
+    s.poly([(560,770),(596,770),(590,500),(566,500)],np.clip(.15+.6*(s.x-566)/28,.1,.8),s.y,6,4); s.poly([(566,500),(590,500),(578,472)],.3,s.y,6,3)
+    for i in range(6): y=520+i*40; [circ(s,578,y,7,.0,3),s.ln([(570,y+18),(586,y+18)],3),s.ln([(572,y+26),(584,y+26)],3)]
+    road(s,'slab'); robed(s,330,846,330,1,'chin',True,False,.12)
+    s.poly([(352,716),(470,702),(476,742),(360,756)],0.,None,6,4); [s.ln([(366+i*15,722-i*1.7),(368+i*15,744-i*1.7)],3) for i in range(7)]; circ(s,476,722,14,.3,4); s.out('walk-3',(s.w*4//5,))
+def greek():
+    s=tile(3); s.poly([(-10,G),(40,690),(110,640),(540,640),(640,696),(730,G)],.4,s.y+.4*s.x,7,4); temple(s,150,640,340,300); cypress(s,90,668,190); cypress(s,560,666,210); cypress(s,612,692,150)
+    road(s,'tile'); robed(s,250,846,335,1,'out',tone=.28)
+    gear(s,470,650,112,40,.35,.12,4); gear(s,560,742,52,18,.6,.2,4); gear(s,405,756,38,14,.75,.24,3); s.poly([(420,846),(528,846),(510,778),(440,778)],.6,s.x,6,4)
+    s.ln([(470,650),(540,588)],6); circ(s,540,588,9,1.,2); circ(s,470,560,10,.0,4); s.out('walk-4',(s.w*4//5,))
+def zero():
+    s=tile(4); stupa(s,470,G,185); torana(s,190,G,250); palm(s,118,G,215,4); palm(s,606,G,215,-4)
+    cx,cy=360,175
+    for k in range(36): a=k*math.pi/18; L=150 if k%2 else 180; s.poly([(cx+108*math.cos(a-.045),cy+108*math.sin(a-.045)),(cx+L*math.cos(a),cy+L*math.sin(a)),(cx+108*math.cos(a+.045),cy+108*math.sin(a+.045))],0.,line=2)
+    s.put(((s.x-cx)/88)**2+((s.y-cy)/104)**2<1.0,0.); ell(s,cx,cy,78,94,.92,5,np.hypot(s.x-cx,s.y-cy),6); s.put(((s.x-cx)/44)**2+((s.y-cy)/60)**2<1,0.); ImageDraw.Draw(s.edge).ellipse([cx-44,cy-60,cx+44,cy+60],outline=255,width=5)
+    road(s,'slab'); robed(s,330,846,325,1,'out',True,True,.2)
+    s.poly([(462,846),(640,846),(640,700),(462,700)],.0,None,6,6)
+    try: word(s,551,745,'१ २ ३','44'and 44,'Nirmala.ttc');
+    except Exception as e: print('font',e); word(s,551,745,'1 2 3',44)
+    ImageDraw.Draw(s.edge).ellipse([526,778,576,832],outline=255,width=9); s.out('walk-5',(s.w*4//5,))
+def press():
+    s=tile(5)
+    for x,w,h in((14,100,170),(118,86,230),(516,90,200),(606,98,250)):
+        rect(s,x,G-h,x+w,G,.12,s.y,8,4); s.poly([(x-10,G-h),(x+w+10,G-h),(x+w/2,G-h-w*.95)],.8,s.x*.6+s.y,6,4)
+        for i in range(2):
+            for j in range(int(h/70)): rect(s,x+18+i*(w-52),G-h+22+j*62,x+34+i*(w-52),G-h+52+j*62,.9,None,5,3)
+        for q in(.33,.66): s.ln([(x,G-h*q),(x+w,G-h*q)],4)
+    road(s,'brick')
+    for x0,x1,t in((250,286,.75),(470,506,.75)): rect(s,x0,380,x1,842,np.clip(t+.2*np.sin(s.y/40),.3,.95),s.x+3*np.sin(s.y/30),6,5)
+    rect(s,226,350,530,402,.5,s.y+3*np.sin(s.x/40),6,5); rect(s,236,560,520,590,.6,s.y,6,4)
+    rect(s,362,402,394,560,.05,None,6,4); [s.ln([(362,410+i*15),(394,418+i*15)],5) for i in range(10)]; rect(s,330,590,426,626,.9,s.y,5,4); s.ln([(378,575),(150,604)],11); circ(s,150,604,10,.2,4)
+    rect(s,214,668,544,700,.35,s.y,6,5); rect(s,300,632,456,668,0.,None,6,4); [s.ln([(312,642+i*8),(444,642+i*8)],3) for i in range(3)]; rect(s,286,700,310,842,.8,s.x,6,3); rect(s,446,700,470,842,.8,s.x,6,3)
+    suit(s,96,846,330,1,'out','part',.5)
+    # printed sheets, taken by the wind
+    for x,y,w,a in((560,330,74,-.25),(640,220,66,.35),(470,250,58,.1),(668,372,50,-.5),(560,130,50,.6)):
+        c,q=math.cos(a),math.sin(a); T=lambda u,v:(x+u*w*c-v*w*q+6*math.sin(v*3),y+u*w*q+v*w*c); p=[T(-.5,-.65),T(0,-.72),T(.5,-.62),T(.5,.62),T(0,.7),T(-.5,.6)]; halo(s,s.mask(lambda d:d.polygon(p,fill=255)),9); s.poly(p,.0,None,6,4); [s.ln([T(-.36,-.42+i*.17),T(.36 if i%3 else .1,-.42+i*.17)],3) for i in range(6)]
+    s.out('walk-6',(s.w*4//5,))
+def steam():
+    s=tile(6); s.poly([(-5,G),(120,610),(260,664),(420,590),(600,660),(670,650),(725,G)],.55,s.y+.5*s.x,6,4)
+    for x in(60,664): s.poly([(x-6,G+60),(x+6,G+60),(x+4,360),(x-4,360)],.85,s.x,5,3); [s.ln([(x-40,y),(x+40,y)],7) for y in(388,418)]
+    for y in(382,412): s.ln(cr([(0,y),(360,y+52),(720,y)],10,False),3)
+    road(s,'rail'); x,b,k=150,812,1
+    for i,(cx,cy,r) in enumerate(((566,392,34),(520,330,50),(440,280,64),(330,236,78),(212,192,74),(118,150,50))): ell(s,cx,cy,r*1.25,r,np.clip(.03+.5*(s.y-cy+r*.2)/r,.03,.6),4,np.hypot(s.x-cx,s.y-cy+r),8)
+    rect(s,150,500,290,740,.75,s.y,6,5); rect(s,134,482,306,504,.9,s.y,5,4); rect(s,172,530,268,614,.0,None,6,4); suit(s,220,690,170,1,'down','side',.8); rect(s,150,614,290,740,.75,s.y,6,5)
+    s.poly([(290,560),(600,560),(600,700),(290,700)],np.clip(.95-1.5*np.abs((s.y-600)/140),.1,.95),s.y,6,5); [s.ln([(q,560),(q,700)],6) for q in(360,440,520)]
+    circ(s,604,630,70,.35,5,np.hypot(s.x-604,s.y-630),6); circ(s,604,630,28,.05,4)
+    s.poly([(552,560),(592,560),(600,440),(544,440)],.9,s.x,5,4); rect(s,534,426,610,446,.4,s.y,5,4); ell(s,420,556,30,26,.3,4); rect(s,120,700,650,736,.95,s.y,5,4); s.poly([(640,736),(690,796),(620,796)],.6,s.x,5,4)
+    for x,r in((210,58),(340,58),(470,42),(570,42)): wheel(s,x,796-r+18,r,10 if r>50 else 8)
+    s.ln([(210,772),(340,772),(500,742)],9); s.out('walk-7',(s.w*4//5,))
+def eniac():
+    s=tile(7); rect(s,30,250,690,G+20,.88,s.y,6,6); rect(s,14,226,706,254,.3,s.y,6,4)
+    for i in range(6):
+        x=48+i*106; rect(s,x,272,x+94,G+6,.12,s.y,8,4)
+        for r in range(4):
+            for c in range(4):
+                q=(i*7+r*3+c*5)%5; circ(s,x+17+c*20,298+r*22,7,1. if q<2 else 0.,3)
+        for r in range(2):
+            for c in range(2): cx,cy=x+27+c*42,410+r*44; circ(s,cx,cy,16,.3,4); a=(i+r*2+c)*1.3; s.ln([(cx,cy),(cx+13*math.cos(a),cy+13*math.sin(a))],4)
+        rect(s,x+8,490,x+86,650,.7,s.x,7,3)
+        for r in range(6):
+            for c in range(4): circ(s,x+20+c*18,508+r*25,5,0.,3)
+    for a,b_ in(((90,533),(330,583)),((200,508),(470,608)),((420,533),(610,558)),((108,608),(268,633)),((520,583),(650,508)),((310,533),(560,633))): s.ln(cr([a,((a[0]+b_[0])/2,max(a[1],b_[1])+90),b_],12,False),7)
+    road(s,'floor'); lady(s,250,846,330,1,'up',.75); lady(s,560,846,325,-1,'out',.5); s.out('walk-8',(s.w*4//5,))
+def fab():
+    s=tile(8); s.put(s.y<G,np.where((((s.g-X0[8])%120)<5)|((s.y%120)<5),.9,.07).astype(np.float32),s.y,6)
+    for i in range(3): rect(s,40+i*230,20,220+i*230,56,0.,None,6,5); s.poly([(40+i*230,56),(220+i*230,56),(250+i*230,300),(10+i*230,300)],.0,None,6,0) if 0 else None
+    rect(s,392,250,696,G+44,.2,s.y,8,6); rect(s,392,250,696,300,.85,s.y,6,4); rect(s,430,330,682,560,.92,s.y,5,5)
+    for q in(0,700): rect(s,q,-5,q+20,G+44,.8,s.x,6,4)
+    # light through mirrors, down to a wafer
+    for p in([(470,350),(640,420),(490,480),(560,545)],): s.put(s.mask(lambda d:d.line(p,fill=255,width=26)),0.); s.ln([(a-9,b_) for a,b_ in p],3); s.ln([(a+9,b_) for a,b_ in p],3)
+    for x,y,a in((648,420,1),(482,482,-1)): s.poly([(x,y-34),(x+a*14,y-34),(x+a*14,y+34),(x,y+34)],.0,None,6,4)
+    ell(s,560,548,78,13,.0,4); [circ(s,440+i*34,600,10,1. if i%3 else 0.,4) for i in range(8)]; rect(s,430,630,682,730,.5,s.x,7,4); [s.ln([(446,650+i*18),(666,650+i*18)],5) for i in range(4)]
+    road(s,'trace'); bunny(s,150,848,350,1); wafer(s,292,520,104)
+    k=3.5; shp(s,150,848,k,1,[(8,79),(20,74),(30,82),(33,79),(22,65),(9,66)],.08,s.y,8,4,True,7); shp(s,150,848,k,1,[(6,66),(18,58),(29,68),(32,65),(19,50),(6,54)],.08,s.y,8,4,True,7); s.out('walk-9',(s.w*4//5,))
+def future():
+    s=tile(9); cx,cy=560,250; d=np.hypot(s.x-cx,s.y-cy); s.put((s.y<G)&(d<330),np.clip(.04+.5*d/330,0,.6).astype(np.float32),d,8); chipsun(s,cx,cy,78)
+    # a city that is a circuit: towers of stacked dies on legs of pins
+    T=[(70,120,330),(190,90,430),(285,110,270),(400,80,190),(700,84,210),(790,110,330),(905,96,250)]
+    for x,w,h in T:
+        y=G-h; rect(s,x,y,x+w,G,.75,s.y,6,5); n=int(h/42)
+        for i in range(n):
+            yy=y+10+i*42; rect(s,x-7,yy,x+w+7,yy+20,.1 if i%2 else .3,s.y,7,4); [rect(s,x+10+j*17,yy+26,x+18+j*17,yy+36,0.,None,5,0) for j in range(int((w-14)/17)) if (i*3+j*5+x)%4]
+        s.ln([(x+w/2,y),(x+w/2,y-46)],5); circ(s,x+w/2,y-52,8,.0,4)
+    for a,b_,y in((130,235,G-250),(340,440,G-150),(742,845,G-160),(845,950,G-215)): s.ln([(a,y),(b_,y)],11); s.ln([(a,y+14),(b_,y+14)],4)
+    for x in range(15,1080,54):
+        h=20+(x*7)%26; s.ln([(x,G+62),(x,G+h),(x+(16 if x%4 else -16),G+h-14)],4); circ(s,x+(16 if x%4 else -16),G+h-16,6,0. if x%3 else 1.,3)
+    # the last arch, shaped like the first cave, and the same hand
+    edge=cr([(960,-20),(985,120),(940,270),(968,430),(925,560),(945,680),(930,G+64)],10,False); s.poly(edge+[(1100,G+64),(1100,-20)],np.where((((s.x*.5+s.y*.866)%70)<5)|(((s.x*.5-s.y*.866)%70)<5)|((s.x%70)<5),.95,.14).astype(np.float32),s.y,8,6)
+    road(s,'trace')
+    x,y=826,560; s.poly([(x-14,y+286),(x+14,y+286),(x+14,y+60),(x-14,y+60)],.8,s.x,5,4); rect(s,x-66,y-96,x+66,y+76,.0,None,6,7); hands(s,x,y+12,36,-1,.1)
+    suit(s,668,846,315,1,'up','part',.72); suit(s,300,846,250,1,'out','side',.4); primal(s,170,846,250,1,'down',.55); echo(s,320,330,190) if 0 else None
+    s.out('walk-10',(s.w*4//5,))
+
+
+PICTURES=[senate,dart,chess,cards,go,chat,weights,cave,cart,scribe,greek,zero,press,steam,eniac,fab,future]
 if __name__=='__main__':
     for draw in PICTURES:
         if len(sys.argv)<2 or draw.__name__ in sys.argv[1:]: draw()

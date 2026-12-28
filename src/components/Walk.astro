@@ -1,0 +1,35 @@
+---
+// The home page's long walk (step 45), as you approved it in the preview: ten engravings that join
+// edge to edge, from a cave to a city of chips, with Echo swimming above. Its words are front.yaml's,
+// under walk. As it stands it is a strip to scroll sideways; where the browser can tie motion to the
+// scroll, walk.css holds it in the window and the page's own scroll carries it past, between
+// places that history.js measures.
+import Border from './Border.astro';
+import type { FrontContent } from './front';
+
+interface Props { walk: NonNullable<FrontContent['copy']['walk']> }
+const { walk } = Astro.props;
+const papers = ['light', 'dark'] as const;
+// The widths engravings.py draws the first and last at, and the others.
+const wide = (i: number) => i === 0 || i === walk.stops.length - 1 ? 1080 : 720;
+const across = walk.stops.reduce((sum, _, i) => sum + wide(i), 0) / 900;
+---
+<section class="walk" id="walk" aria-labelledby="walk-title" style={`--across:${across}`}>
+  <div class="walkpin">
+    <Border pattern="steps" />
+    <div class="walkview" tabindex="0" role="group" aria-labelledby="walk-title">
+      <div class="walktrack">
+        <div class="walkhead"><p class="eyebrow">{walk.eyebrow}</p><h2 id="walk-title">{walk.title}</h2><p>{walk.lede}</p><p class="hand">{walk.echo}</p></div>
+        {walk.stops.map((stop, i) => (
+          <figure style={`--w:${wide(i)}`}>
+            {papers.map((paper) => <img class={`on${paper}`} src={`/images/walk-${i + 1}-${paper}.avif`} alt={stop.alt} width={wide(i) * 0.8} height="720" loading="lazy" decoding="async">)}
+            <figcaption><p class="small">{stop.when}</p><h3>{stop.title}</h3><p>{stop.text}</p></figcaption>
+          </figure>
+        ))}
+      </div>
+      <div class="walkecho" aria-hidden="true">{papers.map((paper) => <img class={`on${paper}`} src={`/images/echo-shore-${paper}.webp`} alt="" width="429" height="264" loading="lazy" decoding="async">)}</div>
+    </div>
+    <div class="walkbar">{walk.stops.map((stop, i) => <button type="button" data-stop={i} aria-label={`${stop.when}: ${stop.title}`}><span></span></button>)}</div>
+    <Border pattern="vine" />
+  </div>
+</section>

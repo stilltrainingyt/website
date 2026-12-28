@@ -1,5 +1,5 @@
 ---
-// The home page (step 33), as you approved its mock-up: the cover, then projects, models, writing
+// The home page (step 33), as you approved its mock-up: the cover, then the long walk (step 45), projects, models, writing
 // and videos, ideas, and about and contact, composed of the design's own pieces. All but the cover
 // is drawn once for both editions. Its words are src/data/front.yaml's (front.ts); Echo's words
 // are the design's own (home.yaml). The projects' grid is the scroll
@@ -11,8 +11,11 @@ import Ideas from './Ideas.astro';
 import PlayerFallback from './PlayerFallback.astro';
 import Shore from './Shore.astro';
 import TapHint from './TapHint.astro';
+import Walk from './Walk.astro';
 import frontCss from '../styles/front.css?raw';
+import borderCss from '../styles/border.css?raw';
 import modelsCss from '../styles/models.css?raw';
+import walkCss from '../styles/walk.css?raw';
 import { shore, SHORE_SIZES, type FrontContent } from './front';
 import type { HomeContent } from './home';
 import { shownAddress } from './pieces';
@@ -26,7 +29,7 @@ const { resume } = copy.about;
 const short = (id: string) => `https://www.youtube.com/shorts/${id}`;
 ---
 {(['light', 'dark'] as const).map((paper) => <link rel="preload" as="image" type="image/avif" href={shore(paper).src} imagesrcset={shore(paper).srcset} imagesizes={SHORE_SIZES} media={`(prefers-color-scheme:${paper})`} fetchpriority="high">)}
-<style is:inline set:html={modelsCss + frontCss}></style>
+<style is:inline set:html={modelsCss + frontCss + (copy.walk ? borderCss + walkCss : '')}></style>
 <div class="stage" data-edition="desktop">
 <section class="leaf engraved" id="cover" data-leaf>
   <div class="scene"><div class="title"><h1>Still<br>Training</h1></div><Shore alt={copy.cover.picture.alt} /></div>
@@ -54,6 +57,7 @@ const short = (id: string) => `https://www.youtube.com/shorts/${id}`;
   </div>
 </section>
 
+{copy.walk && <Walk walk={copy.walk} />}
 <div class="stage"><section class="leaf" id="projects" data-leaf>
   <div class="stack">
     <span id="premise" data-edition="desktop"></span><span id="why" data-edition="pocket"></span>

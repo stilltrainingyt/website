@@ -1,0 +1,22 @@
+/* What the history pieces share, wherever they stand (from step 43): a picture for each paper, the
+   borders, and the motion, which follows the scroll by itself between two places on the page that
+   history.js measures once a page turn has ended (.tied); until then, or without it, or for a visitor
+   who asked for less motion, everything stands in its place. It travels inside the pages with them. */
+.ondark{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .onlight{display:none} :root:not([data-theme="light"]) .ondark{display:block}}
+:root[data-theme="dark"] .onlight{display:none}
+:root[data-theme="dark"] .ondark{display:block}
+/* Across the page: from 1080 px the shell stands 44 px right of the middle, beside the binding. */
+.border.wide{--aside:0px; margin-inline:calc(50% - 50vw - var(--aside)) calc(50% - 50vw + var(--aside))}
+@media (min-width:1080px){.border.wide{--aside:var(--space-44px)}}
+.border{--strip:var(--space-44px); overflow:clip; background:var(--leaf); border-block:var(--space-3px) solid var(--ink)}
+.border.thin{--strip:var(--space-38px)}
+.border+.border{border-top:0}
+.border i{display:block; height:var(--strip); width:calc(100% + var(--size-120px)); margin-left:calc(var(--size-60px) * -1); background:var(--light) 0 0/auto 100% repeat-x}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .border i{background-image:var(--dark)}}
+:root[data-theme="dark"] .border i{background-image:var(--dark)}
+@media (prefers-reduced-motion:no-preference){
+  .tied{animation:linear both; animation-timeline:scroll(root); animation-range:var(--from) var(--to)}
+  .border i.tied{animation-name:strip}
+}
+@keyframes strip{from{translate:-60px 0} to{translate:60px 0}}
