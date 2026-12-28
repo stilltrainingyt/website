@@ -13,6 +13,54 @@ front:
       caption: "Echo leaping off three shores: a Greek temple, the pyramids at Giza and the great stupa at Sanchi."
     # The buttons down to each entry.
     pills: { projects: Projects, models: Models, writing: Writing, videos: Videos, ideas: Ideas, about: About, resume: Resume }
+  # The long walk under the cover (step 45). Stop by stop, its pictures are public/images/walk-1 to
+  # walk-10, which join edge to edge, so their order and number are the drawing's (engravings.py).
+  walk:
+    eyebrow: The long walk
+    title: From a cave to a chip
+    lede: One wind blows through all of it. Keep scrolling and it will carry you.
+    echo: Echo is coming too.
+    stops:
+      - when: "At least 67,800 years ago"
+        title: "A hand on the wall"
+        alt: "Engraving: Cave painters by a fire: one presses a hand to a wall of hand prints, a bison and a deer"
+        text: "Someone in Indonesia blows paint round a hand and leaves its shape on the rock. It is a note for whoever comes next."
+      - when: "c. 3500 BCE"
+        title: "The wheel"
+        alt: "Engraving: A farmer leads an ox and a loaded cart with a solid wooden wheel"
+        text: "A round of wood carries more than a back can. Work starts to move from muscle to machine."
+      - when: "c. 2560 BCE"
+        title: "Counted in stone"
+        alt: "Engraving: An Egyptian scribe writes on papyrus in front of the pyramids"
+        text: "The Great Pyramid rises. Scribes keep count of workers, grain and stone."
+      - when: "Before 60 BCE"
+        title: "Gears that know the sky"
+        alt: "Engraving: A Greek astronomer turns a large gear in front of a temple"
+        text: "A Greek machine of bronze gears works out the sun, the moon and the next eclipse."
+      - when: "628 CE"
+        title: "Nothing becomes a number"
+        alt: "Engraving: An Indian scholar beside a board of numerals, with a great zero shining as the sun"
+        text: "Brahmagupta writes down rules for zero. Every chip still counts in zeros and ones."
+      - when: "c. 1450"
+        title: "Ideas get copies"
+        alt: "Engraving: A printer pulls the bar of a wooden press while printed sheets blow away"
+        text: "Gutenberg’s press prints a page again and again. Now the wind can carry it."
+      - when: "1804"
+        title: "Fire learns to pull"
+        alt: "Engraving: A steam locomotive under a long trail of smoke"
+        text: "In Wales a steam engine hauls a train along rails. The cave’s fire has a job."
+      - when: "1946"
+        title: "A room that calculates"
+        alt: "Engraving: Two women set cables on a computer that fills the wall"
+        text: "ENIAC fills a room. Six women work out how to program it, cable by cable."
+      - when: "Today"
+        title: "Light draws on sand"
+        alt: "Engraving: An engineer in a clean suit holds a wafer beside the machine that prints it"
+        text: "Silicon comes from sand. Light prints it with switches too small to see."
+      - when: "Not yet"
+        title: "A city grown from a chip"
+        alt: "Engraving: An imagined city of stacked chips under a chip shaped like the sun, and a person raising a hand to the same hand print"
+        text: "This one is imagined. Only the hand is the same as the first."
   projects:
     eyebrow: Entry 01 · projects
     title: Open-source AI projects

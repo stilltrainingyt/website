@@ -536,6 +536,8 @@ export const Front = z.strictObject({
     picture: z.strictObject({ alt: text, caption: text }),
     pills: z.strictObject({ projects: text, models: text, writing: text, videos: text, ideas: text, about: text, resume: text }),
   }),
+  // Step 45: the long walk, one stop for each of the ten drawings.
+  walk: z.strictObject({ eyebrow: text, title: text, lede: text, echo: text, stops: z.array(z.strictObject({ when: text, title: text, alt: text, text })).length(10) }).optional(),
   projects: z.strictObject({
     eyebrow: text, title: text, all: text,
     github: z.strictObject({ eyebrow: text, total: says('count'), until: says('date'), day: says('date'), days: says('count', 'date'), less: text, more: text, link: text }),

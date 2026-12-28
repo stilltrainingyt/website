@@ -1,21 +1,9 @@
-/* The history pieces (from step 43), as you approved them in the preview: borders, murals across the
-   page and doorways, from the design's tokens. This travels inside the pages that show them. Their
-   motion follows the scroll by itself, between two places on the page that history.js measures once a
-   page turn has ended (.tied); until then, or without it, or for a visitor who asked for less motion,
-   everything stands in its place. */
-.ondark{display:none}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .onlight{display:none} :root:not([data-theme="light"]) .ondark{display:block}}
-:root[data-theme="dark"] .onlight{display:none}
-:root[data-theme="dark"] .ondark{display:block}
+/* The models page's history pieces (from step 43), as you approved them in the preview: murals across
+   the page and doorways, from the design's tokens. They travel inside the page, after border.css,
+   which has the borders and what every history piece shares. */
 /* Across the page: from 1080 px the shell stands 44 px right of the middle, beside the binding. */
-.mural,.border.wide{--aside:0px; margin-inline:calc(50% - 50vw - var(--aside)) calc(50% - 50vw + var(--aside))}
-@media (min-width:1080px){.mural,.border.wide{--aside:var(--space-44px)}}
-.border{--strip:var(--space-44px); overflow:clip; background:var(--leaf); border-block:var(--space-3px) solid var(--ink)}
-.border.thin{--strip:var(--space-38px)}
-.border+.border{border-top:0}
-.border i{display:block; height:var(--strip); width:calc(100% + var(--size-120px)); margin-left:calc(var(--size-60px) * -1); background:var(--light) 0 0/auto 100% repeat-x}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .border i{background-image:var(--dark)}}
-:root[data-theme="dark"] .border i{background-image:var(--dark)}
+.mural{--aside:0px; margin-inline:calc(50% - 50vw - var(--aside)) calc(50% - 50vw + var(--aside))}
+@media (min-width:1080px){.mural{--aside:var(--space-44px)}}
 .leaf.footed{padding-bottom:var(--space-104px)}
 .footed>.border{position:absolute; inset:auto 0 0; border-bottom:0; z-index:1}
 .mural{position:relative; background:var(--leaf)}
@@ -57,8 +45,6 @@
 }
 @media (min-width:700px) and (max-width:899px){.doors{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (prefers-reduced-motion:no-preference){
-  .tied{animation:linear both; animation-timeline:scroll(root); animation-range:var(--from) var(--to)}
-  .border i.tied{animation-name:strip}
   .mural img.tied{animation-name:drift}
   @media (min-width:900px){
     .tale.tied{animation-name:tale}
@@ -68,7 +54,6 @@
     .door:nth-child(3n+2){z-index:1}
   }
 }
-@keyframes strip{from{translate:-60px 0} to{translate:60px 0}}
 @keyframes drift{from{scale:1.11; translate:0 -4%} to{scale:1.11; translate:0 4%}}
 @keyframes tale{from{translate:0 34px} to{translate:0 -34px}}
 @keyframes deal{from{translate:0 30px}}
