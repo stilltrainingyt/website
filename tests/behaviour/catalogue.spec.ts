@@ -289,6 +289,25 @@ for (const view of VIEWS) {
       expect(errors).toEqual([]);
     });
 
+    for (const way of ['opened', 'turned to']) test(`the great days of AI move with the scroll, ${way}`, async ({ page }) => {
+      await page.goto(way === 'opened' ? PAGE : new URL('/about/', PAGE).href);
+      if (way !== 'opened') await page.locator('a[href="/models/"]:visible, button[data-route="models"]:visible').first().click();
+      await page.waitForSelector('.border.wide i.tied', { state: 'attached' });
+      // Where a piece stands when its top is this far up the screen, from 0 at the foot to 1 at the head.
+      const at = (piece: string, up: number) => page.evaluate(async ([piece, up]) => {
+        const el = document.querySelector<HTMLElement>(piece as string)!, still = el.closest<HTMLElement>('.doors, .border, .mural')!;
+        scrollTo({ top: still.getBoundingClientRect().top + scrollY - innerHeight * (1 - (up as number)), behavior: 'instant' });
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+        return getComputedStyle(el).translate;
+      }, [piece, up] as const);
+      const moving = ['.border.wide i', '#moments img:not([hidden])', ...(view.width >= 900 ? ['#moments .tale', '#windows .door'] : [])];
+      for (const piece of moving) {
+        const low = await at(piece, 0.05), high = await at(piece, 0.8);
+        expect(low, `${piece} stands still`).not.toBe(high);
+      }
+      if (view.width >= 900) expect(await at('#windows .door', 0.9)).toMatch(/^0(px|%)( 0px)?$/);
+    });
+
     test('up to four models are pinned to the board, each at a size of its own, at an address to share', async ({ page }) => {
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(e.message));
