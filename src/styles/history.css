@@ -1,8 +1,8 @@
 /* The history pieces (from step 43), as you approved them in the preview: borders, murals across the
    page and doorways, from the design's tokens. This travels inside the pages that show them. Their
-   motion is tied to the scroll by the stylesheet alone, so it costs the page's scripts nothing; a
-   browser that cannot do that, or a visitor who asked for less motion, sees everything in place. The motion waits
-   for a page turn to end: while one runs, the browser works every such movement out again. */
+   motion follows the scroll by itself, between two places on the page that history.js measures once a
+   page turn has ended (.tied); until then, or without it, or for a visitor who asked for less motion,
+   everything stands in its place. */
 .ondark{display:none}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .onlight{display:none} :root:not([data-theme="light"]) .ondark{display:block}}
 :root[data-theme="dark"] .onlight{display:none}
@@ -56,17 +56,18 @@
   .doors{grid-template-columns:minmax(0,1fr)}
 }
 @media (min-width:700px) and (max-width:899px){.doors{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
-  .page:not(.arriving,.leaving) .border i{animation:strip linear both; animation-timeline:view()}
-  .page:not(.arriving,.leaving) .mural img{animation:drift linear both; animation-timeline:view()}
+@media (prefers-reduced-motion:no-preference){
+  .tied{animation:linear both; animation-timeline:scroll(root); animation-range:var(--from) var(--to)}
+  .border i.tied{animation-name:strip}
+  .mural img.tied{animation-name:drift}
   @media (min-width:900px){
-    .page:not(.arriving,.leaving) .mural .tale{animation:tale linear both; animation-timeline:view()}
-    .page:not(.arriving,.leaving) .door{animation:deal cubic-bezier(.2,.8,.3,1) both; animation-timeline:view(); animation-range:cover 0% cover 38%}
-    .page:not(.arriving,.leaving) .door:nth-child(3n+1){animation-name:dealleft}
-    .page:not(.arriving,.leaving) .door:nth-child(3n){animation-name:dealright}
+    .tale.tied{animation-name:tale}
+    .door.tied{animation-name:deal; animation-timing-function:cubic-bezier(.2,.8,.3,1); animation-range-end:calc(var(--from) + (var(--to) - var(--from))*.38)}
+    .door.tied:nth-child(3n+1){animation-name:dealleft}
+    .door.tied:nth-child(3n){animation-name:dealright}
     .door:nth-child(3n+2){z-index:1}
   }
-}}
+}
 @keyframes strip{from{translate:-60px 0} to{translate:60px 0}}
 @keyframes drift{from{scale:1.11; translate:0 -4%} to{scale:1.11; translate:0 4%}}
 @keyframes tale{from{translate:0 34px} to{translate:0 -34px}}
