@@ -5,6 +5,10 @@
 import Journal from '../../layouts/Journal.astro';
 import Laptop from '../../components/Laptop.astro';
 import { hasCatalogue, laptopContent } from '../../components/models';
+// Version 2 (step 47), on a site with src/data/v2.yaml; the design's own page on any other.
+import V2 from '../../layouts/V2.astro';
+import V2Tool from '../../components/V2Tool.astro';
+import { findV2 } from '../../components/v2';
 
 export async function getStaticPaths() {
   if (!(await hasCatalogue())) return [];
@@ -17,5 +21,6 @@ const laptop = await laptopContent();
 const result = laptop.sizes.find((size) => size.memory === memory);
 const words = laptop.copy.laptop;
 const item = result ? { title: result.name, summary: result.lede } : { title: words.title, summary: words.lede };
+const v2 = await findV2();
 ---
-<Journal page="laptop" item={item}><Laptop laptop={laptop} memory={memory} /></Journal>
+{v2 ? <V2 page="laptop" item={item} back="/models/"><div class="wrap sec"><V2Tool heading><Laptop laptop={laptop} memory={memory} /></V2Tool></div><script>import '../../scripts/tools.js';</script></V2> : <Journal page="laptop" item={item}><Laptop laptop={laptop} memory={memory} /></Journal>}

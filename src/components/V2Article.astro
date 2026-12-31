@@ -1,0 +1,35 @@
+---
+// An article's page in version 2 (step 47): the contents beside it, the text, and what comes next.
+// An article that carries the model finder (finder: true) gets it at the top of its text, drawn by
+// the same Finder.astro as before, and the anchors the rest of the site points into it by.
+import type { CollectionEntry } from 'astro:content';
+import Finder from './Finder.astro';
+import V2Tool from './V2Tool.astro';
+import type { FinderContent } from './models';
+import type { ArticleContent } from './writing';
+import { v2Article, v2Words } from './v2';
+
+interface Props { entry: CollectionEntry<'articles'>; content: ArticleContent; finder?: FinderContent }
+const { entry, content, finder } = Astro.props;
+const { article: words, author, email } = await v2Words();
+const { html, licence, medium, watch, title } = content;
+const { shelf, summary, by, updated, sections, all, next } = await v2Article(entry, html);
+// Each numbered chapter of the guide carries its job's anchor, just ahead of its heading.
+const body = !finder ? html : html.replace(/<h2 id="[^"]*">(\d+)\. /g, (heading, number) => {
+  const group = finder.groups[Number(number) - 1];
+  return group ? `<i id="${group.chapter}" class="here"></i>${heading}` : heading;
+});
+for (const group of finder?.groups ?? []) if (!body.includes(`id="${group.chapter}"`)) throw new Error(`the guide "${title}" has no chapter ${group.number} for the finder's ${group.label}`);
+---
+<section class="art-page"><div id="bar" aria-hidden="true"><i></i></div><div class="read" id="read" data-hide={words.hide} data-show={words.show} data-shut={words.shut} data-open={words.contents}>
+<aside data-pagefind-ignore><button class="lnk" type="button" id="tog">{words.contents}</button><nav aria-label={words.contents}><h2>{words.inside}</h2><div id="toc">{finder && <a href="#finder">{words.finder}</a>}{sections.map(({ id, title: name }) => <a href={`#${id}`} set:html={name} />)}</div><h2>{words.more}</h2><div id="more">{all.map((one) => <a href={one.href} aria-current={one.id === entry.id ? 'page' : undefined}>{one.short}</a>)}</div></nav></aside>
+<article class="text"><div class="shelf">{shelf}</div><h1>{title}</h1><p class="sub">{summary}</p>
+<div class="by"><img src="/images/v2/pratyush-s.webp" alt="" width="200" height="240"><div><b>{author}</b><br>{by}{updated && <Fragment><br>{updated}</Fragment>}</div></div>
+{watch && <p><a href={watch.href}>{watch.label}</a></p>}
+{finder && <V2Tool><Finder finder={finder} /></V2Tool>}
+{!finder && html.includes('mscroll') ? <V2Tool plain><Fragment set:html={body} /></V2Tool> : finder ? <V2Tool plain><Fragment set:html={body} /></V2Tool> : <Fragment set:html={body} />}
+<p class="end">{licence.line} <a href={licence.url} rel="license">{licence.label}</a>{medium && <Fragment> · <a href={medium.url}>{medium.label}</a></Fragment>}</p>
+<div class="end" data-pagefind-ignore><h2>{words.discuss.title}</h2><p>{words.discuss.text}</p><a class="btn" href={`mailto:${email}?subject=${encodeURIComponent(title)}`}>{words.discuss.button}</a></div>
+{next.id !== entry.id && <div class="end" data-pagefind-ignore><p class="meta">{words.next}</p><a class="nexta" href={next.href}>{next.short}</a></div>}
+</article></div></section>
+<script>import '../scripts/v2-article.js';</script>

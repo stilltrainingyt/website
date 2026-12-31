@@ -3,7 +3,12 @@
 import Journal from '../layouts/Journal.astro';
 import Subscribe from '../components/Subscribe.astro';
 import { subscribeContent } from '../components/pages';
+// Version 2 (step 47), on a site with src/data/v2.yaml; the design's own page on any other.
+import V2 from '../layouts/V2.astro';
+import V2Subscribe from '../components/V2Subscribe.astro';
+import { findV2 } from '../components/v2';
 
 const subscribe = await subscribeContent();
+const v2 = await findV2();
 ---
-<Journal page="subscribe"><Subscribe edition="desktop" subscribe={subscribe} /><Subscribe edition="pocket" subscribe={subscribe} /></Journal>
+{v2 ? <V2 page="subscribe" back="/"><V2Subscribe /></V2> : <Journal page="subscribe"><Subscribe edition="desktop" subscribe={subscribe} /><Subscribe edition="pocket" subscribe={subscribe} /></Journal>}

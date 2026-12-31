@@ -4,5 +4,10 @@
 import Journal from '../layouts/Journal.astro';
 import About from '../components/About.astro';
 import { personRecord } from '../components/schema';
+// Version 2 (step 47), on a site with src/data/v2.yaml; the design's own page on any other.
+import V2 from '../layouts/V2.astro';
+import V2About from '../components/V2About.astro';
+import { findV2 } from '../components/v2';
+const v2 = await findV2();
 ---
-<Journal page="about" schema={personRecord(Astro.site!)}><About edition="desktop" /><About edition="pocket" /></Journal>
+{v2 ? <V2 page="about" back="/" schema={personRecord(Astro.site!)}><V2About /></V2> : <Journal page="about" schema={personRecord(Astro.site!)}><About edition="desktop" /><About edition="pocket" /></Journal>}

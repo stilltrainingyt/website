@@ -62,7 +62,7 @@ The file name is the page address and never changes after publishing. The build 
 
 ## Tests
 
-Playwright compares every page with the two design files in `design-reference/`.
+Version 2 (`src/data/v2.yaml` turns it on) has its own tests, `test:v2` and `test:v2-speed`. The others compare the first design, built from the samples and from the site's content without version 2, with the two design files in `design-reference/`.
 
 ```bash
 npx playwright install chromium firefox webkit   # once per machine
@@ -76,6 +76,8 @@ npm run test:site                 # build the site and the design-sample sites, 
 npm run test:behaviour            # build the site and the samples, press through what they do, check the code against the design, and prove the content checks stop a bad build
 npm run test:playback             # build the site and press through the episode page's player in Firefox and WebKit
 npm run test:site-speed           # build the site and hold it to the speed budgets
+npm run test:v2                   # build version 2, the site itself, and check its pages, links, sizes and clicks
+npm run test:v2-speed             # hold version 2 to the speed budgets
 npm run test:pieces               # draw the step 7 pieces on the review site, into test-results/pieces/
 ```
 

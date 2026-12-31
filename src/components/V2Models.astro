@@ -1,0 +1,29 @@
+---
+// Version 2's models page (step 47): every model of src/data/models.yaml, filed four ways in
+// folders that open. The folders by job are in the page as it arrives; v2-models.js opens them,
+// files them another way, sorts and searches. The names of all the models are in the page too.
+import { folderArt } from '../scripts/v2-shapes.js';
+import { cabinetContent, fill, rich, sizeContent, v2Words } from './v2';
+
+const { models: words } = await v2Words();
+const { count, checked, names, data } = await cabinetContent();
+const study = await sizeContent(), { size, questions, memory, sort } = words;
+const start = study.memories.findIndex(({ gb }) => gb === 16);
+const script = JSON.stringify(data).replaceAll('<', '\\u003c');
+---
+<section>
+<div class="wrap mtop"><div><h1 class="ul">{words.title}</h1><p class="lede">{fill(words.lede, { count })}</p>
+<div class="mfind"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 6 6"/></svg><input type="search" id="mq" placeholder={words.placeholder} aria-label={words.find} autocomplete="off"></div></div>
+<div class="mhow"><h2>{words.how.title}</h2><ol>{words.how.steps.map((step) => <li><span set:html={rich(step)} /></li>)}</ol></div></div>
+<div class="wrap mbar"><div class="mtabs" id="mg" role="group" aria-label={words.group}>{Object.entries(data.cabinets).map(([id, { label, folders }], i) => <button type="button" data-v={id} aria-pressed={String(!i)}>{label} <i>{folders.length}</i></button>)}</div>
+<div class="mset"><div><span id="mml">{memory.label}</span><div class="seg" id="mm" role="group" aria-labelledby="mml"><button type="button" data-v="0" aria-pressed="true">{memory.any}</button>{memory.sizes.map((gb) => <button type="button" data-v={gb} aria-pressed="false">{gb} GB</button>)}</div></div><div><span id="msl">{sort.label}</span><div class="seg" id="ms" role="group" aria-labelledby="msl">{(['pulls', 'small', 'ctx', 'name'] as const).map((way, i) => <button type="button" data-v={way} aria-pressed={String(!i)}>{sort[way]}</button>)}</div></div></div></div>
+<div class="border"></div>
+<div class="wrap mcab"><p class="lede" id="mn" role="status">{data.cabinets.job.note}</p><div class="fos" id="mf" data-k="job" set:html={data.cabinets.job.folders.map((folder, i) => folderArt(folder, i, folder.has.length, data.words)).join('')} /><div id="mr" hidden></div>
+<noscript><p class="meta">{names.join(', ')}</p></noscript>
+<p class="meta mfoot">{fill(words.foot, { date: checked })}</p></div>
+<div class="leaf sec" id="size"><div class="wrap siz"><div><h2 class="ul">{size.title}</h2><p class="big">{size.answer}</p>{size.text.map((line) => <p set:html={rich(fill(line, { count: study.count }))} />)}<div class="row"><a class="btn hot" href="/bigger-or-better/">{size.link}</a></div></div>
+<div class="stc"><h3>{size.see}</h3><div class="seg" id="stm" role="group" aria-label={size.memory}>{study.memories.map(({ gb }, i) => <button type="button" aria-pressed={String(i === start)}>{gb} GB</button>)}</div><div id="stb" aria-live="polite">{study.memories.map(({ bars, beat }, i) => <div hidden={i !== start}>{bars.map((bar, j) => <div class={j ? 'sb top' : 'sb'}><p><b>{bar.label}</b><span>{bar.params}</span></p><div class="sbt"><i style={`width:${Number(bar.score) * 2}%`}></i><b>{bar.score}</b></div><span class="sbn">{bar.name}</span></div>)}<p class="stw">{beat}</p></div>)}</div><p class="meta" style="margin:16px 0 0">{size.foot}</p></div></div></div>
+<div class="wrap sec faq"><h2 class="ul">{questions.title}</h2>{questions.list.map(({ ask, answer }, i) => <details open={!i}><summary>{ask}</summary><p>{answer}</p></details>)}</div>
+</section>
+<script type="application/json" is:inline id="cabinet" set:html={script}></script>
+<script>import '../scripts/v2-models.js';</script>

@@ -11,6 +11,10 @@ import { articleContent } from '../../components/writing';
 import { finderContent } from '../../components/models';
 import { articleRecord, guideRecord } from '../../components/schema';
 import modelsCss from '../../styles/models.css?raw';
+// Version 2 (step 47), on a site with src/data/v2.yaml; the design's own page on any other.
+import V2 from '../../layouts/V2.astro';
+import V2Article from '../../components/V2Article.astro';
+import { findV2 } from '../../components/v2';
 
 export async function getStaticPaths() {
   const articles = await getCollection('articles');
@@ -31,7 +35,8 @@ const item = {
     ? guideRecord(article.data, address, content.licence.url, Astro.site!, content.html, finder)
     : articleRecord(article.data, address, content.licence.url, Astro.site!),
 };
+const v2 = await findV2();
 ---
-<Journal page="article" item={item}>{finder
+{v2 ? <V2 page="article" item={item} back="/writing/"><V2Article entry={article} content={content} finder={finder} />{finder && <script>import '../../scripts/models.js';</script>}</V2> : <Journal page="article" item={item}>{finder
   ? <Guide article={content} finder={finder} />
-  : <Fragment>{table && <style is:inline set:html={modelsCss}></style>}<Article edition="desktop" article={content} /><Article edition="pocket" article={content} /></Fragment>}</Journal>
+  : <Fragment>{table && <style is:inline set:html={modelsCss}></style>}<Article edition="desktop" article={content} /><Article edition="pocket" article={content} /></Fragment>}</Journal>}

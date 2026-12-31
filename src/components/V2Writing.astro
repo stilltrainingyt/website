@@ -1,0 +1,41 @@
+---
+// Version 2's writing page (step 47): the articles first, then the two stories told in pictures.
+import { flip, pic, v2Articles, v2Words } from './v2';
+
+const { writing: words, cards } = await v2Words(), { cave, huang } = words;
+const articles = await v2Articles(), shelves = words.shelves.filter((shelf) => articles.some((article) => article.shelf === shelf));
+const arrows = [[-1, words.backward, '←'], [1, words.forward, '→']] as const;
+const rows = [{ id: 'cave', ...cave, label: cave.title, big: undefined }, { id: 'huang', ...huang }];
+---
+<section><div class="wrap sec"><div class="leafp pg">
+<h1 class="ul">{words.title}</h1><p class="lede">{words.lede}</p>
+<div class="row between" style="margin-top:34px"><h2>{words.mine}</h2><div class="row"><input type="search" id="aq" placeholder={words.find} aria-label={words.find} hidden><div class="seg" id="as" hidden><button type="button" aria-pressed="true">{words.newest}</button><button type="button" aria-pressed="false">{words.oldest}</button></div></div></div>
+<div class="g3 arts" id="al">{articles.map((article) => <a class="card art-card" href={article.href} data-shelf={article.shelf}><div class="pic" set:html={pic(article.picture)} /><div><div class="shelf">{shelves.length ? article.shelf : ''}</div><h3>{article.title}</h3><p>{article.summary}</p><span class="meta go">{article.meta}</span></div></a>)}</div>
+<p id="an" role="status" hidden>{words.none}</p>
+</div></div>
+{rows.map(({ id, title, lede, label, stops, big }) => <Fragment><div class="border"></div>
+<div class="wrap sec story" id={id}><div class="row between"><div><h2 class="ul">{title}</h2><p class="lede">{lede}</p></div><div class="row arrows">{arrows.map(([way, name, sign]) => <button class="btn" type="button" data-car={`${id}-row`} data-d={way} aria-label={name}>{sign}</button>)}</div></div>
+<div class="car time" id={`${id}-row`} tabindex="0" role="group" aria-label={label}>{stops.map((stop) => <div class="stop"><span class="when">{stop.when}</span><Fragment set:html={flip(
+  `<div class="pic${id === 'huang' ? ' door' : ''}">${pic(stop.picture)}</div><div><h3>${stop.title}</h3></div>`,
+  `<div><h3>${stop.title}</h3><p class="q">${stop.text}</p></div>`, cards)} /></div>)}</div>
+{big && <div class="mural leafp"><div set:html={pic('m-senate', big.alt)} /><div class="tale"><span class="meta">{big.when}</span><h3>{big.title}</h3><p>{big.text}</p><p class="hand">{big.said}</p></div></div>}
+</div></Fragment>)}
+</section>
+<script>
+  // The articles' search and order. Without scripts all of them are there, newest first.
+  const list = document.getElementById('al')!, cards = [...list.children] as HTMLElement[];
+  const box = document.getElementById('aq') as HTMLInputElement, order = document.getElementById('as')!, none = document.getElementById('an')!;
+  box.hidden = order.hidden = false;
+  box.addEventListener('input', () => {
+    const words = box.value.toLowerCase().split(/\s+/).filter(Boolean);
+    for (const card of cards) card.hidden = !words.every((word) => card.textContent!.toLowerCase().includes(word));
+    none.hidden = cards.some((card) => !card.hidden);
+  });
+  const ways = [...order.children] as HTMLElement[];
+  order.addEventListener('click', (e) => {
+    const pressed = ways.indexOf((e.target as Element).closest('button')!);
+    if (pressed < 0) return;
+    ways.forEach((way, i) => way.setAttribute('aria-pressed', String(i === pressed)));
+    list.replaceChildren(...(pressed ? [...cards].reverse() : cards));
+  });
+</script>

@@ -1,0 +1,64 @@
+---
+// Version 2's home page (step 47): a carved window that the scroll walks through, a notebook whose
+// pages turn with it, and then the newest writing, the model picks and the projects. v2-home.js
+// draws the window to the screen's size and binds the notebook from the leaves in the templates
+// below. Its words are v2.yaml's; its lists come from the content files.
+import { hasCatalogue, catalogueContent } from './models';
+import { fill, flip, pic, picks, rich, v2Articles, v2Projects, v2Shorts, v2Words } from './v2';
+import { art } from './v2-art';
+
+const words = await v2Words();
+const { home, cards } = words, { book } = home, leaves = book.pages;
+const articles = await v2Articles(), projects = await v2Projects(), shorts = await v2Shorts();
+const catalogue = (await hasCatalogue()) ? await catalogueContent() : undefined;
+if (!catalogue) throw new Error("version 2's home page needs src/data/models.yaml");
+const chat = await Promise.all(words.models.memory.sizes.map(async (memory) => ({ memory, pick: (await picks(home.models.jobs[0], memory, 1))[0] })));
+const best = await Promise.all(home.models.jobs.map(async (job) => ({ label: catalogue.jobs.find(({ id }) => id === job)!.label, pick: (await picks(job, home.models.memory, 1))[0] })));
+const stories = words.writing.cave.stops.length + words.writing.huang.stops.length;
+const plates = Object.values(leaves).map(({ mark, plate }) => ({ mark, plate }));
+const marks = [...Array(8)].map((_, i) => `left:${(-0.35 + i * 13.38).toFixed(2)}%`);
+// On a phone the button keeps only its last word.
+const last = home.portfolio.split(' ').pop(), lead = home.portfolio.split(' ').slice(0, -1).join(' ');
+const drawing = (name: string) => fill(words.projects.drawing, { name });
+---
+<section class="home">
+<div id="journey"><div id="jh">
+<div class="world" aria-hidden="true"><div class="scene">
+<div class="ly" data-k="0.14"><img src="/images/v2/w-sky-1500.webp" srcset="/images/v2/w-sky-900.webp 900w, /images/v2/w-sky-1500.webp 1500w, /images/v2/w-sky.webp 2029w" sizes="(max-width:699px) 900px, 120vw" fetchpriority="high" alt="" style="left:0;width:100%;bottom:0"></div>
+<div class="ly" data-k="0.32"><img src="/images/v2/w-far.webp" alt="" style="left:33.55%;width:31%;bottom:23.3%"></div>
+<div class="ly" data-k="0.45"><img class="tm" src="/images/v2/w-temple.webp" alt="" style="left:5.34%;width:22.62%;bottom:23.3%"><img class="st" src="/images/v2/w-stupa.webp" alt="" style="left:67.69%;width:31.72%;bottom:23.3%"></div>
+<div class="ly" data-k="0.7"><img class="se" src="/images/v2/w-sea.webp" alt="" style="left:0;width:100%;bottom:0"></div>
+<div class="ly" data-k="0.95" data-x="30"><img src="/images/v2/w-boat.webp" alt="" style="left:51.03%;width:5.21%;bottom:15%"></div>
+<div class="ly" data-k="1.15"><img class="pl" src="/images/v2/w-palm.webp" alt="" style="left:19%;width:15.5%;bottom:-14%"><img class="pr" src="/images/v2/w-palm.webp" alt="" style="left:66%;width:14%;bottom:-16%"></div>
+</div></div>
+<div id="front"><svg id="jw" role="img" aria-label={home.window}></svg>
+<div class="pin leafp"><div class="toran" aria-hidden="true">{marks.map((style) => <i class="trlf" style={style}></i>)}</div>
+<h1><span>{home.welcome}</span> StillTraining</h1><p class="wst">{home.lede}</p>
+<div class="wme"><img src="/images/v2/pratyush-s.webp" width="200" height="240" alt={words.author}><p set:html={rich(home.me)} /></div>
+<div class="row"><a class="btn hot" href="/about/">{lead && <i>{lead} </i>}<span>{last}</span></a><button class="btn" type="button" id="enter">{home.enter}</button></div></div></div>
+<div id="veil"></div><div id="hail" class="leafp"><h2>{home.hail.title}</h2><p>{home.hail.text}</p></div>
+<div id="bookwrap" data-plates={JSON.stringify(plates)} data-words={JSON.stringify({ page: book.page, next: book.next, again: book.again, cover: book.cover, coverAlt: book.coverAlt })}><div id="desk"><nav id="marks" aria-label={book.label}></nav><div id="book"></div></div>
+<div id="leafnav"><button class="btn" type="button" id="pb">{book.back}</button><span id="pn" role="status"></span><button class="btn hot" type="button" id="pf">{book.next}</button></div></div>
+</div></div>
+
+<template data-leaf><h2>{leaves.start.title}</h2><p>{leaves.start.text}</p><ul class="q3">{leaves.start.asks.map((ask) => <li set:html={rich(ask)} />)}</ul></template>
+<template data-leaf><h2>{leaves.writing.title}</h2><p>{leaves.writing.text}</p><div class="rows arts4">{articles.slice(0, 3).map((article) => <a class="rw" href={article.href}><span class="th" set:html={pic(article.picture)} /><b>{article.short}</b><span class="mt">{fill(leaves.writing.minutes, { count: article.minutes })}</span></a>)}<a class="rw" href="/writing/#cave"><span class="th" set:html={pic('s1')} /><b>{leaves.writing.stories}</b><span class="mt">{fill(leaves.writing.cards, { count: stories })}</span></a></div><a class="btn hot" href="/writing/">{leaves.writing.go}</a></template>
+<template data-leaf><h2>{leaves.projects.title}</h2><p>{leaves.projects.text}</p><div class="rows big3">{projects.slice(0, 3).map((project) => <a class="rw" href={project.href}><span class="th" set:html={art(project.id, drawing(project.title))} /><b>{project.title}<small>{project.details?.line ?? project.summary}</small></b><span class="mt">{leaves.projects.open}</span></a>)}</div><a class="btn hot" href="/projects/">{leaves.projects.go}</a></template>
+<template data-leaf><h2>{leaves.models.title}</h2><p>{leaves.models.text}</p><div class="rows mem">{chat.map(({ memory, pick }) => <a class="rw" href={`/models/?memory=${memory}`}><span class="th">{memory} GB</span><b>{pick.tag}</b><span class="mt">{pick.size}</span></a>)}</div><a class="btn hot" href="/models/">{fill(leaves.models.go, { count: catalogue.models.length })}</a></template>
+<template data-leaf><h2>{leaves.episodes.title}</h2><p>{leaves.episodes.text}</p><div class="films">{shorts.slice(0, 2).map((short) => <a href={short.href}><span class="film"><i class="play"></i><em>{short.duration}</em></span><b>{short.title}</b></a>)}</div><a class="btn hot" href="/episodes/">{leaves.episodes.go}</a></template>
+<template data-leaf><h2>{leaves.about.title}</h2><p>{leaves.about.text}</p><ul class="fig">{leaves.about.figures.map(([count, text]) => <li><b>{count}</b>{text}</li>)}</ul><a class="btn hot" href="/about/">{leaves.about.go}</a></template>
+
+<div class="latest">
+<div class="border"></div>
+<div class="wrap sec"><div class="row between"><h2 class="ul">{home.writing.title}</h2><a class="btn" href="/writing/">{home.writing.all}</a></div>
+<div class="lw">{articles.slice(0, 3).map((article, i) => <a class={`leafp lc${i ? '' : ' lead'}`} href={article.href}><span class="lpic" set:html={pic(article.picture)} /><span class="ltx"><span class="meta">{article.meta}</span><b>{article.short}</b>{!i && <span>{article.summary}</span>}</span></a>)}</div></div>
+<div class="lm"><div class="wrap sec"><div class="row between"><h2 class="ul">{home.models.title}</h2><a class="btn" href="/models/">{home.models.all}</a></div><p class="lede">{home.models.lede}</p>
+<div class="lp">{best.map(({ label, pick }) => <div><h3>{label}</h3><p class="tag">{pick.tag}</p><p>{pick.about.replace(/([^.!?])$/, '$1.')}</p><div class="row"><button class="btn hot" type="button" data-copy={pick.command}>{home.models.copy}</button><span>{fill(home.models.download, { size: pick.size })}</span></div></div>)}</div>
+<p class="meta">{fill(words.models.foot, { date: catalogue.checked }).split('. ')[0]}.</p></div></div>
+<div class="wrap sec"><div class="row between"><h2 class="ul">{home.projects.title}</h2><a class="btn" href="/projects/">{home.projects.all}</a></div><p class="lede">{home.projects.lede}</p>
+<div class="g3 lj">{projects.map((project) => <Fragment set:html={flip(
+  `${art(project.id, drawing(project.title))}<div><h3>${project.title}</h3><p>${project.summary}</p></div>`,
+  `<div><h3>${home.projects.why}</h3><p>${project.details?.problem ?? project.summary}</p>${project.details?.result ? `<p><b>${home.projects.result}</b><br>${project.details.result}</p>` : ''}<a class="btn hot" href="${project.href}">${fill(home.projects.open, { name: project.title })}</a></div>`, cards)} />)}</div></div>
+</div>
+</section>
+<script>import '../scripts/v2-home.js';</script>

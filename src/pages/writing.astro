@@ -5,7 +5,12 @@
 import Journal from '../layouts/Journal.astro';
 import Writing from '../components/Writing.astro';
 import { writingContent } from '../components/writing';
+// Version 2 (step 47), on a site with src/data/v2.yaml; the design's own page on any other.
+import V2 from '../layouts/V2.astro';
+import V2Writing from '../components/V2Writing.astro';
+import { findV2 } from '../components/v2';
 
 const writing = await writingContent();
+const v2 = await findV2();
 ---
-<Journal page="writing"><Writing edition="desktop" writing={writing} /><Writing edition="pocket" writing={writing} /></Journal>
+{v2 ? <V2 page="writing" back="/"><V2Writing /></V2> : <Journal page="writing"><Writing edition="desktop" writing={writing} /><Writing edition="pocket" writing={writing} /></Journal>}

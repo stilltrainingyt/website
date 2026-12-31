@@ -93,17 +93,4 @@ for (const view of VIEWS.filter((v, i, all) => all.findIndex((o) => (o.width < 9
   });
 }
 
-test('every page at an address of its own names a card that is there, 1200 by 630', () => {
-  const pages = fs.readdirSync(SITE_DIR, { recursive: true, withFileTypes: true }).filter((e) => e.isFile() && e.name === 'index.html').map((e) => path.join(e.parentPath, e.name));
-  const without: string[] = [];
-  for (const file of pages) {
-    const html = fs.readFileSync(file, 'utf8');
-    if (!html.includes('<link rel="canonical"')) { expect(html).not.toContain('property="og:'); continue; }
-    const card = /<meta property="og:image" content="https:\/\/stilltraining\.in(\/images\/cards\/[^"]+)">/.exec(html)?.[1];
-    if (!card) { without.push(file); continue; }
-    const picture = fs.readFileSync(path.join(SITE_DIR, card));
-    expect([picture.readUInt32BE(16), picture.readUInt32BE(20)], card).toEqual([1200, 630]);
-    expect(picture.length, card).toBeLessThan(300_000);
-  }
-  expect(without, 'pages with no card: npm run build, npm run cards, then build again').toEqual([]);
-});
+// The share cards are version 2's now (step 47): tests/v2/pages.spec.ts checks every page's.

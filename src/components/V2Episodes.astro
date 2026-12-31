@@ -1,0 +1,15 @@
+---
+// Version 2's episodes page (step 47): the full videos, once there are any, and the Shorts, each
+// with a page of its own.
+import { getCollection } from 'astro:content';
+import { thumbnail } from './episode';
+import { fill, v2Shorts, v2Words } from './v2';
+
+const { episodes: words } = await v2Words();
+const videos = (await getCollection('videos')).sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
+const shorts = await v2Shorts();
+---
+<section class="wrap sec"><div class="leafp pg"><h1 class="ul">{words.title}</h1>
+{videos.length > 0 && <Fragment><h2>{words.full}</h2><div class="g3">{videos.map((video) => <a class="card art-card" href={`/episodes/${video.id}/`}><div class="pic"><img src={thumbnail(video.data.youtubeId)} alt="" loading="lazy" width="480" height="360"></div><div><h3>{video.data.title}</h3><p>{video.data.summary}</p></div></a>)}</div><h2 style="margin-top:44px">{words.shorts}</h2></Fragment>}
+<div class="vids">{shorts.map((short) => <a class="vid" href={short.href}><div><span>{short.title}</span><span class="play" aria-hidden="true"></span></div><p>{short.title}<br><span class="meta">{fill(words.meta, { duration: short.duration })}</span></p></a>)}</div>
+</div></section>

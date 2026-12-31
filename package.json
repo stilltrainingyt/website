@@ -18,6 +18,8 @@
     "test:behaviour": "astro build && playwright test --project=behaviour",
     "test:playback": "astro build && playwright test --project=playback-firefox --project=playback-webkit",
     "test:site-speed": "astro build && playwright test --project=site-speed --workers=1",
+    "test:v2": "astro build && playwright test --project=v2",
+    "test:v2-speed": "astro build && playwright test --project=v2-speed --workers=1",
     "test:pieces": "playwright test --project=pieces"
   },
   "dependencies": {

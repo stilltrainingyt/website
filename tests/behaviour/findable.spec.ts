@@ -184,7 +184,7 @@ test.describe('how a page is named', () => {
   });
 
   test('a page says it is about what it shows: its own lede', () => {
-    const lede = (file: string, pattern: RegExp) => pattern.exec(read('site', '..', 'src', 'data', file))![1].trim();
+    const lede = (file: string, pattern: RegExp) => pattern.exec(read('site', '..', 'root', 'data', file))![1].trim();
     const ledes: Record<string, string> = {
       '/episodes/': lede('episodes.yaml', /^ {4}lede: (.*)$/m),
       '/writing/': lede('writing.yaml', /^ {4}lede: (.*)$/m),
@@ -221,7 +221,7 @@ test.describe('how a page is named', () => {
 test.describe('what a page says it is', () => {
   test('the about page carries the Person record, linking YouTube, GitHub and LinkedIn', () => {
     const record = recordOf(head('site', '/about/'));
-    const site = JSON.parse(read('site', '..', 'src', 'data', 'site.json'));
+    const site = JSON.parse(read('site', '..', 'root', 'data', 'site.json'));
     expect(record).toMatchObject({
       '@context': 'https://schema.org',
       '@type': 'Person',

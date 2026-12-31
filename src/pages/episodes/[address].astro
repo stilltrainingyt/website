@@ -2,26 +2,41 @@
 // Each video's own address, /episodes/<address>/, named by its file in src/content/videos/:
 // both editions of the design's episode page (Episode.astro). The page is named for search by
 // the video's own title and summary, and carries its words as structured data, transcript and
-// all (step 12).
-import { getCollection } from 'astro:content';
+// all (step 12). In version 2 (step 47) each Short of front.yaml has a page here too, whose
+// address and words are in v2.yaml.
+import { getCollection, type CollectionEntry } from 'astro:content';
 import Journal from '../../layouts/Journal.astro';
 import Episode from '../../components/Episode.astro';
 import { episodeContent } from '../../components/episode';
 import { videoRecord } from '../../components/schema';
+import V2 from '../../layouts/V2.astro';
+import V2Video from '../../components/V2Video.astro';
+import { fill, findV2, v2Articles, v2Shorts } from '../../components/v2';
 
+type Props = { video?: CollectionEntry<'videos'>; short?: Awaited<ReturnType<typeof v2Shorts>>[number] };
 export async function getStaticPaths() {
-  const videos = await getCollection('videos');
-  return videos.map((video) => ({ params: { address: video.id }, props: { video } }));
+  const videos = await getCollection('videos'), shorts = (await findV2()) ? await v2Shorts() : [];
+  return [
+    ...videos.map((video) => ({ params: { address: video.id }, props: { video } as Props })),
+    ...shorts.map((short) => ({ params: { address: short.address }, props: { short } as Props })),
+  ];
 }
 
-const { video } = Astro.props;
-const episode = await episodeContent(video);
+const { video, short } = Astro.props;
+const v2 = await findV2();
+const episode = video && await episodeContent(video);
 // The transcript as the page shows it: every passage's words, in the order they are spoken.
-const transcript = episode.passages.map((passage) => passage.text).join('\n\n');
-const item = {
+const transcript = episode?.passages.map((passage) => passage.text).join('\n\n') ?? '';
+const item = video ? {
   title: video.data.title,
   summary: video.data.summary,
   schema: videoRecord(video.data, transcript, `/episodes/${video.id}/`, Astro.site!),
-};
+} : { title: fill(v2!.episodes.named, { title: short!.title }), summary: short!.summary };
+const Notes = episode?.Content;
+const article = short?.article ? (await v2Articles()).find(({ id }) => id === short.article) : undefined;
+if (short?.article && !article) throw new Error(`v2.yaml's page for the Short ${short.youtubeId} names the article ${short.article}, which src/content/articles/ does not have`);
 ---
-<Journal page="episode" item={item}><Episode edition="desktop" episode={episode} /><Episode edition="pocket" episode={episode} /></Journal>
+{v2 ? <V2 page="episode" item={item} back="/episodes/">{short
+  ? <V2Video tall title={short.title} line={fill(v2.episodes.meta, { duration: short.duration })} summary={short.summary} youtubeId={short.youtubeId} watch={short.watch} article={article && { href: article.href, title: article.title }} />
+  : <V2Video title={video!.data.title} line={episode!.eyebrow} summary={video!.data.summary} youtubeId={video!.data.youtubeId} watch={episode!.youtube} article={episode!.linked[0]} chapters={video!.data.chapters} passages={episode!.passages}>{Notes && <Notes />}</V2Video>}</V2>
+  : <Journal page="episode" item={item}><Episode edition="desktop" episode={episode!} /><Episode edition="pocket" episode={episode!} /></Journal>}

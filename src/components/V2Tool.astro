@@ -1,0 +1,15 @@
+---
+// A frame for the first design's tools inside version 2 (step 47): the model finder, the laptop
+// check, the size study and search. They are the same components with the same scripts; inside
+// .tool, v2.css draws their buttons, fields and lists in version 2's look, and the tools' own
+// stylesheet (models.css) is kept from touching version 2's pages, which use some of its names.
+import modelsCss from '../styles/models.css?raw';
+
+// On a page of its own a tool's first heading is the page's, with other words where version 2 has them.
+interface Props { plain?: boolean; heading?: string | true }
+const { plain, heading } = Astro.props;
+const html = await Astro.slots.render('default');
+const shown = heading ? html.replace(/<h2>([^]*?)<\/h2>/, (_, own) => `<h1 class="ul">${heading === true ? own : heading}</h1>`) : html;
+---
+<style is:inline set:html={`.tool{${modelsCss}}`}></style>
+<div class={plain ? 'tool plain' : 'tool'} set:html={shown} />

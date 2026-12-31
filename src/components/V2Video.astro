@@ -1,0 +1,37 @@
+---
+// A video's own page in version 2 (step 47). Nothing is asked of YouTube until play is pressed;
+// without scripts, play is a link to it there.
+import { v2Words } from './v2';
+import { fill } from './v2';
+import { bi } from './v2-art';
+
+interface Props {
+  title: string; line: string; summary: string; youtubeId: string; watch: string; tall?: boolean;
+  article?: { href: string; title: string };
+  chapters?: { at: string; title: string }[]; passages?: { at: string; title?: string; text: string }[];
+}
+const { title, line, summary, youtubeId, watch, tall, article, chapters = [], passages = [] } = Astro.props;
+const { episodes: words } = await v2Words();
+---
+<section class="wrap sec"><div class={tall ? 'two vpage' : 'vpage'}>
+<div class={tall ? 'vid big' : 'vid wide'}><div data-video={youtubeId} data-title={title}><span>{title}</span><a class="play" href={watch} aria-label={fill(words.play, { title })}></a></div></div>
+<div class="text"><p class="meta">{line}</p><h1>{title}</h1><p class="sub">{summary}</p><div class="row"><a class="btn" href={watch}><Fragment set:html={bi('play')} />{words.watch}</a></div>
+{article && <div class="end"><p class="meta">{words.related}</p><a class="nexta" href={article.href}>{article.title}</a></div>}
+{chapters.length > 0 && <Fragment><h2>{words.chapters}</h2><ul>{chapters.map(({ at, title: name }) => <li>{at} {name}</li>)}</ul></Fragment>}
+{Astro.slots.has("default") && <Fragment><h2>{words.notes}</h2><slot /></Fragment>}
+{passages.length > 0 && <details><summary>{words.transcript}</summary>{passages.map((passage) => <p><b>{passage.at}</b> {passage.text}</p>)}</details>}
+</div></div></section>
+<script>
+  // Play puts YouTube's player, from its address that sets no cookies until it plays, in the picture's place.
+  document.querySelector('.play')!.addEventListener('click', (e) => {
+    if ((e as MouseEvent).ctrlKey || (e as MouseEvent).metaKey) return;
+    e.preventDefault();
+    const box = document.querySelector<HTMLElement>('[data-video]')!, frame = document.createElement('iframe');
+    frame.src = `https://www.youtube-nocookie.com/embed/${box.dataset.video}?autoplay=1&playsinline=1&rel=0`;
+    frame.title = box.dataset.title!;
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    frame.allowFullscreen = true;
+    box.replaceChildren(frame);
+    frame.focus();
+  });
+</script>

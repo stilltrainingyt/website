@@ -1,0 +1,23 @@
+---
+// Pudge in version 2 (step 47): drawn as an engraving in a small window of its own, at the foot of
+// every page of a site with src/data/pudge.yaml. The panel it opens and what it answers are the
+// same as before (pudge.ts, pudge.yaml); its moves are drawn in v2.css and played by v2-pudge.js.
+import { niche } from '../scripts/v2-shapes.js';
+import { pudgeWords } from './pudge';
+import { v2Words } from './v2';
+
+const words = await pudgeWords();
+const { pudge: { sign, lines, moves } } = await v2Words();
+---
+{words && <Fragment>
+<div id="pudge" role="complementary" aria-label={words.name} data-broken={words.answers.broken} data-words={JSON.stringify({ lines, moves })} hidden>
+<div id="pshade" data-shade></div>
+<div id="pudgebox" role="dialog" aria-label={words.open} tabindex="-1" hidden><i class="pwire"></i>
+<div class="phead"><p>{words.open}</p><button class="pchip" type="button" data-pudge="close">{words.close}</button></div>
+<div id="plog" role="log" data-log><div class="psaid"><p>{words.greeting}</p><div class="row">{words.suggestions.map((ask) => <button class="pchip" type="button" data-ask={ask}>{ask}</button>)}</div></div></div>
+<form id="pform" data-pudge="ask"><input id="pq" type="text" name="pudge" autocomplete="off" maxlength="200" enterkeyhint="send" aria-label={words.field.label} placeholder={words.field.placeholder}><button class="pchip go" type="submit">{words.field.send}</button></form>
+<div class="pfoot"><button type="button" data-pudge="game">{words.game}</button><button type="button" data-pudge="moves">{words.moves}</button><button type="button" data-pudge="hide">{words.hide}</button></div></div>
+<div class="pspot"><span id="pline" aria-hidden="true" data-line></span><button id="pudgebtn" type="button" aria-label={words.open} aria-expanded="false" data-open={words.open} data-squish={words.squish} data-pudge="open" set:html={niche(sign)} /></div>
+</div>
+<script>import '../scripts/v2-pudge.js';</script>
+</Fragment>}

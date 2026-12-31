@@ -1,0 +1,16 @@
+---
+// Version 2's projects page (step 47): one wide card, then an uneven pair, each drawing inside the
+// home page's arch, and a year of GitHub.
+import { fill, gitYear, v2Projects, v2Words } from './v2';
+import { bay } from './v2-art';
+import { site } from './content';
+
+const { projects: words } = await v2Words();
+const projects = await v2Projects(), year = gitYear();
+---
+<section class="wrap sec">
+<h1 class="ul">{words.title}</h1><p class="lede" style="margin-top:14px">{words.lede}</p>
+<div class="pjs">{projects.map((project) => <article class={`pj ${project.look}`}><a class="pw" href={project.href} tabindex="-1" aria-hidden="true" set:html={bay(project.id, fill(words.drawing, { name: project.title }))} /><div class="pt"><p class="meta">{project.kind}</p><h2>{project.title}</h2><p>{project.summary}</p>
+{project.details && <ul class="pf">{project.details.facts.map(([big, text]) => <li><b>{big}</b>{text}</li>)}</ul>}<a class="btn hot" href={project.href}>{fill(words.see, { name: project.title })}</a></div></article>)}</div>
+{year && <div style="margin-top:72px"><div class="row between"><h2>{words.github}</h2><a href={site.links.githubPersonal}>{words.githubLink}</a></div><div class="git" role="img" aria-label={words.git}>{year.levels.map((level) => <i class={`v${level}`}></i>)}</div><p class="meta">{fill(words.gitNote, { date: year.from })}</p></div>}
+</section>

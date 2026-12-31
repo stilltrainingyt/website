@@ -4,10 +4,15 @@
 import Journal from '../../layouts/Journal.astro';
 import Study from '../../components/Study.astro';
 import { hasStudy, studyContent } from '../../components/study';
+// Version 2 (step 47), on a site with src/data/v2.yaml; the design's own page on any other.
+import V2 from '../../layouts/V2.astro';
+import V2Tool from '../../components/V2Tool.astro';
+import { findV2 } from '../../components/v2';
 
 export async function getStaticPaths() {
   return (await hasStudy()) ? [{ params: { study: undefined } }] : [];
 }
 const study = await studyContent();
+const v2 = await findV2();
 ---
-<Journal page="study" item={{ title: study.copy.name, summary: study.lede }}><Study study={study} /></Journal>
+{v2 ? <V2 page="study" item={{ title: v2.names.study.title, summary: v2.names.study.description }} back="/models/"><div class="wrap sec"><V2Tool heading={v2.names.study.title}><Study study={study} /></V2Tool></div><script>import '../../scripts/study.js';</script></V2> : <Journal page="study" item={{ title: study.copy.name, summary: study.lede }}><Study study={study} /></Journal>}

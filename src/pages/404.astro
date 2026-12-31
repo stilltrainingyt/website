@@ -3,5 +3,10 @@
 // (Missing.astro).
 import Journal from '../layouts/Journal.astro';
 import Missing from '../components/Missing.astro';
+// Version 2 (step 47), on a site with src/data/v2.yaml; the design's own page on any other.
+import V2 from '../layouts/V2.astro';
+import V2Missing from '../components/V2Missing.astro';
+import { findV2 } from '../components/v2';
+const v2 = await findV2();
 ---
-<Journal page="missing"><Missing edition="desktop" /><Missing edition="pocket" /></Journal>
+{v2 ? <V2 page="missing"><V2Missing /></V2> : <Journal page="missing"><Missing edition="desktop" /><Missing edition="pocket" /></Journal>}

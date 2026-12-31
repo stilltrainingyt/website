@@ -1,0 +1,386 @@
+# Version 2 of the site (step 47): every word its pages show that no other file holds. A site
+# without this file, as the design samples are, keeps the design's own pages.
+# In a line marked with stars or brackets, **bold** and [a link](/address/) work.
+v2:
+  # What a search result and the browser's tab say, and the short name of each tab in the header.
+  names:
+    home: { title: "StillTraining: AI systems, research and the history behind them", description: "Pratyush works on AI engineering and data science, and writes about the decisions that shaped them." }
+    writing: { title: "Articles on local AI and how it works", description: "Plain-English articles on local AI models: which to run, what fits your laptop, and why small models struggle with many languages." }
+    projects: { title: "AI projects that run on your own computer", description: "Three AI tools by Pratyush: a script-to-video studio, a private AI group chat, and an agent that checks machine learning papers." }
+    models: { title: "Free AI models you can run on your own computer", description: "Browse {count} AI models you can download and run on your own computer. Find one by job, family, size or memory, and copy the command that installs it." }
+    episodes: { title: "Videos on AI", description: "Short videos on how AI works and who decides it." }
+    about: { title: "Pratyush: AI engineer and data science student", description: "I’m Pratyush, an AI engineer. I build ML applications and agentic systems with open models, and read history to understand how decisions get made. StillTraining is where it all goes." }
+    search: { title: Search, description: "Search every article and video on StillTraining. It all happens inside your browser." }
+    subscribe: { title: Follow the work, description: "Four ways to hear about new articles, projects and videos from StillTraining." }
+    study: { title: "Is a bigger AI model always better?", description: "I compared the test scores of 4,486 open models. Bigger ones score higher on average, but size explains only about 40% of the difference." }
+
+  nav: { home: Home, writing: Writing, projects: Projects, models: Models, episodes: Episodes, about: About }
+  back: Go back
+  skip: Skip to the page
+  copied: "Copied: {text}"
+  uncopied: "Copy this: {text}"
+  resume: { title: My resume, open: Open my resume, pdf: Open the PDF, close: Close, alt: "Pratyush’s resume, page one", file: pratyush-resume.pdf }
+  # The address people write to, and the name used in running text.
+  email: vnpratyush2006@gmail.com
+  author: Pratyush
+
+  home:
+    window: "A carved jharokha window with an Indian border. Through its arches: a Greek temple, two pyramids and an Indian stupa under a great orange sun"
+    welcome: Welcome to
+    lede: Home to the AI systems I build, the research I do and the history I dig into.
+    me: "**I'm Pratyush. I build AI systems, and I want to know why they decide what they decide.** AI engineer and data science student, open to internships and full-time jobs."
+    portfolio: See my portfolio
+    enter: Step inside
+    hail: { title: This is the world of StillTraining, text: Everything here began with someone deciding something. }
+    book:
+      label: Notebook pages
+      cover: Pratyush’s notebook
+      coverAlt: An orange sun over two pyramids, framed by a cusped arch
+      back: Back a page
+      next: Turn the page
+      again: Start again
+      page: "Page {at} of {of}"
+      # The six leaves: its bookmark, and what its picture shows.
+      pages:
+        start: { mark: StillTraining, plate: A hand on the wall, title: "Nothing great arrived finished. Neither did I.", text: "StillTraining looks for the thinking behind great things: machines, wars, governments, ideas. I write it down, film it and build from it.", asks: ["What **shaped** it?", "Who **decided**?", "What did it **cost**?"] }
+        writing: { mark: Writing, plate: "Ideas get copies, c. 1450", title: Writing, text: "My articles, then two stories told in pictures.", stories: "Two stories: from a cave to a chip, and the chips before the Senate", cards: "{count} cards", minutes: "{count} min", go: Read something }
+        projects: { mark: Projects, plate: "A room that calculates, 1946", title: Projects, text: Three tools that run on your own computer., open: Open, go: See the projects }
+        models: { mark: Models, plate: "Light draws on sand, today", title: Models, text: "Find an AI your computer can run. The best pick for chat:", go: "Search all {count}" }
+        episodes: { mark: Episodes, plate: "Nothing becomes a number, 628 CE", title: Episodes, text: Short videos on the same questions., go: Watch one }
+        about: { mark: About me, plate: What comes next, title: "Why build small AI?", text: Because AI shouldn’t belong only to people who can pay for it or hand over their data., figures: [["3", tools you can run yourself], ["4,486", open models compared], ["8 GB", "laptop card, enough to make a film"]], go: See my portfolio }
+    writing: { title: Latest writing, all: All writing }
+    models: { title: Models worth trying, all: All models, lede: My first pick for each job on a computer with 16 GB of memory., memory: 16, jobs: [chat, coding, reasoning], copy: Copy install, download: "{size} download" }
+    projects: { title: Explore my projects, all: All projects, lede: Three tools that run on your own computer. Turn a card over to see why I built it., why: Why I built it, result: Result, open: "Open {name}" }
+
+  cards: { turn: Turn over, back: Turn back }
+
+  writing:
+    title: The thinking behind things
+    lede: "What shaped it, who decided, and what it cost."
+    mine: My articles
+    find: Search articles
+    newest: Newest
+    oldest: Oldest
+    none: No article matches that.
+    meta: "{date} · {minutes} min read"
+    forward: Forward
+    backward: Back
+    # Each article's shelf, its picture (images/v2/<picture>-light and -dark) and a shorter title.
+    # An article not listed here goes on the first shelf, with the first picture.
+    shelves: [Intelligence]
+    articles:
+      best-local-llms-ollama-models-2027: { shelf: Intelligence, picture: s7, short: The Best Local LLMs You Can Run in 2027 }
+      local-ai-2027-four-numbers-model-fits: { shelf: Intelligence, picture: s6 }
+      why-small-language-models-struggle-with-many-languages: { shelf: Intelligence, picture: s3 }
+    cave:
+      title: From a cave to a chip
+      lede: "Seven moments, one question each. Turn a card over to read it."
+      stops:
+        - { when: "At least 67,800 years ago", title: A hand on the wall, text: Why leave a mark for people you will never meet?, picture: s1 }
+        - { when: c. 2560 BCE, title: Counted in stone, text: Who did all that counting serve?, picture: s2 }
+        - { when: 628 CE, title: Nothing becomes a number, text: Why did “nothing” need rules?, picture: s3 }
+        - { when: c. 1450, title: Ideas get copies, text: Who lost control when copying got cheap?, picture: s4 }
+        - { when: "1804", title: Fire learns to pull, text: Whose work did the engine replace?, picture: s5 }
+        - { when: "1946", title: A room that calculates, text: "Who paid for ENIAC, and who went uncredited?", picture: s6 }
+        - { when: Today, title: Light draws on sand, text: Who controls the chip now?, picture: s8 }
+    huang:
+      title: The chips go before the Senate
+      lede: "The Jensen Huang story, and the six days that led to it."
+      label: The Jensen Huang story
+      stops:
+        - { when: "1956", title: A field gets its name, text: A few mathematicians and engineers meet at Dartmouth College for a summer workshop on “artificial intelligence”., picture: m-dart }
+        - { when: 11 May 1997, title: The champion resigns, text: "IBM’s Deep Blue beats Garry Kasparov 3½ to 2½. It can play chess, and nothing else.", picture: m-chess }
+        - { when: "2012", title: Two graphics cards, text: AlexNet learns to name photographs on two gaming cards. Its error rate is 15.3%. The runner-up’s is 26.2%., picture: m-cards }
+        - { when: March 2016, title: Move 37, text: "AlphaGo beats Lee Sedol 4 to 1. By its own estimate, a human would have played this move once in 10,000 times.", picture: m-go }
+        - { when: 30 November 2022, title: A box you can type in, text: ChatGPT opens to the public. Talking to a computer becomes a habit., picture: m-chat }
+        - { when: 20 January 2025, title: The weights are shared, text: "DeepSeek releases R1 under the MIT licence, with six smaller versions. The smallest can run on a laptop.", picture: m-weights }
+      big:
+        when: 3 December 2026 · Washington
+        title: Jensen Huang is sworn in
+        text: "Nvidia's chief executive appears before the Senate Banking Committee. The subject is export rules: who may buy the most powerful AI chips."
+        said: “open models are important to America’s freedom to innovate.”
+        alt: "Engraving: Jensen Huang stands with his right hand raised before a curved bench of senators"
+
+  article:
+    contents: Contents
+    inside: In this article
+    more: More articles
+    hide: Hide this panel
+    show: Show contents
+    shut: Close contents
+    by: "{date} · {minutes} min read · Still training."
+    updated: "Updated {date}"
+    finder: Choose by memory, job or size
+    next: Next article
+    discuss: { title: Discussion, text: "Think something here is wrong, or missing? Tell me.", button: Write to me }
+
+  projects:
+    title: AI projects that run on your own computer
+    lede: "Three tools I built. Make a video, chat in private, or check a research paper."
+    drawing: "Drawing standing in for a screenshot of {name}"
+    see: "See {name}"
+    github: On GitHub
+    githubLink: See my GitHub
+    git: "A year of GitHub contributions, busiest days in orange"
+    gitNote: "One square a day, from {date}. Orange marks the busiest days."
+    version: "{kind}, version {version}"
+    code: Get the code
+    how: How to install it
+    other: Other downloads
+    problem: The problem
+    result: The result
+    built: Built with
+    needs: What you need
+    use: Use it
+    steps: { download: Download, install: Install, run: Run }
+    copy: Copy
+    next: Next project
+    # The wide card first, then the uneven pair. A project not listed here is drawn after these.
+    details:
+      ai-video-pipeline:
+        line: Turns a script into a narrated film
+        button: Download for Windows
+        facts: [[77 seconds, of finished film], [2 h 35 min, to make it], [8 GB, laptop graphics card]]
+        problem: "AI video usually means a subscription, or a price for every clip. This needs no account and works offline once its models are downloaded."
+        result: "A 77-second film in about 2 hours 35 minutes, on an 8 GB laptop graphics card."
+        built: "Python and FastAPI behind an Electron and React app, using Wan2.2 and Kokoro TTS."
+      spockchat:
+        line: AI chats that stay on your hardware
+        button: Download the ZIP
+        facts: [[5 people, in one chat], [40 messages, read before the AI answers], [0 companies, in the middle]]
+        problem: "Most AI chats pass through a company. Here accounts, messages and the AI itself live on the computer that runs it."
+        built: "Node.js, JavaScript and SQLite over Ollama. It can answer from your own documents."
+      openclaw-paper-reproducer:
+        line: Checks whether a paper’s number holds up
+        facts: [[5 agents, share the work], [11 tools, in its plugin]]
+        problem: "Published results are hard to check. The code often no longer runs, and few people have the time to repair it."
+        result: "Of the first 13 papers, 7 reproduced cleanly."
+        built: "Python, Docker and Ollama. Five agents and an 11-tool plugin."
+        use: The code and its instructions are on GitHub.
+
+  models:
+    title: AI models you can run on your own computer
+    lede: "An AI model is the program behind tools like ChatGPT. These {count} can be downloaded and run on your own computer, so your chats stay with you."
+    find: Search the models
+    placeholder: "Try qwen, google or coding"
+    how: { title: How to get one, steps: ["Install [Ollama](https://ollama.com/download), the free app that runs them.", "Choose your memory below, then open a folder.", "Press a size to copy its command, and paste it in your terminal."] }
+    group: Group the models
+    memory: { label: My memory, any: Any, sizes: [8, 16, 24, 48] }
+    sort: { label: Sort by, pulls: Popular, small: Smallest, ctx: Longest input, name: A to Z }
+    foot: "Sizes from Ollama, checked {date}. A size fits when its download plus 20% is within your memory; sizes that don't fit are faded."
+    cabinets:
+      job: { label: By job, note: Each folder holds the models for one kind of work. Eleven of them open with my top three. }
+      family: { label: By family, note: "Models that share a name and a maker, most downloaded family first." }
+      size: { label: By size, note: How big the download is. A model with several sizes is in more than one folder. }
+      skill: { label: By skill, note: "What a model can do beyond text, as Ollama labels it." }
+    # A folder's words. {braces} are filled in from the models.
+    folder:
+      one: "{count} model"
+      many: "{count} models"
+      sized: "with a size for {memory} GB"
+      close: Close
+      closeRest: " folder"
+      top: { one: My top pick, two: My top two, three: My top three, for: "for {memory} GB" }
+      copy: "Copy install, {size}"
+      all: Everything in this folder
+      inside: In this folder
+      tip: Press a size to copy the command that installs it.
+      reads: From my writing
+      chapter: "Chapter {number} of the 2027 guide"
+      read: "{minutes} min read"
+      family: "{family} family"
+      downloads: "{pulls} downloads"
+      copySize: "Copy install for {tag}, {size}"
+      tooBig: ", too big for your memory"
+      shown: "{shown} of {total}"
+      more: "Show {count} more"
+      found: "{count} models match “{words}”. Press a size to copy its install command."
+      foundOne: "1 model matches “{words}”. Press a size to copy its install command."
+      none: "Nothing matches “{words}”. Try a family, such as gemma, or a job, such as coding."
+      noneFor: "Nothing matches “{words}” for {memory} GB. Try more memory."
+      open: "Open the folder:"
+      andMore: "{names} and more"
+      rest: "Others, {from} to {to}"
+      restUse: Families with one or two models
+    # The folders by size: from and to in GB, and the computer that holds them.
+    sizes:
+      - { from: 0, to: 2, label: Under 2 GB, use: "Phones, old laptops, small boards", mark: "2" }
+      - { from: 2, to: 6.5, label: 2 to 6.5 GB, use: A computer with 8 GB of memory, mark: "6.5" }
+      - { from: 6.5, to: 13, label: 6.5 to 13 GB, use: A computer with 16 GB of memory, mark: "13" }
+      - { from: 13, to: 20, label: 13 to 20 GB, use: A computer with 24 GB of memory, mark: "20" }
+      - { from: 20, to: 40, label: 20 to 40 GB, use: A computer with 48 GB of memory, mark: "40" }
+      - { from: 40, to: 1000000, label: Over 40 GB, use: Workstations and servers, mark: 40+ }
+    # The folders by skill, each with its chapter of the guide.
+    skills:
+      - { id: tools, label: Uses tools, use: Can call other programs, word: tools, job: agents }
+      - { id: thinking, label: Thinks first, use: Works it out before answering, word: thinks first, job: reasoning }
+      - { id: vision, label: Sees images, use: "Reads photos, scans and screens", word: images, job: vision }
+      - { id: audio, label: Hears audio, use: Listens to speech and sound, word: audio, job: audio }
+      - { id: embedding, label: Finds by meaning, use: Turns text into numbers to search, word: embeddings, job: embeddings }
+      - { id: decision, label: Scores decisions, use: "Returns a verdict, not an essay", word: decisions, job: safety }
+    # The articles a folder features beside its chapter of the guide, by address.
+    reads:
+      job: { small: why-small-language-models-struggle-with-many-languages, translation: why-small-language-models-struggle-with-many-languages, chat: local-ai-2027-four-numbers-model-fits }
+      size: [local-ai-2027-four-numbers-model-fits]
+      sizeSmall: why-small-language-models-struggle-with-many-languages
+    # Who makes a family, so a search for the maker finds it.
+    makers: { Llama: Meta, Muse: Meta, Qwen: Alibaba, CodeQwen: Alibaba, QwQ: Alibaba, Gemma: Google, CodeGemma: Google, EmbeddingGemma: Google, MedGemma: Google, Phi: Microsoft, GPT-OSS: OpenAI, Granite: IBM, Nemotron: NVIDIA, Command: Cohere, Aya: Cohere, LFM: Liquid AI, OLMo: Ai2 Allen, EXAONE: LG }
+    size:
+      title: Is a bigger AI model always better?
+      answer: "No. Bigger models score higher on average, but size explains only about 40% of the difference."
+      text: ["I compared the test scores of {count} open models to find out. How a model was trained, its family and its age matter too.", "**So don't pick the largest model your computer can hold.** Pick the one that does your job best. The top three in each job folder are a good place to start."]
+      link: Read the full study
+      see: See it for your computer's memory
+      memory: Your computer's memory
+      biggest: The biggest that fits
+      best: The best that fits
+      params: "{size} billion parameters"
+      beat: "{count} smaller models scored higher than the biggest one, out of {total} that fit."
+      foot: "Average test score out of 100. From the Open LLM Leaderboard, June 2024 to March 2025, so newer models aren't in it."
+    questions:
+      title: Common questions
+      list:
+        - { ask: How much memory do I need?, answer: "Take the size of the download and add 20%. A 5 GB model needs about 6 GB, so it runs on a computer with 8 GB. Choose your memory at the top of this page and the folders show only what fits." }
+        - { ask: What do names like 8b mean?, answer: "The number of parameters, in billions. Parameters are the numbers a model learned in training. More of them means a bigger download and more memory." }
+        - { ask: Do these models work without the internet?, answer: "Yes. You need the internet once, to download the model. After that it runs on your own computer." }
+
+  episodes:
+    title: Episodes
+    full: Videos
+    shorts: Shorts
+    meta: "Short · {duration}"
+    # A Short's name in search results and the browser's tab, as an article may have the same title.
+    named: "{title} (video)"
+    watch: Watch on YouTube
+    play: "Play {title}"
+    related: Related article
+    chapters: Chapters
+    notes: Notes
+    transcript: Transcript
+    sources: Sources
+    # The page of each Short in front.yaml: its address under /episodes/, its line and its article.
+    pages:
+      UIx23Jx6ghY: { address: why-small-language-models-struggle, summary: "A short video on why a small AI model struggles to handle many languages at once.", article: why-small-language-models-struggle-with-many-languages }
+      tXSXwpumkJI: { address: india-ai-mystery, summary: "India AI mystery, a short video from StillTraining." }
+
+  about:
+    title: "I'm Pratyush. I build AI systems, and I want to know why they decide what they decide."
+    intro:
+      - "I'm an AI engineer and data science student. I build machine learning and deep learning applications, and agents that carry a piece of work from start to finish. I work mostly with open-source and open-weight models, often running them locally, because I like being able to open a thing up and see how it works. The research side comes from the same habit."
+      - "I also read a lot of history, and it's closer to AI than it sounds. It's full of people making decisions without knowing how they'd turn out, one choice setting off another. With AI, I end up asking the same things. Why did it decide that? What happens when many of them have to work together?"
+      - "StillTraining is where I work on those questions. It holds the systems I build, the research I do and the history I dig into. I named it that because nobody who made history knew how it would end, and neither do I. I'm still training."
+      - "**I'm open to internships and full-time jobs.**"
+    email: Email me
+    github: GitHub
+    photo: "Pratyush in front of a building with a golden dome, framed by a carved Indian window"
+    fields:
+      - { title: AI engineering, text: "Building apps around AI models: running them locally, giving them documents and tools to work with, and measuring how well they do.", tools: "Python, Ollama, ONNX Runtime, RAG, agents, FastAPI, Docker" }
+      - { title: Data science, text: "Cleaning messy data, finding what it says, and training models that predict from it.", tools: "pandas, scikit-learn, XGBoost, SQL, Plotly" }
+    short:
+      title: My resume in short
+      text: "AI engineer and data science student. I build machine learning and deep learning applications, agentic systems and workflows, using open-source and open-weight models that I often run locally. I also do AI research, mainly on language models and how to make them smaller and more efficient."
+      education: Education
+      schools: [{ name: "BTech, Computer Science and Engineering (Data Science)", text: "Manipal University Jaipur, expected May 2028" }, { name: Senior Secondary (Class XII), text: "DAV Public School, Sahibabad, May 2024" }]
+      experience: Experience
+      jobs: [{ name: "Data Analytics Intern, Tata Power (TPCODL)", when: June 2026, text: "Cleaned and analysed operational data in Python, then worked with the analytics team to turn it into clear findings." }]
+      skills: Skills
+      lists: [[Languages, "Python, Java, JavaScript, TypeScript, SQL"], [Machine learning, "scikit-learn, XGBoost, PyTorch, model evaluation"], [AI systems, "Ollama, ONNX Runtime, RAG, fine-tuning, Docker"], [Data and web, "pandas, NumPy, Plotly, FastAPI, Node.js, React"]]
+      full: Open the full resume
+    record:
+      title: What I've done so far
+      lede: "Newest first. Each one links to the work, so you can check it yourself."
+      rows:
+        - { when: December 2026, title: Paper Reproducer, text: "Give it a paper’s link. It repairs the old code, runs it on your own graphics card and compares the result. Of the first 13 papers, 7 reproduced cleanly.", links: [[See the project, /projects/openclaw-paper-reproducer/], [Code, "https://github.com/06pratyush/openclaw-paper-reproducer"]] }
+        - { when: October 2026, title: Is a bigger AI model always better?, text: "No. I compared 4,486 open models, and size explained only about 40% of the difference in their scores.", links: [[Read the study, /bigger-or-better/]] }
+        - { when: June 2026, title: "Data analytics intern, Tata Power (TPCODL)", text: Cleaned operational data in Python and turned it into findings the team could use. I also built a model that predicts how much a warehouse will handle., links: [[See the warehouse model, "https://github.com/06pratyush/warehouse_analytics"]] }
+        - { when: June 2026, title: AI Video Studio, text: "Turns a script into a finished video on a laptop. The first version came out in June, and I rebuilt it as version 2 in November.", links: [[See the project, /projects/ai-video-pipeline/], [Code, "https://github.com/06pratyush/ai-video-pipeline"]] }
+        - { when: May 2026, title: SpockChat, text: "A group chat where the AI, the messages and the accounts all stay on one computer you own.", links: [[See the project, /projects/spockchat/], [Code, "https://github.com/06pratyush/SpockChat"]] }
+        - { when: May 2026, title: ScoobyBench, text: "Measures what a computer really does on AI work, next to what its maker claims.", links: [[Code, "https://github.com/06pratyush/ScoobyBench-ai_benchmarking_system"]] }
+        - { when: "2024", title: BTech in Computer Science (Data Science), text: Manipal University Jaipur. I graduate in May 2028. }
+    open:
+      title: Open source
+      link: See my GitHub
+      lede: "Code I've shared, and work that other projects have accepted."
+      rows:
+        - { count: "21", unit: merged changes, title: The Hallucinated Lab, text: "The open website and tools of the lab I co-founded with a friend. I redesigned the site, added tools and fixed bugs.", href: "https://github.com/The-Hallucinated-Lab/thehallucinatedlab/pulls?q=is%3Apr+author%3A06pratyush+is%3Amerged" }
+        - { count: "20", unit: stars, title: AI Video Studio, text: "My own project, free for anyone to use or change. It also has 13 forks.", href: "https://github.com/06pratyush/ai-video-pipeline" }
+        - { count: "6", unit: merged changes, title: Solid Mask, text: "Hides faces in photos without uploading them. I wrote the part that finds and covers faces, and the tests for its privacy promises.", href: "https://github.com/shashwat-deep/solid-mask/pulls?q=is%3Apr+author%3A06pratyush+is%3Amerged" }
+        - { count: "1", unit: merged change, title: Babel Boosters, text: "Git words in many languages, for a student workshop. I added the Japanese ones.", href: "https://github.com/accelerate-muj/BabelBoosters/pulls?q=is%3Apr+author%3A06pratyush+is%3Amerged" }
+      year: My last year on GitHub
+      note: Each square is a day. Orange marks the busiest ones. Counts checked 30 December 2026.
+    habits:
+      title: How I work
+      lede: "AI should be for everyone, not only for people who can pay for it. Three habits follow from that."
+      rows:
+        - { title: Keep it on the device, text: "Your data shouldn’t have to leave your computer. In SpockChat, even the accounts live on the machine that runs it." }
+        - { title: Fit the laptop people have, text: "AI Video Studio made a 77-second film on an 8 GB laptop card. It took 2 hours 35 minutes, and there was no bill at the end." }
+        - { title: Run it again before believing it, text: "In Paper Reproducer, no AI decides the result. A plain script reruns the code and compares the numbers." }
+    now:
+      title: Right now
+      updated: Last updated 30 December 2026
+      rows:
+        - { label: Researching, text: "How small AI models read Hindi, Marathi, Bengali and Tamil. The study needs 24 training runs, and each one changes a single thing. [Follow the study](https://github.com/06pratyush/indic-tokenizer-bench)" }
+        - { label: Looking for, text: Internships and full-time jobs in AI engineering and data science. }
+    history:
+      picture: { name: s3, alt: "Engraving: an Indian scholar beside a board of numerals, with a great zero shining as the sun", caption: 628 CE. India writes down the rules for zero. }
+      title: Why I read history
+      big: "Show me a war, a law or a fallen empire, and I'll want to know who made the decision, what they knew, and who paid for it."
+      text: "That's why this site starts with a cave painting and ends with a chip. [Read the story](/writing/#cave)"
+    racing: { title: Also Formula 1, big: I watch it mostly for the engineering., car: "A Formula 1 car seen from above, driving along a track" }
+    ethics:
+      title: What they teach me about AI
+      rows:
+        - { title: History makes me ask who pays, text: "The people who make a big decision are often not the ones who live with it. So when I look at an AI system, I ask who decided what it should do, whose data it uses, and who gets hurt when it's wrong." }
+        - { title: Formula 1 treats safety as engineering, text: "In 2018 every car got the halo, a bar that protects the driver's head. Many fans hated how it looked. In 2020 it helped save Romain Grosjean's life in Bahrain. AI needs its safeguards built in before the crash, too." }
+      end: "Both push me the same way. Keep people's data with them, test what a model claims, and be honest about what it can't do."
+    contact:
+      title: Contact me
+      text: "Hiring for AI engineering or data science? I'm open to internships and full-time jobs."
+      code: See my code on GitHub
+      rows: [{ label: LinkedIn, text: Pratyush P, href: "https://www.linkedin.com/in/pratyush-p-1226b532b/" }, { label: Based in, text: "Jaipur, India" }, { label: Graduating, text: May 2028 }]
+
+  subscribe: { title: Follow the work, lede: "New articles, projects and videos go up in these four places. There is no newsletter, and nothing to sign up for on this page." }
+
+  footer:
+    skyline: "A skyline through time: pyramids, a Greek temple, a stupa, an Indian palace, a mill, city towers and a data centre"
+    title: Keep training with me
+    text: "Have an internship, a question, or a correction? Write to me."
+    copy: Copy email
+    linkedin: LinkedIn
+    github: GitHub
+    follow: "New work goes to [YouTube](https://www.youtube.com/@StillTraining_ai) and the [RSS feed](/rss.xml)."
+    name: "StillTraining, by Pratyush"
+    search: Search
+    subscribe: Subscribe
+    licence: "Licence: CC BY 4.0"
+    dark: Dark paper
+    light: Light paper
+    top: Back to the top
+
+  # Pudge in version 2: where its words differ from pudge.yaml's, and its moves.
+  pudge:
+    sign: ASK PUDGE
+    answers:
+      videos: "Two short videos so far:"
+      videosPage: Watch them here
+      contact: Write to {author}. Tap the address to copy it.
+      pickMove: "Pick a move. You can also pick me up, throw me, or stroke my head."
+    lines: { arrive: hi!, wake: hm?, lift: whoa!, throw: wheee!, drop: oof, copied: copied!, squish: squish! }
+    moves:
+      wave: { name: Wave, says: hi! }
+      hop: { name: Hop, says: boing! }
+      nod: { name: Nod, says: mm-hmm }
+      shake: { name: Shake, says: "no, no" }
+      spin: { name: Spin, says: wheee! }
+      wink: { name: Wink, says: ";)" }
+      cheer: { name: Cheer, says: yay! }
+      laugh: { name: Laugh, says: ha ha ha }
+      sneeze: { name: Sneeze, says: a-choo! }
+      wiggle: { name: Wiggle, says: wobble wobble }
+      stretch: { name: Stretch, says: stretch… }
+      cold: { name: Cold, says: brrr… }
+      hot: { name: Hot, says: too hot… }
+      sad: { name: Sad, says: hmph… }
+      shy: { name: Shy, says: oh… hi }
+      love: { name: Hearts, says: hee hee }
+      doze: { name: Doze, says: mm… }

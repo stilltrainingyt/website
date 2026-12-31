@@ -1,18 +1,23 @@
 ---
 // Each project's own page, /projects/<address>/, named by its file in src/content/projects/
-// (step 19): both editions (ProjectPage.astro). Only a project whose file has a page: gets one.
+// (step 19): both editions (ProjectPage.astro). Only a project whose file has a page: gets one, but in version 2 every project does.
 import { getCollection } from 'astro:content';
 import Journal from '../../layouts/Journal.astro';
 import ProjectPage from '../../components/ProjectPage.astro';
 import { projectPageContent } from '../../components/pages';
+// Version 2 (step 47), on a site with src/data/v2.yaml; the design's own page on any other.
+import V2 from '../../layouts/V2.astro';
+import V2Project from '../../components/V2Project.astro';
+import { findV2 } from '../../components/v2';
 
 export async function getStaticPaths() {
-  const projects = await getCollection('projects');
-  return projects.filter((project) => project.data.page).map((project) => ({ params: { address: project.id }, props: { project } }));
+  const projects = await getCollection('projects'), all = await findV2();
+  return projects.filter((project) => all || project.data.page).map((project) => ({ params: { address: project.id }, props: { project } }));
 }
 
 const { project } = Astro.props;
-const content = await projectPageContent(project);
+const v2 = await findV2();
+const content = project.data.page && await projectPageContent(project);
 const item = { title: project.data.title, summary: project.data.summary };
 ---
-<Journal page="project" item={item}><ProjectPage edition="desktop" project={content} /><ProjectPage edition="pocket" project={content} /></Journal>
+{v2 ? <V2 page="project" item={item} back="/projects/"><V2Project id={project.id} /></V2> : <Journal page="project" item={item}><ProjectPage edition="desktop" project={content!} /><ProjectPage edition="pocket" project={content!} /></Journal>}

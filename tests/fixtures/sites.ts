@@ -16,6 +16,8 @@ import type { Edition } from '../visual/materials';
 // its episodes page give the same episodes different titles.
 // A layer that is the site's own data folder, src/data/, rather than a folder of samples.
 const SITE_DATA = '<src/data>';
+// The site's own articles, projects and ideas, src/content/.
+const SITE_CONTENT = '<src/content>';
 
 export const FIXTURE_SITES = {
   home: ['home'],
@@ -38,6 +40,10 @@ export const FIXTURE_SITES = {
   // The site's own words with no content at all, as it launches: the writing page's empty shelf
   // (step 9) and the projects page with no files (step 10). SITE_DATA stands for src/data/.
   launch: [SITE_DATA],
+  // The site as it was before version 2 (step 47): its own data and content without v2.yaml, which
+  // is what turns version 2 on. The first design's behaviour and speed tests run against this, as
+  // the design samples are still built from the same components. Version 2 has tests of its own.
+  classic: [SITE_DATA, SITE_CONTENT],
 } as const satisfies Record<string, readonly string[]>;
 export type FixtureSite = keyof typeof FIXTURE_SITES;
 
@@ -63,7 +69,8 @@ export const fixtureDist = (site: FixtureSite): string => path.join(BUILT, site,
 export async function buildFixtureSite(site: FixtureSite): Promise<string> {
   fs.rmSync(path.join(BUILT, site), { recursive: true, force: true });
   for (const layer of FIXTURE_SITES[site] as readonly string[]) {
-    if (layer === SITE_DATA) fs.cpSync(path.resolve('src', 'data'), path.join(fixtureRoot(site), 'data'), { recursive: true });
+    if (layer === SITE_DATA) fs.cpSync(path.resolve('src', 'data'), path.join(fixtureRoot(site), 'data'), { recursive: true, filter: (file) => path.basename(file) !== 'v2.yaml' });
+    else if (layer === SITE_CONTENT) fs.cpSync(path.resolve('src', 'content'), path.join(fixtureRoot(site), 'content'), { recursive: true });
     else fs.cpSync(path.resolve('tests', 'fixtures', layer), fixtureRoot(site), { recursive: true });
   }
   const env = {
