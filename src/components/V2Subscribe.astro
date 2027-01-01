@@ -1,0 +1,10 @@
+---
+// Version 2's subscribe page (step 47): the ways to hear of new work.
+import { subscribeContent } from './pages';
+import { v2Words } from './v2';
+
+const { subscribe: words } = await v2Words();
+const { links } = await subscribeContent();
+---
+<section class="wrap sec"><div class="leafp pg"><h1 class="ul">{words.title}</h1><p class="lede" style="margin-top:14px">{words.lede}</p>
+<ul class="ways">{links.map(({ label, href, external }) => <li><a href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>{label}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M8 4h12v12"/></svg></a></li>)}</ul></div></section>

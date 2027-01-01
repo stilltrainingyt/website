@@ -5,7 +5,12 @@
 import Journal from '../layouts/Journal.astro';
 import Episodes from '../components/Episodes.astro';
 import { episodesContent } from '../components/episodes';
+// Version 2 (step 47), on a site with src/data/v2.yaml; the design's own page on any other.
+import V2 from '../layouts/V2.astro';
+import V2Episodes from '../components/V2Episodes.astro';
+import { findV2 } from '../components/v2';
 
 const episodes = await episodesContent();
+const v2 = await findV2();
 ---
-<Journal page="episodes"><Episodes edition="desktop" episodes={episodes} /><Episodes edition="pocket" episodes={episodes} /></Journal>
+{v2 ? <V2 page="episodes" back="/"><V2Episodes /></V2> : <Journal page="episodes"><Episodes edition="desktop" episodes={episodes} /><Episodes edition="pocket" episodes={episodes} /></Journal>}

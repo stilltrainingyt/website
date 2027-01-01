@@ -1,0 +1,11 @@
+---
+// A page that is not there, was taken down, or could not be sent, in version 2 (step 47).
+import type { Trouble } from './Missing.astro';
+import { missingWords } from './pages';
+
+interface Props { kind?: Trouble }
+const { kind = 'missing' } = Astro.props;
+const copy = await missingWords(), words = kind === 'missing' ? copy : copy[kind];
+---
+<section class="wrap sec"><div class="leafp pg"><p class="meta">{words.eyebrow}</p><h1 class="ul">{words.title}</h1><p class="lede" style="margin-top:14px">{words.lede}</p>
+<div class="row"><a class="btn hot" href="/">{copy.back}</a>{(kind === 'offline' || kind === 'server') && <a class="btn" href="">{copy.again}</a>}</div></div></section>

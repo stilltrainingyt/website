@@ -4,5 +4,10 @@
 // browser, so nothing a visitor searches for leaves their machine.
 import Journal from '../layouts/Journal.astro';
 import Search from '../components/Search.astro';
+// Version 2 (step 47), on a site with src/data/v2.yaml; the design's own page on any other.
+import V2 from '../layouts/V2.astro';
+import V2Tool from '../components/V2Tool.astro';
+import { findV2 } from '../components/v2';
+const v2 = await findV2();
 ---
-<Journal page="search"><Search edition="desktop" /><Search edition="pocket" /></Journal>
+{v2 ? <V2 page="search" back="/"><div class="wrap sec"><V2Tool heading><Search edition="desktop" /></V2Tool></div><script>import '../scripts/search.js';</script></V2> : <Journal page="search"><Search edition="desktop" /><Search edition="pocket" /></Journal>}

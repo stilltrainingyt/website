@@ -14,6 +14,7 @@ import { wordsFor, projectsLede } from './pages';
 import { catalogueLede } from './models';
 import { frontWords } from './front';
 import type { PageName } from './nav';
+import { findV2 } from './v2';
 
 export const findableWords = () => wordsFor(getEntry('findable', 'findable'), 'findable.yaml', 'findable');
 
@@ -73,6 +74,12 @@ export async function troubleNaming(kind: 'offline' | 'server' | 'removed'): Pro
 
 export async function naming(page: PageName, item?: { title: string; summary: string }): Promise<Naming> {
   const copy = await findableWords();
+  // Version 2 (step 47) names its own pages: the home page by its whole title, the rest as here.
+  const own = (await findV2())?.names, mine = own && page in own ? own[page as keyof typeof own] : undefined;
+  if (mine) {
+    const count = page === 'models' ? (await getCollection('models')).at(0)?.data.library.length : 0;
+    return { title: page === 'home' ? mine.title : fill(copy.page, { title: mine.title, name: site.name }), description: fill(mine.description, { count: String(count) }) };
+  }
   if (item) return { title: fill(copy.page, { title: item.title, name: site.name }), description: item.summary };
   if (page === 'episode' || page === 'article' || page === 'project' || page === 'laptop' || page === 'study' || page === 'idea') {
     throw new Error(`the ${page} page is named by its own content file, so it must be given its title and summary`);

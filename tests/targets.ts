@@ -25,12 +25,15 @@ export type Paper = (typeof PAPERS)[number];
 
 // What is under test: the design files themselves; the design files drawn with the
 // project's own materials (tokens.css, public/fonts, public/images) in place of their own;
-// the built site; or the site built from the design's own samples (tests/fixtures).
-export type Target = 'reference' | 'materials' | 'site' | 'fixture';
+// the site as it was before version 2 (step 47), built by the fixture-sites project; version 2
+// itself, the site in dist/; or the site built from the design's own samples (tests/fixtures).
+export type Target = 'reference' | 'materials' | 'site' | 'v2' | 'fixture';
 
 export const MATERIALS_ORIGIN = 'http://materials.test';
 export const SITE_ORIGIN = 'http://site.test';
-export const SITE_DIR = path.resolve('dist');
+export const SITE_DIR = fixtureDist('classic');
+export const V2_ORIGIN = 'http://v2.test';
+export const V2_DIR = path.resolve('dist');
 // Each design-sample site at an address of its own.
 export const fixtureOrigin = (site: FixtureSite): string => `http://${site}.fixture.test`;
 export const editionOf = (view: View): Edition => (view.file === 'pocket.html' ? 'pocket' : 'desktop');
@@ -91,9 +94,12 @@ async function serveBuilt(context: BrowserContext, origin: string, dir: string, 
   });
 }
 
-// The built site, dist/ (from `astro build`).
+// The site before version 2, and version 2: dist/, from `astro build`.
 export async function serveSite(context: BrowserContext): Promise<void> {
-  await serveBuilt(context, SITE_ORIGIN, SITE_DIR, 'No built site in dist/: run `npm run build` first.');
+  await serveBuilt(context, SITE_ORIGIN, SITE_DIR, 'The site before version 2 is not built: run the fixture-sites project first.');
+}
+export async function serveV2(context: BrowserContext): Promise<void> {
+  await serveBuilt(context, V2_ORIGIN, V2_DIR, 'No built site in dist/: run `npm run build` first.');
 }
 
 // The design-sample sites, built by the fixture-sites project (tests/fixtures/build.setup.ts).
@@ -271,8 +277,9 @@ export const test = base.extend<{ target: Target }>({
     if (target === 'reference') await serveSamples(context);
     if (target === 'materials') await serveMaterials(context);
     if (target === 'site') await serveSite(context);
+    if (target === 'v2') await serveV2(context);
     if (target === 'fixture') await serveFixtures(context);
-    if (target === 'site' || target === 'fixture') await standInYouTube(context);
+    if (target === 'site' || target === 'v2' || target === 'fixture') await standInYouTube(context);
     await use(context);
     await browser.close();
   },

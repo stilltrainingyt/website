@@ -1,0 +1,8 @@
+---
+// An idea's page in version 2 (step 47).
+import type { IdeaContent } from './ideas';
+
+interface Props { idea: IdeaContent }
+const { title, note, eyebrow, html } = Astro.props.idea;
+---
+<section class="wrap sec"><article class="leafp pg text"><p class="meta">{eyebrow}</p><h1>{title}</h1><p class="sub">{note}</p><Fragment set:html={html} /></article></section>

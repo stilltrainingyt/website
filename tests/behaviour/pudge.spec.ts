@@ -7,13 +7,18 @@ import { test, expect, VIEWS, SITE_DIR, SITE_ORIGIN, serveSite } from '../target
 // sums, how it opens, closes, hides and stays through a page turn, and that nothing of its 3D is
 // fetched until a visitor turns to it.
 type Tag = { tag: string; size: string; gb: number; command: string };
-const KNOWN = JSON.parse(fs.readFileSync(path.join(SITE_DIR, 'pudge.json'), 'utf8')) as {
+type Known = {
   words: { name: string; answers: Record<string, string> };
   jobs: { id: string; label: string; models: { tags: Tag[] }[] }[];
   articles: { title: string; href: string }[]; projects: { title: string; href?: string }[];
   author: { emails: { address: string }[]; text: string };
 };
-const TAGS = new Map(KNOWN.jobs.flatMap(({ models }) => models.flatMap(({ tags }) => tags.map((tag) => [tag.tag, tag] as const))));
+let KNOWN: Known, TAGS: Map<string, Tag>;
+// Read once the site it belongs to is built, not as this file loads.
+test.beforeAll(() => {
+  KNOWN = JSON.parse(fs.readFileSync(path.join(SITE_DIR, 'pudge.json'), 'utf8')) as Known;
+  TAGS = new Map(KNOWN.jobs.flatMap(({ models }) => models.flatMap(({ tags }) => tags.map((tag) => [tag.tag, tag] as const))));
+});
 const last = (page: Page) => page.locator('.pudgesaid').last();
 
 async function visit(page: Page, address = '/') {

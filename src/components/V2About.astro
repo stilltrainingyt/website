@@ -1,0 +1,48 @@
+---
+// Version 2's about page (step 47): Pratyush's portfolio, for a recruiter as much as a reader. The
+// introduction and the photo in its window, the resume in short, the record on its thread, open
+// source, how the work is done, what is happening now, history and racing, and the way to write.
+import { gitYear, pic, rich, v2Words } from './v2';
+import { GO, aboutWindow, bi, carArt } from './v2-art';
+import { site } from './content';
+
+const { about, resume, email } = await v2Words();
+const { short, record, open, habits, now, history, racing, ethics, contact } = about;
+const year = gitYear(), github = site.links.githubPersonal, [who, where] = email.split('@');
+---
+<section class="about">
+<div class="wrap abh"><div class="abi"><h1 class="ul">{about.title}</h1>
+{about.intro.map((line) => <p set:html={rich(line)} />)}
+<div class="row"><button class="btn hot" type="button" data-resume><Fragment set:html={bi('doc')} />{resume.open}</button><a class="btn" data-copy={email} href={`mailto:${email}`}><Fragment set:html={bi('mail')} />{about.email}</a><a class="btn" href={github}><Fragment set:html={bi('git')} />{about.github}</a></div></div>
+<div class="abw"><svg id="abw" viewBox="0 0 460 706" role="img" aria-label={about.photo} set:html={aboutWindow('/images/v2/pratyush.webp')} /></div></div>
+<div class="border"></div>
+<div class="leaf abd"><div class="wrap wdo">{about.fields.map(({ title, text, tools }) => <div class="soft"><h2>{title}</h2><p>{text}</p><p class="tl">{tools}</p></div>)}</div></div>
+<div class="cvb"><div class="wrap sec"><div class="row between"><h2 class="ul">{short.title}</h2><button class="btn hot" type="button" data-resume><Fragment set:html={bi('doc')} />{resume.open}</button></div>
+<p class="cvl">{short.text}</p>
+<div class="cvs soft"><div class="cvt">
+<div><h3>{short.education}</h3>{short.schools.map(({ name, text }) => <p><b>{name}</b><br>{text}</p>)}</div>
+<div><h3>{short.experience}</h3>{short.jobs.map(({ name, when, text }) => <Fragment><p><b>{name}</b><br>{when}</p><p>{text}</p></Fragment>)}</div>
+<div class="cvk"><h3>{short.skills}</h3><dl>{short.lists.map(([label, text]) => <div><dt>{label}</dt><dd>{text}</dd></div>)}</dl></div>
+</div><button class="cvp" type="button" data-resume aria-label={short.full}><img src="/images/v2/resume.webp" alt="" loading="lazy" width="900" height="1273"></button></div></div></div>
+<div class="abr"><div class="wrap sec recd"><div class="rech"><h2 class="ul">{record.title}</h2><p>{record.lede}</p></div>
+<ol class="thr" id="thr"><i class="ln" aria-hidden="true"><b></b></i>{record.rows.map(({ when, title, text, links }) => <li><svg class="kn" viewBox="-20 -20 40 40" aria-hidden="true">{[...Array(8)].map((_, i) => <ellipse cy="-11" rx="4.6" ry="7" transform={`rotate(${i * 45})`} />)}<circle r="6" /></svg><p class="wn">{when}</p><h3>{title}</h3><p>{text}</p>{links && <p class="lk">{links.map(([label, href]) => <a href={href}>{label}</a>)}</p>}</li>)}</ol></div></div>
+<div class="leaf opn"><div class="wrap sec"><div class="row between"><h2 class="ul">{open.title}</h2><a class="btn" href={github}><Fragment set:html={bi('git')} />{open.link}</a></div><p class="lede">{open.lede}</p>
+<div class="osl" id="osl">{open.rows.map(({ count, unit, title, text, href }) => <a class="os soft" href={href}><span class="on"><b>{count}</b>{unit}</span><span><strong>{title}</strong>{text}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M8 4h12v12" /></svg></a>)}</div>
+{year && <div class="soft yr"><h3>{open.year}</h3><div class="git" aria-hidden="true">{year.levels.map((level) => <i class={`v${level}`}></i>)}</div><p class="meta">{open.note}</p></div>}</div></div>
+<div class="abk"><div class="wrap sec"><h2 class="ul">{habits.title}</h2><p class="lede">{habits.lede}</p><div class="hab" id="hab">{habits.rows.map(({ title, text }) => <div class="soft"><h3>{title}</h3><p>{text}</p></div>)}</div></div></div>
+<div class="wrap sec now"><div class="leafp pg ruled soft"><div class="row between"><h2 class="ul">{now.title}</h2><p class="meta">{now.updated}</p></div>
+<dl>{now.rows.map(({ label, text }) => <div><dt>{label}</dt><dd set:html={rich(text)} /></div>)}</dl></div></div>
+<div class="border"></div>
+<div class="leaf abo"><div class="wrap off"><figure class="soft his"><Fragment set:html={pic(history.picture.name, history.picture.alt)} /><figcaption>{history.picture.caption}</figcaption></figure>
+<div class="soft hit"><h2 class="ul">{history.title}</h2><p class="big">{history.big}</p><p set:html={rich(history.text)} /></div>
+<div class="soft f1t"><h2 class="ul">{racing.title}</h2><p class="big">{racing.big}</p></div></div>
+<div class="wrap eth soft"><div class="leafp pg"><h2 class="ul">{ethics.title}</h2><div class="et2">{ethics.rows.map(({ title, text }) => <div><h3>{title}</h3><p>{text}</p></div>)}</div><p class="big">{ethics.end}</p></div></div>
+<div class="trk"><svg id="car" viewBox="0 0 360 130" role="img" aria-label={racing.car} set:html={carArt()} /></div></div>
+<div class="exit a ctb"><div class="wrap sec"><div class="ctc soft">
+<div class="ctl"><h2>{contact.title}</h2><p class="big">{contact.text}</p><a class="ml" href={`mailto:${email}`}>{who}<wbr>@{where}</a>
+<div class="row"><a class="btn hot" data-copy={email} href={`mailto:${email}`}><Fragment set:html={bi('mail')} />{about.email}</a><button class="btn" type="button" data-resume><Fragment set:html={bi('doc')} />{resume.open}</button></div>
+<a class="ghl" href={github}><Fragment set:html={bi('git').replace(' class="bi"', '')} /><span><b>{contact.code}</b>{github.replace('https://', '')}</span><Fragment set:html={GO} /></a></div>
+<div class="ctr"><dl>{contact.rows.map(({ label, text, href }) => <div><dt>{label}</dt><dd>{href ? <a href={href}>{text}</a> : text}</dd></div>)}</dl></div>
+</div></div></div>
+</section>
+<script>import '../scripts/v2-about.js';</script>

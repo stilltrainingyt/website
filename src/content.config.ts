@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { defineCollection } from 'astro:content';
 import { file, glob, type Loader, type LoaderContext } from 'astro/loaders';
 import { ROOT, SLATE, AboutWords, Article, Episodes, FindableWords, Front, Home, Idea, IdeasWords, MissingWords, Models, Project, ProjectsWords, PudgeWords, SearchWords, StudyWords, SubscribeWords, Transcript, Upcoming, Video, Writing, addressOf, parseVtt } from './components/content';
+import { V2 } from './components/v2-words';
 
 // Astro's loaders log some faults and carry on without the file: one they cannot read or
 // parse, an entry with no id. While a loader loads, each fault it logs stops the build instead.
@@ -145,6 +146,14 @@ const front: Loader = {
     else context.store.clear();
   },
 };
+// Version 2's words (step 47): only a site with src/data/v2.yaml is built as version 2.
+const v2: Loader = {
+  name: 'v2-loader',
+  load: async (context) => {
+    if (fs.existsSync(new URL(`./${ROOT}/data/v2.yaml`, context.config.root))) await words('v2', "version 2's words").load(context);
+    else context.store.clear();
+  },
+};
 
 // Pudge's words (step 40): a site without them, as the design samples are, has no Pudge.
 const pudge: Loader = {
@@ -189,6 +198,7 @@ export const collections = {
   search: defineCollection({ loader: words('search', "the search page's words"), schema: SearchWords }),
   models: defineCollection({ loader: models, schema: Models }),
   front: defineCollection({ loader: front, schema: Front }),
+  v2: defineCollection({ loader: v2, schema: V2 }),
   pudge: defineCollection({ loader: pudge, schema: PudgeWords }),
   ideas: defineCollection({ loader: ideas, schema: Idea }),
   ideasWords: defineCollection({ loader: ideasWords, schema: IdeasWords }),

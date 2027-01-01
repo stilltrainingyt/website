@@ -77,12 +77,21 @@ const REMOVED = fs.existsSync(removedFile) ? JSON.parse(fs.readFileSync(removedF
 const NOT_LISTED = [/\/404\/?$/, /\/500\/?$/, /\/pieces\//];
 const listedPages = (page) => !NOT_LISTED.some((address) => address.test(page)) && !REMOVED.some((address) => page.endsWith(address));
 
+// Version 2 (step 47, on with src/data/v2.yaml) shows no Echo. The first design's pictures of Echo
+// stay in public/, as the design samples are still drawn with them, but are not deployed with it.
+const ECHO = ['images/echo-light.png', 'images/echo-dark.png', 'images/echo-shore-light.webp', 'images/echo-shore-dark.webp', 'favicon-16.png', 'favicon-32.png', 'apple-touch-icon.png', 'icon-512.png'];
+const withoutEcho = {
+  name: 'without-echo',
+  hooks: { 'astro:build:done': ({ dir }) => { for (const file of ECHO) fs.rmSync(new URL(file, dir), { force: true }); } },
+};
+const version2 = fs.existsSync(path.join(contentRoot ?? 'src', 'data', 'v2.yaml'));
+
 // Static files only: no adapter, nothing runs on a server.
 export default defineConfig({
   site: 'https://stilltraining.in',
   output: 'static',
   ...(contentRoot ? { cacheDir: `./${contentRoot}/.astro/` } : {}),
-  integrations: [sitemap({ filter: listedPages }), searchIndexIntegration, ...(reviewPages.length > 0 ? [reviewPagesIntegration] : [])],
+  integrations: [sitemap({ filter: listedPages }), searchIndexIntegration, ...(version2 ? [withoutEcho] : []), ...(reviewPages.length > 0 ? [reviewPagesIntegration] : [])],
   // The design's markup, CSS and scripts go out as written: whitespace between tags kept (it
   // spaces inline elements), stylesheets not minified, and every file served as its own file
   // rather than folded into the page as a data: address.

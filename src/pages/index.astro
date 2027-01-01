@@ -8,8 +8,13 @@ import HomePocket from '../components/HomePocket.astro';
 import Front from '../components/Front.astro';
 import { homeContent } from '../components/home';
 import { frontContent } from '../components/front';
+// Version 2 (step 47), on a site with src/data/v2.yaml; the design's own page on any other.
+import V2 from '../layouts/V2.astro';
+import V2Home from '../components/V2Home.astro';
+import { findV2 } from '../components/v2';
 
 const home = await homeContent();
 const front = await frontContent();
+const v2 = await findV2();
 ---
-<Journal page="home">{front ? <Front front={front} cover={home.copy.cover} /> : <Fragment><HomeDesktop home={home} /><HomePocket home={home} /></Fragment>}</Journal>
+{v2 ? <V2 page="home"><V2Home /></V2> : <Journal page="home">{front ? <Front front={front} cover={home.copy.cover} /> : <Fragment><HomeDesktop home={home} /><HomePocket home={home} /></Fragment>}</Journal>}

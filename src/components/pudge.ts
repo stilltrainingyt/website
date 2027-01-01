@@ -8,6 +8,7 @@ import { naming, PLACED } from './findable';
 import { frontWords } from './front';
 import { catalogueContent, finderContent, hasCatalogue, laptopAddress, laptopContent } from './models';
 import { aboutWords } from './pages';
+import { findV2, v2Shorts } from './v2';
 
 // Pudge's words with its name filled in, or nothing on a site without them.
 export async function pudgeWords() {
@@ -23,6 +24,9 @@ const sized = ({ tag, size, gb, command }: { tag: string; size: string; gb: numb
 export async function pudgeFacts() {
   const words = await pudgeWords();
   if (!words) return undefined;
+  // In version 2 (step 47) some of its answers differ, every project has a page, and it knows the videos.
+  const v2 = await findV2();
+  if (v2) Object.assign(words.answers, v2.pudge.answers);
   const newest = <T extends { data: { published: Date } }>(a: T, b: T) => b.data.published.getTime() - a.data.published.getTime();
   const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id));
   const articles = (await getCollection('articles')).sort((a, b) => newest(a, b) || a.id.localeCompare(b.id));
@@ -48,7 +52,9 @@ export async function pudgeFacts() {
     pages[address] = { title, text: description };
   }
   for (const { id, data } of articles) pages[`/writing/${id}/`] = { title: data.title, text: data.summary };
-  for (const { id, data } of projects) if (data.page) pages[`/projects/${id}/`] = { title: data.title, text: data.page.lede };
+  for (const { id, data } of projects) if (data.page || v2) pages[`/projects/${id}/`] = { title: data.title, text: data.page?.lede ?? data.summary };
+  const videos = v2 ? await v2Shorts() : [];
+  for (const { href, title, summary } of videos) pages[href] = { title, text: summary };
   if (laptop) {
     pages['/laptop/'] = { title: laptop.copy.laptop.title, text: laptop.copy.laptop.lede };
     for (const size of laptop.sizes) pages[size.href] = { title: size.title, text: size.lede };
@@ -61,14 +67,15 @@ export async function pudgeFacts() {
     ask: front?.models.memory ?? [],
     projects: projects.map(({ id, data }) => ({
       name: id, title: data.title, text: data.page?.lede ?? data.summary, summary: data.summary,
-      href: data.page ? `/projects/${id}/` : undefined, code: data.page?.code ?? data.link, version: data.page?.version,
+      href: data.page || v2 ? `/projects/${id}/` : undefined, code: data.page?.code ?? data.link, version: data.page?.version,
       downloads: data.page?.downloads.map(({ system, files }) => ({ system, href: files[0].href })) ?? [],
     })),
     articles: articles.map(({ id, data }) => ({ title: data.title, text: data.summary, href: `/writing/${id}/` })),
+    ...(v2 && { videos: videos.map(({ title, href, summary }) => ({ title, text: summary, href })) }),
     author: {
-      name: site.author, text: front?.about.lede ?? about.lede,
+      name: v2?.author ?? site.author, text: v2?.names.about.description ?? front?.about.lede ?? about.lede,
       resume: front && `/${front.about.resume.file}`,
-      emails: front?.about.emails ?? [], links: front?.about.links ?? [], youtube: site.links.youtube,
+      emails: v2 ? [{ label: v2.footer.copy, address: v2.email }] : front?.about.emails ?? [], links: front?.about.links ?? [], youtube: site.links.youtube,
     },
   };
 }

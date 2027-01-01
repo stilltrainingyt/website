@@ -5,5 +5,10 @@
 // error pages (README.md). Like the torn-out page, it stands at no address of its own.
 import Journal from '../layouts/Journal.astro';
 import Missing from '../components/Missing.astro';
+// Version 2 (step 47), on a site with src/data/v2.yaml; the design's own page on any other.
+import V2 from '../layouts/V2.astro';
+import V2Missing from '../components/V2Missing.astro';
+import { findV2 } from '../components/v2';
+const v2 = await findV2();
 ---
-<Journal page="missing" trouble="server"><Missing edition="desktop" kind="server" /><Missing edition="pocket" kind="server" /></Journal>
+{v2 ? <V2 page="missing" trouble="server"><V2Missing kind="server" /></V2> : <Journal page="missing" trouble="server"><Missing edition="desktop" kind="server" /><Missing edition="pocket" kind="server" /></Journal>}

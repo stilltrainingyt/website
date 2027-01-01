@@ -4,11 +4,22 @@
 import Journal from '../layouts/Journal.astro';
 import Catalogue from '../components/Catalogue.astro';
 import { catalogueContent, hasCatalogue } from '../components/models';
+// Version 2 (step 47), on a site with src/data/v2.yaml; the design's own page on any other.
+import V2 from '../layouts/V2.astro';
+import V2Models from '../components/V2Models.astro';
+import { cabinetContent, findV2 } from '../components/v2';
 
 export async function getStaticPaths() {
   return (await hasCatalogue()) ? [{ params: { models: 'models' } }] : [];
 }
 
 const catalogue = await catalogueContent();
+const v2 = await findV2();
+// For search engines: the page is a list of these models, each at Ollama's own address.
+const address = new URL('/models/', Astro.site).href;
+const record = v2 && {
+  '@context': 'https://schema.org', '@type': 'CollectionPage', name: v2.names.models.title, url: address,
+  mainEntity: { '@type': 'ItemList', numberOfItems: catalogue.models.length, itemListElement: (await cabinetContent()).names.map((name, i) => ({ '@type': 'ListItem', position: i + 1, name, url: `https://ollama.com/library/${name}` })) },
+};
 ---
-<Journal page="models"><Catalogue catalogue={catalogue} /></Journal>
+{v2 ? <V2 page="models" schema={record} back="/"><V2Models /></V2> : <Journal page="models"><Catalogue catalogue={catalogue} /></Journal>}

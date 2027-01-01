@@ -30,10 +30,13 @@ export default defineConfig<{ target: Target }>({
     { name: 'materials', testMatch: ['visual/pages.spec.ts', 'visual/materials.spec.ts'], timeout: 240_000, retries: 3, use: { browserName: 'chromium', target: 'materials' } },
     { name: 'selfcheck', testMatch: 'visual/selfcheck.spec.ts', retries: 3, use: { browserName: 'chromium', target: 'reference' } },
     { name: 'speed', testMatch: 'speed/*.spec.ts', use: { browserName: 'chromium', target: 'reference' } },
-    // The built site (npm run build first): its screens against the design's baselines, and its
+    // Version 2 (step 47): the site in dist/ (npm run build first), its pages, clicks and speed.
+    { name: 'v2', testMatch: 'v2/pages.spec.ts', use: { browserName: 'chromium', target: 'v2' } },
+    { name: 'v2-speed', testMatch: 'v2/speed.spec.ts', use: { browserName: 'chromium', target: 'v2' } },
+    // The site as it was before version 2 (the classic sample): its screens against the design's baselines, and its
     // page turn against the design's own, with the same retries for the rare second rendering;
     // what it does; and its speed budgets.
-    { name: 'site', testMatch: ['visual/shell.spec.ts', 'visual/turn.spec.ts'], retries: 3, use: { browserName: 'chromium', target: 'site' } },
+    { name: 'site', testMatch: ['visual/shell.spec.ts', 'visual/turn.spec.ts'], dependencies: ['fixture-sites'], retries: 3, use: { browserName: 'chromium', target: 'site' } },
     // The design's samples as content files, built into sites of their own (tests/fixtures), and
     // their pages' screens against the design's baselines, with the same retries; pages they draw
     // only in part, leaf by leaf, the new leaves against the screens you approved.
@@ -46,6 +49,6 @@ export default defineConfig<{ target: Target }>({
     { name: 'playback-webkit', testMatch: 'behaviour/episodes.spec.ts', dependencies: ['fixture-sites'], use: { browserName: 'webkit', target: 'site' } },
     // The new pieces you approved in step 7, drawn on the review site's pages.
     { name: 'pieces', testMatch: 'visual/pieces.spec.ts', dependencies: ['fixture-sites'], use: { browserName: 'chromium', target: 'fixture' } },
-    { name: 'site-speed', testMatch: 'speed/*.spec.ts', use: { browserName: 'chromium', target: 'site' } },
+    { name: 'site-speed', testMatch: 'speed/*.spec.ts', dependencies: ['fixture-sites'], use: { browserName: 'chromium', target: 'site' } },
   ],
 });

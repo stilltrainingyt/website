@@ -1,0 +1,29 @@
+---
+// A project's own page in version 2 (step 47). A project whose file has a page: also gets its
+// reasons, what it needs and its steps; any other says where its code is.
+import { fill, v2Projects, v2Words } from './v2';
+import { bay, bi } from './v2-art';
+
+interface Props { id: string }
+const { projects: words } = await v2Words();
+const projects = await v2Projects(), at = projects.findIndex(({ id }) => id === Astro.props.id);
+const project = projects[at], next = projects[(at + 1) % projects.length], { page, details, code } = project;
+const files = page?.downloads.flatMap(({ system, files }) => files.map((file) => ({ system, ...file }))) ?? [];
+const kinds = page && ([['download', page.steps.download], ['install', page.steps.install], ['run', page.steps.run]] as const);
+---
+<section class="wrap sec" id="proj">
+<div class={`phd pj ${project.look}`}><div class="pt"><p class="meta">{page ? fill(words.version, { kind: project.kind, version: page.version }) : project.kind}</p><h1>{project.title}</h1><p class="lede">{page?.lede ?? project.summary}</p>
+<div class="row">{details?.button && files[0] && <a class="btn hot" href={files[0].href}><Fragment set:html={bi('down')} />{details.button}</a>}{code && <a class={details?.button ? 'btn' : 'btn hot'} href={code}><Fragment set:html={bi('git')} />{words.code}</a>}{page && <a class="btn" href="#use">{words.how}</a>}</div></div>
+<div class="pw" set:html={bay(project.id, fill(words.drawing, { name: project.title }), 'h')} /></div>
+{details && <ul class="pf">{details.facts.map(([big, text]) => <li><b>{big}</b>{text}</li>)}</ul>}
+{page && <div class="why">{page.why.map(({ title, text }) => <div><h2>{title}</h2><p>{text}</p></div>)}</div>}
+<div class="steps">
+{details && <Fragment><hr><h2>{words.problem}</h2><div><p>{details.problem}</p></div>
+{details.result && <Fragment><hr><h2>{words.result}</h2><div><p>{details.result}</p></div></Fragment>}
+<hr><h2>{words.built}</h2><div><p>{details.built}</p></div></Fragment>}
+{page && <Fragment><hr><h2>{words.needs}</h2><div><dl class="need">{page.needs.map(({ label, text }) => <Fragment><dt>{label}</dt><dd>{text}</dd></Fragment>)}</dl></div></Fragment>}
+{details?.use && <Fragment><hr><h2>{words.use}</h2><div><p>{details.use}</p></div></Fragment>}
+</div>
+{kinds && <div class="steps" id="use">{kinds.map(([kind, list]) => <Fragment><hr><h2>{words.steps[kind]}</h2><div><ol class="how">{list.map(({ text, run }) => <li>{text}{run && <button type="button" data-copy={run} aria-label={`${words.copy}: ${run}`}><code>{run}</code><span>{words.copy}</span></button>}</li>)}</ol></div></Fragment>)}</div>}
+{next !== project && <a class="nextp" href={next.href}><span class="meta">{words.next}</span><b>{next.title}</b><span>{next.summary}</span></a>}
+</section>

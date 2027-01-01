@@ -1,0 +1,94 @@
+---
+// Version 2's shell (step 47), around every page of a site with src/data/v2.yaml: the head, the
+// header with its tabs, the page, the footer, the resume, Pudge. Journal.astro is the first
+// design's, and the head says the same things the same way. Links between pages are ordinary
+// links; the browser turns the page itself (view transitions, in v2.css), so there is no router.
+import tokensCss from '../styles/tokens.css?url';
+import v2Css from '../styles/v2.css?url';
+import V2Logo from '../components/V2Logo.astro';
+import V2Pudge from '../components/V2Pudge.astro';
+import { routeOf, type PageName } from '../components/nav';
+import { site } from '../components/content';
+import { PLACED, naming, troubleNaming } from '../components/findable';
+import { written, type Record_ } from '../components/schema';
+import { checkContent } from '../components/checks';
+import { CARD, cardFor } from '../components/cards';
+import { rich, v2Words } from '../components/v2';
+import { RANGOLI, TAB_ICONS, TILES, bi } from '../components/v2-art';
+
+interface Props { page: PageName; item?: { title: string; summary: string; schema?: Record_ }; schema?: Record_; trouble?: 'server' | 'removed'; back?: string }
+const { page, item, schema, trouble, back } = Astro.props;
+const words = await v2Words();
+await checkContent();
+
+const { title, description } = trouble ? await troubleNaming(trouble) : await naming(page, item);
+const address = item ? Astro.url.pathname : PLACED[page];
+const canonical = address && new URL(address, Astro.site).href;
+const shared = title.endsWith(` · ${site.name}`) ? title.slice(0, -` · ${site.name}`.length) : title;
+const card = address && cardFor(address, shared, description);
+const record = item?.schema ?? schema ?? (canonical ? { '@context': 'https://schema.org', '@type': 'WebPage', name: shared, description, url: canonical } : undefined);
+const indexed = item && (page === 'episode' || page === 'article') ? { 'data-pagefind-body': true, 'data-pagefind-meta': `title:${item.title}` } : {};
+
+const TABS = ['home', 'writing', 'projects', 'models', 'episodes', 'about'] as const;
+const current = page === 'laptop' || page === 'study' ? 'models' : routeOf(page);
+const { footer, resume, email } = words;
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+{/* Asks the browser to turn the page. It stands in the page itself, as a stylesheet may come too late to be asked. */}
+<style is:inline>@view-transition{navigation:auto}</style>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+{!canonical && <meta name="robots" content="noindex" />}
+<title>{title}</title>
+<meta name="description" content={description}>
+{canonical && <Fragment><link rel="canonical" href={canonical} />
+<meta property="og:type" content={page === 'article' ? 'article' : 'website'}>
+<meta property="og:site_name" content={site.name}>
+<meta property="og:url" content={canonical}>
+<meta property="og:title" content={shared}>
+<meta property="og:description" content={description}>
+{card && <Fragment><meta property="og:image" content={new URL(card, Astro.site).href}>
+<meta property="og:image:width" content={String(CARD.width)}>
+<meta property="og:image:height" content={String(CARD.height)}>
+<meta property="og:image:alt" content={shared}></Fragment>}
+<meta name="twitter:card" content={card ? 'summary_large_image' : 'summary'}></Fragment>}
+<link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml">
+<link rel="icon" href="/images/v2/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="/images/v2/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/images/v2/favicon-16.png" sizes="16x16" type="image/png">
+<link rel="apple-touch-icon" href="/images/v2/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+{record && <script type="application/ld+json" is:inline set:html={written(record)}></script>}
+<script is:inline>try{const t=JSON.parse(localStorage.getItem('st-theme'));if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="stylesheet" href={tokensCss}>
+<link rel="stylesheet" href={v2Css}>
+<slot name="head" />
+</head>
+<body data-page-name={page} data-copied={words.copied} data-uncopied={words.uncopied}>
+<a class="skipto" href="#page">{words.skip}</a>
+<div class="frame" aria-hidden="true"></div><div class="bind" aria-hidden="true"></div>
+<V2Logo kind="letters" />
+<header id="menu"><div class="wrap"><a id="brand" href="/" aria-label={`${site.name}, ${words.nav.home.toLowerCase()}`}><V2Logo kind="mark" /><V2Logo kind="name" /></a>
+<nav id="links" aria-label={site.name}>{TABS.map((tab) => <a class="tab" href={tab === 'home' ? '/' : `/${tab}/`} aria-current={current === tab ? 'page' : undefined}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={TAB_ICONS[tab]} /><span>{words.nav[tab]}</span></a>)}</nav>
+<button id="ask" type="button" aria-label={words.pudge.sign} hidden></button></div></header>
+<main id="page" {...indexed}>
+{back && <div class="wrap backrow" data-pagefind-ignore><a class="bk" href={back} data-back aria-label={words.back} title={words.back}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H4M11 5l-7 7 7 7"/></svg></a></div>}
+<slot />
+</main>
+<V2Pudge />
+<footer>
+<div id="sky"><i class="stars"></i><svg id="orb" viewBox="-60 -60 120 120" aria-hidden="true"></svg><img class="town" src="/images/v2/skyline.webp" alt={footer.skyline} loading="lazy" width="2400" height="352"><img class="town lit" src="/images/v2/skyline-lit.webp" alt="" loading="lazy" width="2400" height="352"></div>
+<div class="wrap fgrid">
+<div class="fhead"><div id="flogo"><V2Logo kind="footer" label={site.name} /></div><h2>{footer.title}</h2><p>{footer.text}</p></div>
+<div class="fact"><Fragment set:html={RANGOLI} /><div class="tiles"><button class="tile" type="button" data-copy={email}><Fragment set:html={TILES.mail} /><span>{footer.copy}</span></button><a class="tile" href={site.links.linkedin}><Fragment set:html={TILES.linkedin} /><span>{footer.linkedin}</span></a><a class="tile" href={site.links.githubPersonal}><Fragment set:html={TILES.github} /><span>{footer.github}</span></a></div>
+<p class="follow" set:html={rich(footer.follow)} /></div>
+</div>
+<div class="wrap fend"><span>{footer.name}</span><a href="/search/">{footer.search}</a><a href="/subscribe/">{footer.subscribe}</a><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">{footer.licence}</a><button class="lnk" type="button" data-theme-toggle data-dark={footer.dark} data-light={footer.light}>{footer.dark}</button><button class="lnk" type="button" id="ftop">{footer.top}</button></div>
+</footer>
+<dialog id="dlg" aria-label={resume.title}><div class="row"><b>{resume.title}</b><a class="btn hot" href={`/${resume.file}`}><Fragment set:html={bi('down')} />{resume.pdf}</a><button class="btn" type="button" id="dx"><Fragment set:html={bi('x')} />{resume.close}</button></div><img src="/images/v2/resume.webp" alt={resume.alt} loading="lazy"></dialog>
+<div id="toast" role="status" hidden></div>
+<script>import '../scripts/v2.js';</script>
+</body>
+</html>
