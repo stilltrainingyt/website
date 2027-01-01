@@ -3,7 +3,12 @@
    (v2.ts, cabinetContent) and came with the page. A size fits when its download plus 20% is within
    the memory, the rule the rest of the site uses. */
 import { folderArt, folderName } from './v2-shapes.js';
+import { leave, onPage, unfolded, watch, wentBack } from './v2-page.js';
 
+// How the page was left, for the way back to it.
+let last;
+
+onPage('#cabinet', (gone) => {
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const { words, models: rows, makers, cabinets } = JSON.parse($('#cabinet').textContent);
 const fill = (line, values) => Object.entries(values).reduce((said, [name, value]) => said.replaceAll(`{${name}}`, value), line);
@@ -14,6 +19,9 @@ const ORDER = { pulls: (a, b) => b.downloads - a.downloads, small: (a, b) => a.t
 const box = $('#mf'), results = $('#mr'), find = $('#mq'), note = $('#mn');
 const sizes = $$('#mm button').map((b) => Number(b.dataset.v)), asked = Number(new URLSearchParams(location.search).get('memory'));
 let cabinet = 'job', memory = sizes.includes(asked) ? asked : 0, order = 'pulls', opened = '', most = 8;
+
+if (wentBack() && last) ({ cabinet, memory, order, opened, most } = last);
+leave(gone, () => { last = { cabinet, memory, order, opened, most }; });
 
 const fits = ({ gb }) => !memory || gb * 1.2 <= memory;
 const kept = (folder, { gb }) => folder?.to === undefined || (gb >= folder.from && gb < folder.to);
@@ -41,7 +49,7 @@ function drawer(folder) {
 }
 
 /* ---- opening and closing ---- */
-const rise = new IntersectionObserver((seen) => { for (const { isIntersecting, target } of seen) if (isIntersecting) { target.classList.add('up'); rise.unobserve(target); } }, { rootMargin: '0px 0px -6% 0px' });
+const rise = watch(gone, new IntersectionObserver((seen) => { for (const { isIntersecting, target } of seen) if (isIntersecting) { target.classList.add('up'); rise.unobserve(target); } }, { rootMargin: '0px 0px -6% 0px' }));
 function shut() {
   opened = '';
   $('#dw', box)?.remove();
@@ -128,7 +136,7 @@ find.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { find.value = ''; draw(); }
 });
 // The folders already on the page are the ones by job, for any memory.
-if (memory || find.value) draw(); else for (const b of $$('.fo', box)) rise.observe(b);
+if (memory || find.value || (wentBack() && last)) draw(); else unfolded(() => { for (const b of $$('.fo', box)) rise.observe(b); });
 
 /* ---- the size study: one card for each memory, all in the page ---- */
 const chosen = $$('#stm button'), cards = [...$('#stb').children];
@@ -137,4 +145,5 @@ $('#stm').addEventListener('click', (e) => {
   if (at < 0) return;
   chosen.forEach((b, i) => b.setAttribute('aria-pressed', String(i === at)));
   cards.forEach((card, i) => { card.hidden = i !== at; });
+});
 });

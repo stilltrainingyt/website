@@ -1227,6 +1227,9 @@ dialog .btn.hot.btn:hover{--cf:#f58058}
 #journey{height:calc(7.46*max(480px,100svh - 74px))}
 @media(scripting:none){#journey{height:auto}#jh{position:relative}#bookwrap,#hail,#veil,#enter{display:none}}
 .story{scroll-margin-top:74px}
+#page:focus{outline:none}
+/* A press on the page under the turn counts. */
+::view-transition{pointer-events:none}
 /* Turning to another page: the page being left swings over on its binding, and the next is under it. */
 #menu{view-transition-name:menu}
 .pspot{view-transition-name:pudge}
@@ -1235,6 +1238,8 @@ dialog .btn.hot.btn:hover{--cf:#f58058}
 ::view-transition-image-pair(root){isolation:auto}
 ::view-transition-old(menu),::view-transition-old(pudge){display:none}
 ::view-transition-new(menu),::view-transition-new(pudge){animation:none}
+/* One thing moves at a time: Pudge holds still while the page goes over. */
+.pspot.still *{animation-play-state:paused!important}
 @keyframes leave{from{transform:perspective(2200px) rotateY(0)}to{transform:perspective(2200px) rotateY(-96deg)}}
 /* articles */
 .by img{width:44px;height:52px;object-fit:cover;border:2px solid var(--ink);flex:none}

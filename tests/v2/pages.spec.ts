@@ -166,7 +166,7 @@ for (const [name, width, height] of [['desktop', 1440, 900], ['phone', 390, 844]
       const link = page.locator('main a[href="/projects/spockchat/"]').first();
       await link.scrollIntoViewIfNeeded();
       // Where the page is as it is left: pressing the link may itself scroll a little.
-      await page.evaluate(() => addEventListener('pagehide', () => sessionStorage.setItem('left', String(scrollY))));
+      await page.evaluate(() => document.addEventListener('click', () => sessionStorage.setItem('left', String(scrollY)), { capture: true, once: true }));
       await link.click();
       await expect(page).toHaveURL(`${V2_ORIGIN}/projects/spockchat/`);
       const from = Number(await page.evaluate(() => sessionStorage.getItem('left')));
@@ -174,6 +174,71 @@ for (const [name, width, height] of [['desktop', 1440, 900], ['phone', 390, 844]
       await page.locator('.bk').click();
       await expect(page).toHaveURL(`${V2_ORIGIN}/projects/`);
       await expect.poll(async () => Math.abs(await page.evaluate(() => scrollY) - from)).toBeLessThan(8);
+    });
+
+    test('a turned page is a whole page: its title, address, tab and scripts, with the old one gone', async ({ page }) => {
+      const broken: string[] = [], titles = new Set<string>();
+      page.on('pageerror', (e) => broken.push(e.message));
+      await visit(page, '/writing/');
+      await page.evaluate(() => { (window as unknown as { kept: boolean }).kept = true; });
+      const turn = async (to: string) => {
+        const landed = page.evaluate(() => new Promise<void>((done) => addEventListener('st:landed', () => done(), { once: true })));
+        await page.locator(`#links a[href="${to}"]`).click();
+        await landed;
+        const now = await page.evaluate(() => ({
+          at: location.pathname, title: document.title, canonical: document.querySelector('link[rel=canonical]')?.getAttribute('href'), summaries: document.querySelectorAll('meta[name=description]').length,
+          mains: document.querySelectorAll('main').length, tab: document.querySelector('#links [aria-current=page]')?.getAttribute('href'), folded: document.querySelectorAll('main [style*="content-visibility: hidden"]').length,
+          still: !!document.querySelector('.still'), kept: (window as unknown as { kept?: boolean }).kept, focus: document.activeElement?.id, top: scrollY,
+        }));
+        expect(now).toMatchObject({ at: to, mains: 1, summaries: 1, tab: to, folded: 0, still: false, kept: true, focus: 'page', top: 0 });
+        titles.add(now.title);
+        expect(now.canonical).toMatch(new RegExp(`${to}$`));
+      };
+      // Twice round, so that a script left running from the first visit would show.
+      for (const to of ['/models/', '/about/', '/projects/', '/models/', '/writing/', '/episodes/']) await turn(to);
+      expect(titles.size).toBe(5);
+      await turn('/models/');
+      await page.locator('.fo').first().click();
+      await expect(page.locator('#dw')).toHaveCount(1);
+      await expect(page.locator('#dw .lst li').first()).toBeVisible();
+      expect(broken).toEqual([]);
+    });
+
+    test('home works when it is turned to: the walk, the notebook and its words', async ({ page }) => {
+      await visit(page, '/writing/');
+      await page.locator('#brand').click();
+      await expect(page).toHaveURL(`${V2_ORIGIN}/`);
+      await expect(page.locator('#book .lf').first()).toBeAttached();
+      await expect(page.locator('#jh')).toHaveClass(/open/);
+      await page.locator('#enter').click();
+      await expect(page.locator('#pn')).not.toBeEmpty();
+      await expect(page.locator('#pf')).toBeVisible();
+    });
+
+    test('a page that cannot be fetched is left to the browser, and a second press wins', async ({ page }) => {
+      await visit(page, '/writing/');
+      await page.evaluate(() => {
+        const real = window.fetch;
+        window.fetch = (to, how) => (String(to).includes('/about/') ? Promise.reject(new Error('down')) : real(to, how));
+        document.querySelector<HTMLElement>('#links a[href="/projects/"]')!.click();
+        document.querySelector<HTMLElement>('#links a[href="/models/"]')!.click();
+      });
+      await expect(page).toHaveURL(`${V2_ORIGIN}/models/`);
+      await expect(page.locator('#links [aria-current=page]')).toHaveAttribute('href', '/models/');
+      await page.locator('#links a[href="/about/"]').click();
+      await expect(page).toHaveURL(`${V2_ORIGIN}/about/`);
+      await expect(page.locator('#links [aria-current=page]')).toHaveAttribute('href', '/about/');
+    });
+
+    test('the long article turned to has its model finder, at once if it is scrolled to', async ({ page }) => {
+      await visit(page, '/writing/');
+      await page.locator('main a[href="/writing/best-local-llms-ollama-models-2027/"]').first().click();
+      await expect(page).toHaveURL(/best-local-llms/);
+      await page.evaluate(() => scrollTo({ top: 1500, behavior: 'instant' }));
+      const rows = page.locator('#finder .mrow'), all = await rows.count();
+      await expect.poll(() => rows.filter({ visible: true }).count()).toBeLessThan(all);
+      await page.locator('#finder [data-find]').fill('gemma');
+      await expect.poll(() => rows.filter({ visible: true }).first().textContent()).toMatch(/gemma/i);
     });
 
     test('the paper switch is kept on the next page', async ({ page }) => {

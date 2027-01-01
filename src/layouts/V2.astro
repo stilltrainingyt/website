@@ -62,8 +62,6 @@ const { footer, resume, email } = words;
 <link rel="manifest" href="/site.webmanifest">
 {record && <script type="application/ld+json" is:inline set:html={written(record)}></script>}
 <script is:inline>try{const t=JSON.parse(localStorage.getItem('st-theme'));if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch{}</script>
-{/* Where the browser can, the page a pointer rests on is made ready before it is pressed. */}
-<script type="speculationrules" is:inline set:html={JSON.stringify({ prerender: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/*.*' } }] }, eagerness: 'moderate' }] })}></script>
 <link rel="stylesheet" href={tokensCss}>
 <link rel="stylesheet" href={v2Css}>
 <slot name="head" />

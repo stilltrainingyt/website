@@ -2,6 +2,9 @@
    passes, then a notebook comes up, opens and turns a page at a time. Everything that moves with the
    scroll is a transform or an opacity, set only when it changes. The leaves' words are the page's
    own templates (V2Home.astro); the pictures on their left-hand pages were drawn ahead of time. */
+import { onPage, unfolded, watch, wentBack, whole } from './v2-page.js';
+
+onPage('#jh', (gone) => {
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const jh = $('#jh'), jw = $('#jw'), front = $('#front'), scene = $('.scene'), layers = $$('.ly'), hail = $('#hail'), card = $('.pin'), veil = $('#veil');
 const wrap = $('#bookwrap'), book = $('#book'), marks = $('#marks'), nav = $('#leafnav'), journeyBox = $('#journey');
@@ -135,11 +138,14 @@ function tell() {
 let bound = '';
 function measure() {
   if (jh.clientHeight === height && jh.clientWidth === width && bound === shape()) return;
-  if (bound !== shape()) { bound = shape(); bindBook(); }
   height = jh.clientHeight;
   width = jh.clientWidth;
   if (!height) return;
   start = journeyBox.getBoundingClientRect().top + scrollY - 74;
+  // The notebook is well below: a page that has just been turned to binds it once the turn is over.
+  const bind = () => { if (gone.aborted || bound === shape()) return; bound = shape(); bindBook(); past = false; journey(); };
+  if (wentBack()) bind(); else unfolded(bind);
+  if (!whole()) { hail.style.contentVisibility = 'hidden'; unfolded(() => { hail.style.contentVisibility = ''; }); }
   window_();
   sashes = $$('.sash', jw);
   shutters = $$('.shutter.mid', jw);
@@ -151,6 +157,7 @@ $('#pf').addEventListener('click', () => go(spread === N - 1 ? 0 : spread + 1));
 $('#pb').addEventListener('click', () => go(spread - 1));
 $('#enter').addEventListener('click', () => go(0));
 measure();
-new ResizeObserver(measure).observe(jh);
-addEventListener('scroll', journey, { passive: true });
-setTimeout(() => jh.classList.add('open'), 350);
+watch(gone, new ResizeObserver(measure)).observe(jh);
+addEventListener('scroll', journey, { passive: true, signal: gone });
+unfolded(() => setTimeout(() => jh.classList.add('open'), 350));
+});

@@ -22,8 +22,9 @@ const { episodes: words } = await v2Words();
 {passages.length > 0 && <details><summary>{words.transcript}</summary>{passages.map((passage) => <p><b>{passage.at}</b> {passage.text}</p>)}</details>}
 </div></div></section>
 <script>
+  import { onPage } from '../scripts/v2-page.js';
   // Play puts YouTube's player, from its address that sets no cookies until it plays, in the picture's place.
-  document.querySelector('.play')!.addEventListener('click', (e) => {
+  onPage('.play', () => document.querySelector('.play')!.addEventListener('click', (e) => {
     if ((e as MouseEvent).ctrlKey || (e as MouseEvent).metaKey) return;
     e.preventDefault();
     const box = document.querySelector<HTMLElement>('[data-video]')!, frame = document.createElement('iframe');
@@ -33,5 +34,5 @@ const { episodes: words } = await v2Words();
     frame.allowFullscreen = true;
     box.replaceChildren(frame);
     frame.focus();
-  });
+  }));
 </script>

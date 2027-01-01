@@ -311,7 +311,7 @@ if (root) {
     const { mood, turn, ...kept } = said;
     show(kept);
     move(mood);
-    if (turn) location.assign(turn);
+    if (turn) window.dispatchEvent(new CustomEvent('st:go', { detail: turn }));
   }
 
   /* ---- Will it fit? ---- */
@@ -429,7 +429,7 @@ if (root) {
   const fidget = () => {
     clearTimeout(idle);
     idle = setTimeout(() => {
-      if (!busy && !carried && !document.hidden && !root.classList.contains('nap')) move(idles[Math.floor(Math.random() * idles.length)]);
+      if (!busy && !carried && !document.hidden && !root.querySelector('.still') && !root.classList.contains('nap')) move(idles[Math.floor(Math.random() * idles.length)]);
       fidget();
     }, 7000 + Math.random() * 6000);
   };
@@ -535,7 +535,8 @@ if (root) {
 
   /* ---- at the footer it steps up and stands on the skyline; on the home page's notebook, on a
      phone, it waits in the header ---- */
-  const sky = document.getElementById('sky'), latest = document.querySelector('.latest'), seat = root.querySelector('.pspot');
+  const sky = document.getElementById('sky'), seat = root.querySelector('.pspot');
+  let latest = document.querySelector('.latest');
   let perched = false, lastY = scrollY, leaning = 0, lean = 0, lift = 0, away = false;
   function stand() {
     const foot = sky.getBoundingClientRect().bottom, up = box.hidden && foot < innerHeight;
@@ -556,6 +557,21 @@ if (root) {
   for (const moved of ['scroll', 'resize']) window.addEventListener(moved, stand, { passive: true });
   window.addEventListener('st:pudge', stand);
 
+  // Another page is in place: the same Pudge, with that page's sections and notebook.
+  const greet = () => { const tab = document.querySelector('#links [aria-current]'); move('cheer', tab ? `${tab.textContent.trim()}!` : ''); };
+  window.addEventListener('st:turned', () => {
+    latest = document.querySelector('.latest');
+    if (root.hidden) return;
+    if (narrow()) closeBox(); else light(false);
+    lastY = scrollY;
+  });
+  window.addEventListener('st:landed', () => {
+    if (root.hidden) return;
+    settleJumps();
+    stand();
+    if (!carried && box.hidden) greet();
+  });
+
   /* ---- arriving, once the page itself has loaded ---- */
   visit.said.forEach(draw);
   // A game left halfway goes on where it was; the rounds before it are over.
@@ -570,8 +586,7 @@ if (root) {
     stand();
     wake();
     fidget();
-    const tab = document.querySelector('#links [aria-current]');
-    setTimeout(() => { if (!carried) { if (visit.met) move('cheer', tab ? `${tab.textContent.trim()}!` : ''); else move('wave', lines.arrive); visit.met = true; keep(); } }, visit.met ? 500 : 1400);
+    setTimeout(() => { if (!carried) { if (visit.met) greet(); else move('wave', lines.arrive); visit.met = true; keep(); } }, visit.met ? 500 : 1400);
   };
   if (document.readyState === 'complete') arrive();
   else window.addEventListener('load', arrive, { once: true });

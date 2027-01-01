@@ -22,20 +22,23 @@ const rows = [{ id: 'cave', ...cave, label: cave.title, big: undefined }, { id: 
 </div></Fragment>)}
 </section>
 <script>
+  import { onPage } from '../scripts/v2-page.js';
   // The articles' search and order. Without scripts all of them are there, newest first.
-  const list = document.getElementById('al')!, cards = [...list.children] as HTMLElement[];
-  const box = document.getElementById('aq') as HTMLInputElement, order = document.getElementById('as')!, none = document.getElementById('an')!;
-  box.hidden = order.hidden = false;
-  box.addEventListener('input', () => {
-    const words = box.value.toLowerCase().split(/\s+/).filter(Boolean);
-    for (const card of cards) card.hidden = !words.every((word) => card.textContent!.toLowerCase().includes(word));
-    none.hidden = cards.some((card) => !card.hidden);
-  });
-  const ways = [...order.children] as HTMLElement[];
-  order.addEventListener('click', (e) => {
-    const pressed = ways.indexOf((e.target as Element).closest('button')!);
-    if (pressed < 0) return;
-    ways.forEach((way, i) => way.setAttribute('aria-pressed', String(i === pressed)));
-    list.replaceChildren(...(pressed ? [...cards].reverse() : cards));
+  onPage('#al', () => {
+    const list = document.getElementById('al')!, cards = [...list.children] as HTMLElement[];
+    const box = document.getElementById('aq') as HTMLInputElement, order = document.getElementById('as')!, none = document.getElementById('an')!;
+    box.hidden = order.hidden = false;
+    box.addEventListener('input', () => {
+      const words = box.value.toLowerCase().split(/\s+/).filter(Boolean);
+      for (const card of cards) card.hidden = !words.every((word) => card.textContent!.toLowerCase().includes(word));
+      none.hidden = cards.some((card) => !card.hidden);
+    });
+    const ways = [...order.children] as HTMLElement[];
+    order.addEventListener('click', (e) => {
+      const pressed = ways.indexOf((e.target as Element).closest('button')!);
+      if (pressed < 0) return;
+      ways.forEach((way, i) => way.setAttribute('aria-pressed', String(i === pressed)));
+      list.replaceChildren(...(pressed ? [...cards].reverse() : cards));
+    });
   });
 </script>
